@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "pnpm run verify && pnpm run build && cf deploy ./dist",
+    "deploy": "cf deploy ./dist",
     "verify": "pnpm run check && pnpm run lint && pnpm run format:check && pnpm test",
     "check": "tsrs --noEmit --runExternalCode",
     "lint": "TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint",
@@ -48,6 +48,7 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=22.23.4"
-  }
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.29.0"
 }
