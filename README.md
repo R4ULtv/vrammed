@@ -19,7 +19,7 @@ Built with Astro, Svelte and [shadcn-svelte](https://www.shadcn-svelte.com) comp
 | `pnpm run verify` | All four of those checks |
 | `pnpm run build` | Writes the site to `dist/` |
 | `pnpm run preview` | Serves `dist/` |
-| `pnpm run deploy` | Runs the checks, builds, and publishes to Cloudflare |
+| `pnpm run deploy` | Publishes what is in `dist/` to Cloudflare. It does not check or build first |
 
 Everything is TypeScript. Node runs the files in `scripts/` as they are, without a build step, so they import each other with the `.ts` ending and use no enums or other syntax that Node cannot simply strip.
 
@@ -27,11 +27,21 @@ The shapes of the data files are in `src/lib/types.ts`, those of the scripts' ow
 
 ## Publish
 
+Cloudflare builds and publishes every push to `main`. Its commands are kept in the Cloudflare dashboard, under Settings > Build of the Worker, not in this repository:
+
+| Setting | Command |
+|---|---|
+| Build command | `pnpm run build` |
+| Deploy command | `pnpm run deploy` |
+| Preview command, for other branches | `pnpm exec cf previews deploy ./dist` |
+
+To publish from your own computer instead:
+
 1. `pnpm exec cf auth login`, once.
-2. `pnpm run deploy`. The Worker is called `vrammed`; change `name` in `cloudflare.config.ts` first if you want another address. To see what it would send, without sending it: `pnpm exec cf deploy ./dist --dry-run`.
+2. `pnpm run build`, then `pnpm run verify`, then `pnpm run deploy`. The Worker is called `vrammed`; change `name` in `cloudflare.config.ts` first if you want another address. To see what it would send, without sending it: `pnpm exec cf deploy ./dist --dry-run`.
 3. Once you have a domain, set the `SITE_URL` environment variable when building, for example `https://example.com`. It adds canonical links and the picture shown when someone shares a link (`public/og.png`).
 
-Do not run `cf build` or `cf init` here. They expect Astro's Cloudflare adapter, which is for pages rendered on a server, and this site has none.
+Do not use `cf build`, `cf init`, or `cf deploy` without `./dist`, here or in the dashboard. They expect Astro's Cloudflare adapter, which is for pages rendered on a server, and this site has none. A build that uses them stops with "No Build Output found".
 
 Read "Before publishing" below first.
 
@@ -46,7 +56,7 @@ Read "Before publishing" below first.
 | `pnpm run quality` | Reads the tests of compressed files on the [Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) and works out what each compression level costs, into `data/quality-tests.json`. A few seconds. Run it after `pnpm run data`. A new model needs its name there added to `NAMES` in `scripts/quality.ts` |
 | `pnpm run prices` | Reads current prices into `data/prices.json`. A price that moved more than 35% is kept as it was and reported; add `--accept` to take it |
 
-Then run `pnpm run deploy`, which runs the checks first.
+Then run `pnpm run build` and `pnpm run verify`, and publish as described above.
 
 ## Files you edit by hand
 
