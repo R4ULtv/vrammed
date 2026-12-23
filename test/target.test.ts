@@ -24,7 +24,17 @@ import {
   speedProof,
   tok,
 } from '../src/lib/format.ts';
-import { GIB, MAIN, SHARE, bitsOf, kvBits, runner, smarter, tierOf } from '../src/lib/run.ts';
+import {
+  GIB,
+  MAIN,
+  SETUPS,
+  SHARE,
+  bitsOf,
+  kvBits,
+  runner,
+  smarter,
+  tierOf,
+} from '../src/lib/run.ts';
 import type {
   CalibrationFile,
   EngineId,
@@ -180,7 +190,8 @@ test('the longest context shown is the longest that fits', () =>
         return f.full <= f.cap + 1e-6;
       };
     assert.ok(o.f.room <= x.ctx && at(o.f.room), id);
-    if (o.f.room < x.ctx) assert.ok(!at(o.f.room + 2), id);
+    if (o.f.room < Math.min(x.ctx, o.v.ctx ?? x.ctx)) assert.ok(!at(o.f.room + 2), id);
+    assert.ok(!o.v.ctx || o.f.room <= o.v.ctx, id);
     if (!o.f.kvOut) assert.ok(o.f.room >= c, id);
   }));
 test('engines only appear on hardware they support', () =>
@@ -190,7 +201,7 @@ test('engines only appear on hardware they support', () =>
       if (e.ids) {
         assert.ok(e.ids.includes(m.id), `${o.e} on ${m.id}`);
         assert.ok(
-          o.e === 'tensorfold' ? setupsOf(x.id).some((s) => s === o.v) : engines.packs[x.id],
+          SETUPS.includes(o.e) ? setupsOf(x.id).some((s) => s === o.v) : engines.packs[x.id],
         );
       } else assert.ok(e.vendors?.includes(m.vendor), `${o.e} on ${m.id}`);
     },
@@ -364,7 +375,11 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
           'Q4',
           `${id} ${s.q}: a small file needs a measurement to count as 4-bit`,
         );
-  assert.strictEqual(on('mistral-5-flash', 1), null, 'too big for one');
+  assert.deepEqual(
+    on('mistral-5-flash', 1),
+    ['hyperflare', 'EXL3 1.90 bpw', 1, 31, 'published'],
+    'one engine squeezes it into a single Spark',
+  );
   assert.deepEqual(on('mistral-5-flash', 2), ['tensorfold', 'EXL3 3.0 bpw', 2, 44, 'published']);
   const h = best(M('hy4-flash'), spark(1), T());
   assert.deepEqual([h.e, h.draft, h.tps, h.test?.by], ['llama.cpp', true, 32.8, 'sxuff']);
@@ -390,10 +405,31 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
   for (const id of ['glm-5.3-flash', 'mistral-5-flash'])
     assert.strictEqual(R.best(M(id), own('rtx-pro-6000'), T({ tps: 0 })), null, id);
 });
-test('TensorFold shows published setups only, and another Spark never makes anything slower', () => {
+test('Hyperflare: its own setups only, up to the context they were built for, and RAM where its makers say so', () => {
+  const list = (id: string, m: Counted, ctx = 32768) =>
+    R.options(M(id), m, ctx).list.filter((o) => o.e === 'hyperflare');
+  for (const e of SETUPS)
+    for (const x of models)
+      for (const m of [own('rtx-pro-6000', { count: 4 }), own('rtx-5090'), spark(4)])
+        for (const o of R.options(x, m, 8192).list)
+          if (o.e === e) assert.strictEqual(setupsOf(x.id).find((s) => s === o.v)?.engine, e, x.id);
+  const pair = own('rtx-pro-6000', { count: 2 });
+  assert.strictEqual(list('hy4-flash', pair)[0]?.f.room, 131072);
+  assert.strictEqual(list('hy4-flash', pair, 262144).length, 0, 'it was built for 128K');
+  assert.ok(list('qwen4-35b', own('rtx-5090'))[0].tps > 400);
+  assert.strictEqual(list('qwen4-35b', own('rtx-4090')).length, 0, 'not made for older cards');
+  const alone = (ram: number) =>
+    R.perEngineRam(M('deepseek-v4.1-flash'), own('rtx-pro-6000', { ram }), T()).find(
+      (o) => o.e === 'hyperflare',
+    );
+  assert.strictEqual(alone(128), undefined, 'its makers ask for 192 GB of RAM');
+  assert.strictEqual(alone(256)?.ram, 185);
+  assert.strictEqual(ofEngine('hyperflare'), 'nvidia');
+});
+test('TensorFold and Hyperflare show published setups only, and another Spark never makes anything slower', () => {
   every(
     (o, x, m) => {
-      if (o.e === 'tensorfold') {
+      if (SETUPS.includes(o.e)) {
         assert.ok(['bench', 'measured'].includes(o.basis));
         assert.ok(o.test?.by && o.test.url?.startsWith('https:'));
         assert.strictEqual(setupsOf(x.id).find((s) => s === o.v)?.gpu, m.id);
@@ -873,7 +909,7 @@ test('cards too small for everything here say how much the smallest model needs'
 test('the engines come in two groups, the common ones first', () => {
   assert.deepEqual(ENGINES.filter(common), ['llama.cpp', 'vllm', 'sglang']);
   assert.deepEqual(ENGINES.slice(0, 3), ['llama.cpp', 'vllm', 'sglang']);
-  assert.deepEqual(ENGINES.slice(3), ['mlx', 'basalt', 'strata', 'tensorfold']);
+  assert.deepEqual(ENGINES.slice(3), ['mlx', 'basalt', 'strata', 'tensorfold', 'hyperflare']);
   for (const e of Object.values(engines.engines))
     assert.ok(e.name && e.about.length > 20 && e.url.startsWith('https:'));
   for (const e in engines.engines)

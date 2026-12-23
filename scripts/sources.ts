@@ -1,5 +1,5 @@
 // Turns every saved source of runs into one shape, for calibrate.ts and measure.ts. LocalMaxxing rows keep their own card and model names; the others arrive with our ids in `hw` and `mid`.
-import { bitsOf, tierOf } from '../src/lib/run.ts';
+import { ALWAYS, bitsOf, tierOf } from '../src/lib/run.ts';
 import type {
   EngineId,
   EnginesFile,
@@ -95,6 +95,7 @@ const OWN: Record<string, RegExp> = {
   strata: /Niko1221\/Strata/i,
   basalt: /jesdga95\/basalt/i,
   tensorfold: /ashhart\/TensorFold|MiaAI-Lab\//i,
+  hyperflare: /NVIDIA\/hyperflare|local-inference-lab\//i,
   mlx: /ml-explore\/|jundot\/omlx|ddalcu\/mlx-serve|Blaizzy\/mlx-vlm|lmstudio/i,
 };
 /** vLLM and SGLang do not read EXL3 or other odd-bit files by themselves. */
@@ -123,6 +124,8 @@ const drafts = (r: RawRun) => {
   return !!(r.spec || r.mtp) || (DRAFTS.test(text) && !PLAIN.test(text));
 };
 const gguf = (q: string | null) => /(^|[^A-Z])I?Q\d/i.test(q ?? '');
+/** Hyperflare's own short name is Flare. */
+const FLARE = /hyperflare|\bflare\b/i;
 /** The engine a run really used: people file the less common ones under "custom" or "vllm". Ollama and LM Studio run GGUF files on llama.cpp and MLX files on MLX. */
 const engineOf = (r: RawRun) =>
   /basalt/i.test(`${r.ver} ${r.repo} ${r.flags}`)
@@ -131,20 +134,23 @@ const engineOf = (r: RawRun) =>
       ? 'strata'
       : /tensorfold/i.test(`${r.ver} ${r.repo}`)
         ? 'tensorfold'
-        : /^o?mlx/.test(r.engine)
-          ? 'mlx'
-          : ['ollama', 'lmstudio', 'lm studio'].includes(r.engine)
-            ? /mlx/i.test(`${r.q} ${r.model}`)
-              ? 'mlx'
-              : gguf(r.q)
-                ? 'llama.cpp'
-                : r.engine
-            : r.engine;
+        : FLARE.test(`${r.ver} ${r.repo}`)
+          ? 'hyperflare'
+          : /^o?mlx/.test(r.engine)
+            ? 'mlx'
+            : ['ollama', 'lmstudio', 'lm studio'].includes(r.engine)
+              ? /mlx/i.test(`${r.q} ${r.model}`)
+                ? 'mlx'
+                : gguf(r.q)
+                  ? 'llama.cpp'
+                  : r.engine
+              : r.engine;
 /** The engine in the open tables is free text, such as "llama.cpp b13016 (Vulkan)" or "vLLM TP2, NVLink, 1 stream". */
 const NAMED: [RegExp, EngineId][] = [
   [/\bbasalt\b/i, 'basalt'],
   [/\bstrata\b/i, 'strata'],
   [/tensorfold/i, 'tensorfold'],
+  [FLARE, 'hyperflare'],
   [/\bo?mlx\b/i, 'mlx'],
   [/llama\.cpp|llama-(server|bench)|lm studio|ollama/i, 'llama.cpp'],
   [/\bvllm\b/i, 'vllm'],
@@ -179,6 +185,10 @@ const MAKERS: Record<string, string> = {
   incoai: 'Inco AI',
   avifenesh: 'the maker of the file',
 };
+/** Labs that upload runs of the Hyperflare setups they publish, by what they write in the notes. */
+const LAB = /\b(PureTensor) lab\b/;
+/** Goes behind their name on those runs, because the same people's runs of ordinary engines do count as someone who ran it. */
+export const OWN_SETUP = ' (own setup)';
 const NUMBER: Record<string, number> = { one: 1, two: 2, three: 3, four: 4 };
 /** How many cards or computers an upload used. Linked Sparks arrive as one machine with 256 or 512 GB, or as one with the count only in the notes; and a computer with three cards is listed in full even when the notes say it ran on one. */
 const counted = (r: RawRun): RawRun => {
@@ -269,6 +279,9 @@ export function loadRuns(
     .map((r) => ({
       ...r,
       spec: drafts(r),
+      ...(r.engine === 'hyperflare' && LAB.test(r.notes ?? '')
+        ? { user: r.user + OWN_SETUP, maker: LAB.exec(r.notes ?? '')![1] }
+        : {}),
       hw: r.cls === 'UNIFIED' ? chipOf(r.chip ?? r.gpu) : cardOf(hw.gpus, r)?.id,
       url: `https://www.localmaxxing.com/en/runs/${r.id}`,
     }));
@@ -533,7 +546,7 @@ export function loadRuns(
         q: r.q,
         tps: prose ? (r.tps + +prose) / 2 : r.tps,
         prompt: r.prompt || 512,
-        spec: r.spec ?? (engine === 'basalt' || engine === 'tensorfold'),
+        spec: r.spec ?? ALWAYS.includes(engine),
         maker: MAKERS[r.user],
         off:
           !!r.off ||

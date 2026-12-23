@@ -47,6 +47,11 @@ const WORK: Record<KvBits, number> = { 16: 1024, 8: 2048, 4: 2048 };
 /** The engine most people use. It is shown wherever it reaches the target at about the same quality. After it come the other common ones (`common` in engines.json), then the rest. Faster ones are named next to it. */
 export const MAIN: EngineId = 'llama.cpp';
 
+/** Engines whose files are prepared for one kind of card at a time. They are listed only where someone published a complete setup, and never estimated. */
+export const SETUPS: EngineId[] = ['tensorfold', 'hyperflare'];
+/** Engines that always draft, so nobody needs telling. */
+export const ALWAYS: EngineId[] = ['basalt', ...SETUPS];
+
 /** The list counts context in 8-bit, except on MLX: it has no such setting, only a choice of 16-bit or a rougher 4-bit. */
 export const kvBits = (e: EngineId): KvBits => (e === 'mlx' ? 16 : 8);
 
@@ -69,12 +74,12 @@ export const fitter =
     bits: KvBits = kvBits(e),
   ): Fit => {
     const n = m.count ?? 1,
-      k = e === 'tensorfold' ? n : 1,
+      k = e === 'tensorfold' ? n : 1, // it keeps the whole context on each machine
       own = e === 'basalt' ? E.context[x.id] : v.kv; // Basalt and some setups publish their bytes per token in 8-bit, drafter included
     const work = e === 'llama.cpp' ? WORK[bits] / 1e9 : 0,
       per = (((own ? own / SHARE[8] : x.kvTok) * SHARE[bits]) / 1e9 + work) * k,
       kv = per * ctx + x.kvFixed * k;
-    const inGpu = v.vram ?? 0; // Basalt and TensorFold publish what a version holds in VRAM
+    const inGpu = v.vram ?? 0; // Basalt and the published setups say what a version holds in VRAM
     const done = (need: number, cap: number, out: number): Fit => ({
       need,
       full: need,
@@ -95,13 +100,15 @@ export const fitter =
         ? { ...f, need: less, kvOut: f.need - less, no: false }
         : f; // the rest of the context streams from RAM
     }
-    if (e === 'tensorfold')
-      // published setups only: weights as loaded, plus the few GB per machine their authors measured on top. Linux on a Spark sees 121.7 of its 128 GB.
-      return done(
+    if (SETUPS.includes(e)) {
+      // weights as loaded, plus the few GB per machine their authors measured on top. Linux on a Spark sees 121.7 of its 128 GB.
+      const f = done(
         (inGpu + (v.work ?? (m.unified ? 5 : 1.5) * n)) * GIB + kv,
         m.vram * n * GIB * (m.vendor === 'apple' ? cal.usable.apple : m.unified ? 0.95 : 1),
         Math.max(0, v.gb - inGpu * GIB),
       );
+      return v.ctx ? { ...f, room: Math.min(f.room, v.ctx), no: f.no || ctx > v.ctx } : f;
+    }
     const server = e === 'vllm' || e === 'sglang',
       out = e === 'mlx' || server || !m.unified || E.table[x.id] ? (v.cpuOnly ?? 0) : 0;
     // The fixed overhead was measured around 32K of context, so it already holds that much working memory
@@ -186,6 +193,7 @@ export const smarter = (a: { x: Model; o: Option }, b: { x: Model; o: Option }) 
 
 /** What someone runs, before the speed is known. */
 type Found = Omit<InRam, 'v' | 'ram' | 'loss' | 'kept' | 'score' | 'f'> & {
+  said?: number;
   q: { q: string };
   gb: number;
   side: number;
@@ -252,7 +260,7 @@ export function runner({
   const onCard = (e: EngineId, x: Model, m: Machine) =>
     onList(e, m) || ran.has(`${e}|${x.id}|${m.id}`);
   const drafts = (e: EngineId, id: string) =>
-    e === 'basalt' || e === 'tensorfold'
+    ALWAYS.includes(e)
       ? [true]
       : [false, true].filter(
           (d) => has.has(`${e}|${id}|${d}`) || ((e === 'llama.cpp' || e === 'mlx') && !d),
@@ -260,8 +268,10 @@ export function runner({
   const files = (e: EngineId, x: Model, m: Machine): (Version | Setup)[] =>
     e === 'basalt'
       ? (E.packs[x.id] ?? [])
-      : e === 'tensorfold'
-        ? (E.setups[x.id] ?? []).filter((s) => s.gpu === m.id && s.n <= (m.count ?? 1))
+      : SETUPS.includes(e)
+        ? (E.setups[x.id] ?? []).filter(
+            (s) => s.engine === e && s.gpu === m.id && s.n <= (m.count ?? 1),
+          )
         : e === 'vllm' || e === 'sglang'
           ? x.vllm
           : e === 'mlx'
@@ -290,7 +300,7 @@ export function runner({
       hit = exact.get(
         `${k}|${tierOf(v.tier ?? v.q, v.tier ? undefined : v.bits && !/Q\d|\d-bit/.test(v.q) ? v.bits : undefined)}`,
       ),
-      setup = e === 'tensorfold' ? (v as Setup) : null,
+      setup = SETUPS.includes(e) ? (v as Setup) : null,
       several = !!hit?.recipes && hit.recipes > 1,
       test: Bench | undefined = E.bench.find(
         (t) =>
@@ -570,6 +580,7 @@ export function runner({
           hi: b.high ?? b.structured ?? b.chat,
           basis: 'bench',
           test: b,
+          said: b.ram,
           ...(b.q
             ? { q: { q: b.tier ?? b.q }, ...like(bitsOf(b.q)) }
             : {
@@ -579,9 +590,9 @@ export function runner({
               }),
         });
     return out
-      .map(({ q, gb, side, ...o }): InRam => {
+      .map(({ q, gb, side, said, ...o }): InRam => {
         const l = loss(x, q, table),
-          ram = Math.max(0, gb - side - m.vram * o.cards * GIB * 0.9);
+          ram = said ?? Math.max(0, gb - side - m.vram * o.cards * GIB * 0.9);
         return {
           ...o,
           v: { q: q.q, gb },

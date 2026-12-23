@@ -37,9 +37,9 @@ const MAKER: Record<string, string> = {
 };
 /** The logo for a model, by who made it. */
 export const ofModel = (x: Pick<Model, 'maker'>): string | undefined => MAKER[x.maker];
-/** The logo for an engine. MLX is Apple's, and its own logo is a word too wide to read at this size. */
+/** The logo for an engine. MLX is Apple's, and its own logo is a word too wide to read at this size. Hyperflare is NVIDIA's and has only a banner. */
 export const ofEngine = (e: EngineId): string =>
-  e === 'llama.cpp' ? 'llamacpp' : e === 'mlx' ? 'apple' : e;
+  ({ 'llama.cpp': 'llamacpp', mlx: 'apple', hyperflare: 'nvidia' })[e as string] ?? e;
 /** The logo for a card or computer. Someone's own card, typed in by hand, has none. */
 export const ofMachine = (m: Pick<Machine, 'id' | 'vendor'>): string | undefined =>
   m.id === 'custom' ? undefined : m.vendor.split('-')[0];

@@ -1,5 +1,5 @@
 import cal from '../../data/calibration.json' with { type: 'json' };
-import { GIB, tally } from './run.ts';
+import { ALWAYS, GIB, tally } from './run.ts';
 import type { Loss, Model, Option, Pace, ProofKind, Published, Score, Span } from './types.ts';
 
 export const r0 = (x: number) => Math.round(x);
@@ -55,7 +55,7 @@ export const day = (d: string) =>
     timeZone: 'UTC',
   });
 export const engine = (o: Pick<Option, 'e' | 'name' | 'draft'>) =>
-  o.name + (o.draft && !['basalt', 'tensorfold'].includes(o.e) ? ' with drafting' : '');
+  o.name + (o.draft && !ALWAYS.includes(o.e) ? ' with drafting' : '');
 /** Other ways to run a model, named next to the one shown. */
 export const others = (quick: Option[], full: Option | null): { q: Option; text: string }[] => [
   ...quick.map((q) => ({ q, text: `Faster: ${q.name}, ${tok(q)}${q.f ? '' : ', part in RAM'}` })),

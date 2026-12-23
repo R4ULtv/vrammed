@@ -1,6 +1,14 @@
 // The shapes of the data files, and of what the finder in run.ts works out from them.
 
-export type EngineId = 'llama.cpp' | 'vllm' | 'sglang' | 'mlx' | 'basalt' | 'strata' | 'tensorfold';
+export type EngineId =
+  | 'llama.cpp'
+  | 'vllm'
+  | 'sglang'
+  | 'mlx'
+  | 'basalt'
+  | 'strata'
+  | 'tensorfold'
+  | 'hyperflare';
 export type Vendor = 'nvidia' | 'nvidia-uma' | 'amd' | 'amd-apu' | 'intel' | 'apple';
 /** Bits a number of the context is stored in. */
 export type KvBits = 16 | 8 | 4;
@@ -165,7 +173,7 @@ export interface Published {
   structured?: number;
   needs?: string;
 }
-/** A complete TensorFold setup its author measured. */
+/** A complete TensorFold or Hyperflare setup its author measured. */
 export interface Setup extends Pack, Published {
   engine: EngineId;
   gpu: string;
@@ -177,6 +185,8 @@ export interface Setup extends Pack, Published {
   low?: number;
   url: string;
   by: string;
+  /** The longest context it was built for, where that is less than the model's. */
+  ctx?: number;
   /** Its quality loss is our estimate, not its author's. */
   est?: boolean;
 }
@@ -195,6 +205,8 @@ export interface Bench extends Published {
   high?: number;
   /** Part of the model was in system RAM. */
   spill?: boolean;
+  /** GB of system RAM it says it needs, where that is more than the size of the file suggests. */
+  ram?: number;
   url: string;
 }
 export interface LongRun {
@@ -369,7 +381,7 @@ export interface Offer extends Machine {
   label: string;
   usd: number;
 }
-/** A version of a model on any engine: a GGUF, vLLM or MLX file, a Basalt pack or a TensorFold setup. */
+/** A version of a model on any engine: a GGUF, vLLM or MLX file, a Basalt pack, or a TensorFold or Hyperflare setup. */
 export interface Version extends Partial<Omit<ModelFile, 'q' | 'gb'>> {
   q: string;
   gb: number;
@@ -377,6 +389,7 @@ export interface Version extends Partial<Omit<ModelFile, 'q' | 'gb'>> {
   vram?: number;
   work?: number;
   kv?: number;
+  ctx?: number;
   est?: boolean;
   needs?: string;
 }

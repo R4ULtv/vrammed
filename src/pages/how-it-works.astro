@@ -165,8 +165,8 @@ const TOC = [
         people on it is where 8 in 10 of them land. With fewer, we use how far people usually differ
         on the same setup: {pct(measured.spread[0])} to {pct(measured.spread[1])} of the middle. A
         llama.cpp run that gets under a third of what its card can do is left out, because part of
-        the model was almost surely in RAM. TensorFold is never estimated: we show only its
-        published setups.
+        the model was almost surely in RAM. TensorFold and Hyperflare are never estimated: we show
+        only setups someone published in full.
       </p>
       <p>
         When we hid each person's runs and predicted them from everyone else's, the estimates were
@@ -233,9 +233,10 @@ const TOC = [
         and that part is our estimate: we take published benchmark drops and assume every task gets
         harder by the same amount. "Keeps 94%" means the compressed version solves 94 hard tasks for
         every 100 the full model solves, on tasks the full model gets right half the time. Below
-        4-bit few people have measured the loss, so those scores are rougher. The DGX Spark versions
-        of DeepSeek and GLM are placed by how closely their maker measured them to follow the
-        original. Mistral 5 Flash has no such figure, so its size decides.
+        4-bit few people have measured the loss, so those scores are rougher. The TensorFold
+        versions of DeepSeek and GLM are placed by how closely their maker measured them to follow
+        the original. Mistral 5 Flash and the Hyperflare files have no such figure, so their size
+        decides.
       </p>
       <ul>
         {table.evidence.map((e) => (
@@ -302,12 +303,17 @@ const TOC = [
           {pct(measured.error['several|false']!.typical)} without, and can be half or double.
         </li>
         <li>
-          <b>Most DGX Spark setups rest on one lab.</b> The same lab measured how closely its
+          <b>Most TensorFold setups rest on one lab.</b> The same lab measured how closely its
           compressed versions follow the original, and we turned that into a quality loss.
         </li>
         <li>
-          <b>Mistral 5 Flash is new.</b> It came out in December 2026. Real figures exist for two
-          and four linked DGX Sparks and for Mac Ultras. Everywhere else its speeds are estimates.
+          <b>Hyperflare has hardly any outside runs.</b> Its figures come from the people who built
+          each setup, usually from a single test, so they show the engine at its best.
+        </li>
+        <li>
+          <b>Mistral 5 Flash is new.</b> It came out in December 2026. People have shared runs on
+          two and four linked DGX Sparks and on Mac Ultras. For one Spark and for two to four RTX
+          PRO 6000 cards there are only published setups. Everywhere else its speeds are estimates.
         </li>
         <li>
           <b>Long prompts slow every engine down.</b> Where someone measured by how much, the
@@ -333,7 +339,9 @@ const TOC = [
         , MIT licence, and its documentation;{' '}
         <a href="https://omlx.ai/benchmarks/performance">oMLX's public list</a> of runs on Macs; and
         complete setups published by <a href="https://github.com/MiaAI-Lab">Mia's AI Lab</a> and
-        others, each linked on its model's page. Open tables, each run through the same rules:{' '}
+        others, each linked on its model's page, with the Hyperflare ones found through its{' '}
+        <a href="https://github.com/kyonjova/hyperflare-core-catalogue">core catalogue</a>, MIT
+        licence. Open tables, each run through the same rules:{' '}
         {OPEN.map((o, i) => (
           <>
             {i > 0 && ', '}

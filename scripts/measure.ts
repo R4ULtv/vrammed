@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 
 import { type Place, type Setting, place, speed } from '../src/lib/engine.ts';
-import { GIB, bitsOf, predict, tierOf } from '../src/lib/run.ts';
+import { GIB, SETUPS, bitsOf, predict, tierOf } from '../src/lib/run.ts';
 import type {
   Calibration,
   EngineId,
@@ -20,7 +20,7 @@ import type {
   Tier,
 } from '../src/lib/types.ts';
 import { at, read, today } from './files.ts';
-import { MOST, RECIPE, loadRuns } from './sources.ts';
+import { MOST, OWN_SETUP, RECIPE, loadRuns } from './sources.ts';
 import type { CurationFile, FullModel, RawRun } from './types.ts';
 
 /** One run of a setup. `x`: its speed next to our maths for plain llama.cpp (log). */
@@ -75,7 +75,7 @@ const spills = (
   b: number,
 ): boolean => {
   const n = r.n || 1;
-  if (e === 'tensorfold') return r.off;
+  if (SETUPS.includes(e)) return r.off;
   if (e === 'mlx') {
     const f = near(m.mlx, b);
     return r.off || (!!f && f.gb - f.cpuOnly > g.vram * n * GIB);
@@ -324,6 +324,8 @@ for (const [k, v] of Object.entries(heldBy)) {
 // Reference models taught the factors above. From here on only the listed ones count.
 const own = rows.filter((r) => listed.has(r.model)),
   total = (a: Run[]) => a.reduce((s, r) => s + r.runs, 0),
+  heads = (a: { set: ByPerson }[]) =>
+    new Set(a.flatMap((r) => [...r.set.keys()].map((u) => u.replace(OWN_SETUP, '')))).size - 1,
   factors = learn(S);
 for (const k in factors.model) if (!listed.has(k.split('|')[2])) delete factors.model[k];
 const clean = own
@@ -331,10 +333,10 @@ const clean = own
   .sort((a, b) => a.model.localeCompare(b.model) || a.gpu.localeCompare(b.gpu) || b.tps - a.tps);
 const file: MeasuredFile = {
   updated: today(),
-  people: new Set(own.flatMap((r) => [...r.set.keys()])).size - 1,
+  people: heads(own),
   runs: total(own),
   learned: {
-    people: new Set(rows.flatMap((r) => [...r.set.keys()])).size - 1,
+    people: heads(rows),
     runs: total(rows),
   },
   spread,
