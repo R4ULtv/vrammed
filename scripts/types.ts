@@ -1,5 +1,5 @@
 // The shapes the scripts work with: data/curation.json, data/scores.json, and what fetch-runs.ts saves in .cache/.
-import type { EngineId, Model, Named, Quant, Score } from '../src/lib/types.ts';
+import type { EngineId, Model, Named, Quant, Score, Waiting } from '../src/lib/types.ts';
 
 // ---- Models ----
 
@@ -41,6 +41,8 @@ export interface CurationFile {
   /** No longer listed, but their runs still teach the speed maths. */
   reference: Reference[];
   leftOut: { name: string; reason: string }[];
+  /** Too big for the hardware here, or for the files that exist so far. */
+  waiting: (Omit<Waiting, 'score'> & { aa: string })[];
 }
 /** .cache/models-full.json: listed and reference models, with every file found. */
 export interface FullModel extends Omit<Model, 'best' | 'why'> {

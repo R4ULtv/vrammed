@@ -1,7 +1,7 @@
 // Builds data/models.json from data/curation.json + live Hugging Face files + data/scores.json (Artificial Analysis, see fetch-scores.ts).
 import fs from 'node:fs';
 
-import type { Model, ModelFile, ModelsFile, Quant } from '../src/lib/types.ts';
+import type { Model, ModelFile, ModelsFile, Quant, Score } from '../src/lib/types.ts';
 import { at, read, readOr } from './files.ts';
 import { type Layout, layout } from './gguf-layout.ts';
 import type { CurationFile, FullModel, Listed, Reference, ScoresFile } from './types.ts';
@@ -17,6 +17,19 @@ type Tensors = Record<string, { data_offsets: [from: number, to: number] }>;
 const cur = read<CurationFile>('data/curation.json'),
   aa = read<ScoresFile>('data/scores.json'),
   r2 = (x: number) => Math.round(x * 1000) / 1000;
+/** A model's score on the current index. */
+const score = (id: string): Score | null => {
+  const s: ScoresFile['models'][string] | undefined = aa.models[id];
+  return s
+    ? {
+        value: s.index,
+        version: aa.version,
+        name: s.name,
+        url: `${aa.source}/models/${s.slug}`,
+        other: s.other,
+      }
+    : null;
+};
 const get = async (u: string) => {
   const r = await fetch(u);
   if (!r.ok) throw new Error(`${r.status} ${u}`);
@@ -243,17 +256,7 @@ const full = await Promise.all(
       layers: L.layers,
       kvTok: L.kvTok,
       kvFixed: r2(L.kvFixed),
-      score: s
-        ? {
-            value: s.index,
-            version: aa.version,
-            name: s.name,
-            url: `${aa.source}/models/${s.slug}`,
-            other: s.other,
-          }
-        : older
-          ? { ...older, older: true }
-          : null,
+      score: score(m.id) ?? (older ? { ...older, older: true } : null),
       epoch: epoch ? +eci[epoch].eci : null,
       quants: quants.map(mk),
       vllm,
@@ -268,6 +271,11 @@ const models = full.filter((m): m is FullModel & Pick<Model, 'best' | 'why'> => 
     updated: cur.updated,
     rule: cur.rule,
     leftOut: cur.leftOut,
+    waiting: cur.waiting.map(({ aa: _aa, ...m }) => {
+      const s = score(m.id);
+      if (!s) throw new Error(`${m.id}: no score yet, run \`pnpm run scores\` first`);
+      return { ...m, score: s };
+    }),
     index: aa.version,
     anchors: aa.anchors,
     models: models.map(({ all: _all, ref: _ref, ...m }) => m),

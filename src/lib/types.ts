@@ -82,10 +82,31 @@ export interface Named {
   name: string;
   value: number;
 }
+/** A model people will look for that nobody can run at home yet. */
+export interface Waiting {
+  id: string;
+  name: string;
+  maker: string;
+  best: string;
+  url: string;
+  /** Billions. */
+  params: number;
+  ctx: number;
+  score: Score;
+  /** Its smallest version so far, with its size in GB. */
+  q: string;
+  file: string;
+  gb: number;
+  /** What has to happen first. */
+  needs: string;
+  /** What could hold it then. */
+  outlook: string;
+}
 export interface ModelsFile {
   updated: string;
   rule: string;
   leftOut: { name: string; reason: string }[];
+  waiting: Waiting[];
   index: string;
   anchors: Named[];
   models: Model[];

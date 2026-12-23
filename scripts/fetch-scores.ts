@@ -59,7 +59,7 @@ const version = String(first.intelligence_index_version),
   };
 // A model can be listed once per thinking setting. The one named in the curation is its score, the rest are kept as extra detail.
 const models: ScoresFile['models'] = {};
-for (const m of cur.models) {
+for (const m of [...cur.models, ...cur.waiting]) {
   if (!m.aa) continue;
   const x = pick(m.aa);
   models[m.id] = {

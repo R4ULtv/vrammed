@@ -10,7 +10,7 @@ import { vr } from './format.ts';
 import { runner } from './run.ts';
 import type { Limits, Model, Quant } from './types.ts';
 
-export const { models, anchors, index, rule, leftOut, updated } = modelData;
+export const { models, anchors, index, rule, leftOut, waiting, updated } = modelData;
 export const table = { ...lossTable, tests };
 export { hw, cal, prices, engines, measured };
 export const R = runner({ models, hw, cal, table, prices, engines, measured });

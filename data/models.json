@@ -23,6 +23,34 @@
    "reason": "Very popular, but neither Artificial Analysis nor Epoch AI has scored it."
   }
  ],
+ "waiting": [
+  {
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "maker": "Z.ai",
+   "best": "Free to download since 23 December 2026",
+   "url": "https://huggingface.co/zai-org/GLM-5.4",
+   "params": 754,
+   "ctx": 1048576,
+   "q": "NVFP4, for SGLang",
+   "file": "https://huggingface.co/RadixArk/GLM-5.4-NVFP4",
+   "gb": 466,
+   "needs": "files for llama.cpp, and a first real run at home.",
+   "outlook": "GLM-5.3 is just as large, and its 3-bit file is 343 GB. Four RTX PRO 6000 cards, four linked DGX Sparks or a Mac Studio with 512 GB could hold one like that. DeepSeek V4.1 Flash scores about the same and needs less VRAM.",
+   "score": {
+    "value": 37,
+    "version": "5.1",
+    "name": "GLM-5.4 (Max)",
+    "url": "https://artificialanalysis.ai/models/glm-5-4",
+    "other": [
+     {
+      "name": "GLM-5.4 (Low)",
+      "index": 27
+     }
+    ]
+   }
+  }
+ ],
  "index": "5.1",
  "anchors": [
   {
