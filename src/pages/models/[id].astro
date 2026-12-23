@@ -1,5 +1,7 @@
 ---
 import { badgeVariants } from '$lib/components/ui/badge/index.js';
+import { buttonVariants } from '$lib/components/ui/button/index.js';
+import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 
 import Bars from '../../components/Bars.svelte';
 import Brand from '../../components/Brand.svelte';
@@ -143,11 +145,9 @@ const more = [2, 3, 4]
 const line = (c: Way) => ({
   name: c.label,
   brand: ofMachine(c.m),
-  sub: `${c.o.e === MAIN ? `${engine(c.o)}, ` : ''}${c.o.v.q}, ${keeps(c.o)}`,
-  more: [
-    ...(c.o.e === MAIN ? [] : [{ brand: ofEngine(c.o.e), text: `On ${engine(c.o)}` }]),
-    ...c.also,
-  ],
+  engine: ofEngine(c.o.e),
+  sub: `${engine(c.o)}, ${c.o.v.q}, ${keeps(c.o)}`,
+  more: c.also,
   proof: speedProof(c.o),
   by: basis(c.o),
   value: c.o.tps,
@@ -163,11 +163,8 @@ const tests: (Setup | Bench)[] = [
     ...(engines.setups[x.id] ?? []),
     ...engines.bench.filter((b) => b.model === x.id),
   ],
-  takes = tests.filter(
-    (t, i) =>
-      t.needs &&
-      tests.findIndex((q) => q.gpu === t.gpu && q.engine === t.engine && q.needs === t.needs) === i,
-  ),
+  // One card for each machine and engine, whatever versions were tested on it
+  sets = [...Map.groupBy(tests, (t) => `${t.n} ${t.gpu} ${t.engine}`).values()],
   note = engines.table[x.id],
   kv = engines.kv[x.id],
   cheap = R.cheapest(x, GOOD);
@@ -191,6 +188,13 @@ const slim = {
   },
   filled = R.fit('llama.cpp', x, start, { vram: 24, vendor: 'nvidia' }, x.ctx, false).kv,
   long = engines.long[x.id];
+const jumps: [id: string, name: string, shown: boolean][] = [
+  ['context', 'Context', true],
+  ['speed', 'Speed', true],
+  ['cards', 'Several cards', more.length > 0],
+  ['tests', 'Published tests', tests.length > 0],
+  ['versions', 'Versions', true],
+];
 const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   ['vLLM and SGLang', 'vllm', x.vllm],
   ['MLX, for Macs', 'apple', x.mlx],
@@ -203,7 +207,13 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
 >
   <div class="intro">
     <p class="crumb">
-      <a href="/models/">Models</a>
+      <a
+        href="/models/"
+        class="inline-flex items-center gap-1 text-muted-foreground no-underline hover:text-foreground"
+      >
+        <ArrowLeft class="size-4" aria-hidden="true" />
+        All models
+      </a>
     </p>
     <h1 class="flex items-center gap-3">
       <Brand name={ofModel(x)} alt={x.maker} class="size-9 sm:size-10" />
@@ -219,11 +229,15 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
       value={x.score ? x.score.value : null}
       bar={x.score ? { value: x.score.value, max: SCALE } : null}
       proof={x.score && 'verified'}
-      note={x.score ? `uncompressed, bar runs to ${SCALE}` : 'not on the current index'}
+      note={
+        x.score
+          ? `uncompressed${x.score.older ? `, index ${x.score.version}` : ''}`
+          : 'not on the current index'
+      }
     />
     {head ? (
       <Metric
-        label={usual ? 'On an RTX 5090' : known ? 'Fastest measured' : 'Top speed'}
+        label={usual ? 'On an RTX 5090' : 'Speed'}
         value={rough(head.o.tps)}
         approx
         unit="tok/s"
@@ -242,19 +256,16 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
       approx
       unit="GB"
       proof="calculated"
-      note="by version, with 32K of context"
+      note={`${x.quants.length > 1 ? 'smallest to largest version' : 'one version'}, 32K of context`}
     />
     <Metric
       label="Context"
       value={K(x.ctx)}
       proof="calculated"
-      note={`tokens at most, adding ${about(filled)} of VRAM when full`}
+      note={`adds ${about(filled)} of VRAM when full`}
     />
   </div>
-  <div class="mt-4">
-    <Legend more />
-  </div>
-  <p class="soft mt-3">
+  <p class="soft mt-4">
     By {x.maker}. {r0(x.params / 1e9)}B parameters,{' '}
     {x.moe ? 'mixture of experts' : 'ordinary (dense)'}.{' '}
     <a href={`https://huggingface.co/${x.gguf}`}>Files on Hugging Face</a>
@@ -263,25 +274,30 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
         , <a href={x.score.url}>score from Artificial Analysis {x.score.version}</a>
       </>
     )}
-    .
+    .{' '}
+    {x.score?.older
+      ? 'That is the previous version of the index. The current one does not list this model, and gave the two models we could compare one point less.'
+      : x.score?.other?.length
+        ? `Tested as ${x.score.name}. Other settings score lower: ${x.score.other
+            .map((o) => `${/\(([^)]*)\)$/.exec(o.name)?.[1] ?? o.name} ${o.index}`)
+            .join(', ')}.`
+        : ''}
   </p>
-  {x.score?.older ? (
-    <p class="soft mt-3">
-      The score is from the previous version of the index. The current one does not list this model,
-      and gave the two models we could compare one point less.
-    </p>
-  ) : x.score?.other?.length ? (
-    <p class="soft mt-3">
-      Tested as {x.score.name}. Other settings score lower:{' '}
-      {x.score.other
-        .map((o) => `${/\(([^)]*)\)$/.exec(o.name)?.[1] ?? o.name} ${o.index}`)
-        .join(', ')}
-      .
-    </p>
-  ) : null}
-  <h2>How much VRAM the context needs</h2>
+  <nav aria-label="On this page" class="mt-4 flex flex-wrap gap-2">
+    {jumps
+      .filter(([, , shown]) => shown)
+      .map(([id, name]) => (
+        <a
+          href={`#${id}`}
+          class={buttonVariants({ variant: 'outline', size: 'sm', class: 'no-underline' })}
+        >
+          {name}
+        </a>
+      ))}
+  </nav>
+  <h2 id="context">How much VRAM the context needs</h2>
   <Context client:load x={slim} start={start.q} cards={sizes} />
-  <h2>Speed on each machine</h2>
+  <h2 id="speed">Speed on each machine</h2>
   <p class="soft">
     The model fully in VRAM, 32K of context, one user
     {main.length
@@ -290,6 +306,9 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     . Versions that keep at least 90% of the full model's hard tasks come first.
     {cheap && ` The cheapest that reaches 20 tok/s is ${cheap.m.label}, ${usd(cheap.m.usd)}.`}
   </p>
+  <div class="mb-4">
+    <Legend more />
+  </div>
   {all.length ? (
     <Machines label="Speed on each machine" rows={(main.length ? main : elsewhere).map(line)} />
   ) : (
@@ -297,8 +316,8 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   )}
   {main.length > 0 && elsewhere.length > 0 && (
     <>
-      <h3 class="mt-8 mb-3 text-lg font-semibold">On another engine</h3>
-      <p class="soft">
+      <h3 class="mt-8 mb-1 text-lg font-semibold">On another engine</h3>
+      <p class="soft mb-3 max-w-3xl">
         On these machines llama.cpp cannot hold it, or only a version that loses clearly more, or
         nobody has run it there while someone did on this engine.
       </p>
@@ -313,7 +332,7 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   ) : null}
   {more.length > 0 && (
     <>
-      <h2>{least > 1 ? 'With more cards' : 'With two to four cards'}</h2>
+      <h2 id="cards">{least > 1 ? 'With more cards' : 'With two to four cards'}</h2>
       <p class="soft">
         Only setups someone ran or published, on the engine that did best. More cards hold bigger
         versions, but are not always faster.
@@ -324,13 +343,13 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   {long && (
     <>
       <h2>Speed as the context fills</h2>
-      {long.map((l, i) => (
-        <div class={i ? 'mt-8' : ''}>
-          <p class="soft">
-            <Brand name={ofEngine(l.engine)} class="mr-1.5 size-4 align-[-0.2em]" />
-            {l.how}. {l.note} <a href={l.url}>Source</a>
-          </p>
-          <div class="mt-3">
+      <div class="grid gap-3">
+        {long.map((l) => (
+          <div class="grid gap-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 sm:p-5">
+            <p class="soft max-w-3xl">
+              <Brand name={ofEngine(l.engine)} class="mr-1.5 size-4 align-[-0.2em]" />
+              {l.how}. {l.note} <a href={l.url}>Source</a>
+            </p>
             <Bars
               short
               label={`Speed at each context length on ${engines.engines[l.engine].name}`}
@@ -341,23 +360,8 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
               }))}
             />
           </div>
-        </div>
-      ))}
-    </>
-  )}
-  {takes.length > 0 && (
-    <>
-      <h2>What the setups take</h2>
-      <ul class="plain">
-        {takes.map((t) => (
-          <li>
-            <b>
-              {where(t)}, {engines.engines[t.engine].name}.
-            </b>{' '}
-            {t.needs} <a href={t.url}>Full instructions</a>
-          </li>
         ))}
-      </ul>
+      </div>
     </>
   )}
   {(note || kv) && (
@@ -375,71 +379,86 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   )}
   {tests.length > 0 && (
     <>
-      <h2 class="flex items-center gap-2">
+      <h2 id="tests" class="flex items-center gap-2">
         Published tests <Proof kind="published" />
       </h2>
       <p class="soft">
         From the people who made the engine or the setup. One user, drafting on. How much drafting
-        helps depends on the text: predictable output such as JSON or code edits gains the most.
+        helps depends on the text: predictable output such as JSON or code edits gains the most. The
+        name under each one links to the full instructions.
       </p>
-      <ul class:list={['grid gap-3', tests.length > 1 && 'md:grid-cols-2']}>
-        {tests.map((b) => (
-          <li class="grid gap-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10">
+      <ul class:list={['grid gap-3', sets.length > 1 && 'md:grid-cols-2']}>
+        {sets.map((set) => (
+          <li class="grid content-start gap-3.5 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 sm:px-5">
             <div class="flex gap-3">
               <Brand
-                name={ofMachine([...hw.gpus, ...hw.unified].find((g) => g.id === b.gpu)!)}
-                class="h-5 w-6"
+                name={ofMachine([...hw.gpus, ...hw.unified].find((g) => g.id === set[0]!.gpu)!)}
+                class="mt-0.5 h-5 w-6"
               />
               <div>
-                <b class="font-semibold">{where(b)}</b>
+                <h3 class="font-semibold">{where(set[0]!)}</h3>
+                <p class="flex items-center gap-1.5 text-sm">
+                  <Brand name={ofEngine(set[0]!.engine)} class="size-4" />
+                  {engines.engines[set[0]!.engine].name}
+                </p>
+              </div>
+            </div>
+            {set.map((b) => (
+              <div class="grid gap-1.5">
+                <Kinds test={b} />
                 <p class="soft">
-                  <Brand name={ofEngine(b.engine)} class="mr-1.5 size-4 align-[-0.2em]" />
-                  {engines.engines[b.engine].name},{' '}
-                  {b.q ?? engines.packs[x.id]?.[0]?.q ?? 'version not given'},{' '}
+                  {b.q ?? engines.packs[x.id]?.[0]?.q ?? 'Version not given'},{' '}
                   {'spill' in b && b.spill
                     ? 'experts partly in RAM'
                     : hw.unified.some((u) => u.id === b.gpu)
                       ? 'all in memory'
                       : 'all in VRAM'}
-                  . <a href={b.url}>{b.by ?? engines.engines[b.engine].name}</a>
+                  , by <a href={b.url}>{b.by ?? engines.engines[b.engine].name}</a>
                 </p>
               </div>
-            </div>
-            <Kinds test={b} />
+            ))}
+            {[...new Set(set.flatMap((b) => b.needs ?? []))].map((needs) => (
+              <p class="soft border-t pt-3">
+                <b class="font-medium text-foreground">What it takes:</b> {needs}
+              </p>
+            ))}
           </li>
         ))}
       </ul>
     </>
   )}
-  <h2>Versions to download</h2>
+  <h2 id="versions">Versions to download</h2>
   <p class="soft">
     GGUF files, which llama.cpp and Strata read. VRAM is counted with 32K of context.
   </p>
-  <Bars
-    label="Versions"
-    tone="score"
-    max={x.score ? SCALE : 1}
-    rows={versions.map(({ v, l, kept, vram }) => {
-      const s = x.score && scoreAt(x.score.value, l.mid, table.slope);
-      return {
-        name: v.q,
-        tag: v === start && versions.length > 1 ? 'Smallest that keeps 90%' : '',
-        sub: `${l.basis === 'native' ? 'full quality' : `keeps ${pct(kept)}`}, ${gb(v.gb)} download`,
-        proof: scoreProof(l),
-        by:
-          l.basis === 'native'
-            ? 'as released'
-            : l.basis === 'measured'
-              ? 'from tests of similar models'
-              : 'few tests this small',
-        value: s ?? kept,
-        text: s
-          ? `scores ${scoreProof(l) === 'estimate' ? '~' : ''}${r0(s)}`
-          : `keeps ${pct(kept)}`,
-        side: `${about(vram)} VRAM`,
-      };
-    })}
-  />
+  <div class="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">
+    <Bars
+      boxed
+      label="Versions"
+      tone="score"
+      max={x.score ? SCALE : 1}
+      rows={versions.map(({ v, l, kept, vram }) => {
+        const s = x.score && scoreAt(x.score.value, l.mid, table.slope);
+        return {
+          name: v.q,
+          tag: v === start && versions.length > 1 ? 'Smallest that keeps 90%' : '',
+          sub: `${l.basis === 'native' ? 'full quality' : `keeps ${pct(kept)}`}, ${gb(v.gb)} download`,
+          proof: scoreProof(l),
+          by:
+            l.basis === 'native'
+              ? 'as released'
+              : l.basis === 'measured'
+                ? 'from similar models'
+                : 'few tests this small',
+          value: s ?? kept,
+          text: s
+            ? `scores ${scoreProof(l) === 'estimate' ? '~' : ''}${r0(s)}`
+            : `keeps ${pct(kept)}`,
+          side: `${about(vram)} VRAM`,
+        };
+      })}
+    />
+  </div>
   {elsewhereFiles
     .filter(([, , l]) => l.length)
     .map(([name, logo, l]) => (

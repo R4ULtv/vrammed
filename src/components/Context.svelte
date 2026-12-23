@@ -87,7 +87,7 @@
       onchange={(p) => (pick = p)}
     />
     <div class="grid gap-1.5">
-      <span class="text-sm font-medium" id="c-bits">Context stored in</span><Segmented
+      <span class="text-sm leading-none font-medium" id="c-bits">Context stored in</span><Segmented
         labelledby="c-bits"
         options={can.map((b) => [b, `${b}-bit`])}
         value={bits}

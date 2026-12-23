@@ -55,7 +55,22 @@ const TOC = [
       all as ranges: your drivers, power limit and text will move them.
     </p>
   </div>
-  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16">
+  <div class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
+    <nav aria-label="On this page" class="sticky top-8 mt-4 hidden self-start lg:block">
+      <p class="mb-2 text-sm font-semibold">On this page</p>
+      <ul class="grid gap-2 border-l text-sm">
+        {TOC.map(([id, t]) => (
+          <li>
+            <a
+              href={`#${id}`}
+              class="-ml-px block border-l border-transparent pl-4 text-muted-foreground no-underline hover:border-foreground hover:text-foreground"
+            >
+              {t}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
     <div class="prose [&>h2:first-child]:mt-4">
       <h2 id="what-the-badges-mean">What the badges mean</h2>
       <ul class="list-none pl-0">
@@ -360,20 +375,5 @@ const TOC = [
         from their own projects.
       </p>
     </div>
-    <nav aria-label="On this page" class="sticky top-8 mt-4 hidden self-start lg:block">
-      <p class="mb-2 text-sm font-semibold">On this page</p>
-      <ul class="grid gap-2 border-l text-sm">
-        {TOC.map(([id, t]) => (
-          <li>
-            <a
-              href={`#${id}`}
-              class="-ml-px block border-l border-transparent pl-4 text-muted-foreground no-underline hover:border-foreground hover:text-foreground"
-            >
-              {t}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   </div>
 </Base>

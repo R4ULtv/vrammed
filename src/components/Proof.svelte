@@ -34,7 +34,7 @@
   <span
     title={PROOF[kind].long}
     class={[
-      'inline-flex h-5 align-middle shrink-0 items-center gap-1 rounded-full border text-xs leading-none font-medium whitespace-nowrap',
+      'inline-flex h-5 w-fit align-middle shrink-0 items-center gap-1 rounded-full border text-xs leading-none font-medium whitespace-nowrap',
       kind === 'calculated' ? '-ml-px' : 'pr-2 pl-1.5',
       look,
     ]}

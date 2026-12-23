@@ -14,16 +14,18 @@ const { rows, label } = Astro.props,
   max = Math.max(...rows.map((r) => r.hi));
 ---
 
-<Bars label={label} max={max} rows={first} />
-{rest.length > 0 && (
-  <details class="group mt-5">
-    <summary class="-ml-2.5 inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">
-      <span class="group-open:hidden">Show {rest.length} slower machines</span>
-      <span class="hidden group-open:inline">Hide slower machines</span>
-      <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-    </summary>
-    <div class="mt-4">
-      <Bars label={`${label}, slower ones`} max={max} rows={rest} />
-    </div>
-  </details>
-)}
+<div class="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">
+  <Bars boxed label={label} max={max} rows={first} />
+  {rest.length > 0 && (
+    <details class="group border-t">
+      <summary class="flex h-11 cursor-pointer list-none items-center gap-1.5 px-4 text-sm font-medium transition-colors hover:bg-muted/40 focus-visible:-outline-offset-2 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <span class="group-open:hidden">Show {rest.length} slower machines</span>
+        <span class="hidden group-open:inline">Hide slower machines</span>
+        <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div class="border-t">
+        <Bars boxed label={`${label}, slower ones`} max={max} rows={rest} />
+      </div>
+    </details>
+  )}
+</div>

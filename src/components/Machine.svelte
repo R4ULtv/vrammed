@@ -85,7 +85,9 @@
     ],
   ];
   const ENGINES = $derived(
-    [GROUPS, some('Only this one', true), some('Less common', false)].filter((g) => g[1].length),
+    [GROUPS, some('One common engine', true), some('One less common engine', false)].filter(
+      (g) => g[1].length,
+    ),
   );
   const HINT: Partial<Record<Have['eng'], string>> = {
     any: 'What most people run. Faster engines are named next to it.',

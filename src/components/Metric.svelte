@@ -56,6 +56,7 @@
   }: Props = $props();
   const at = (v: number, max: number) =>
       `${Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1)}%`,
+    quiet = $derived(proof === 'calculated'),
     pale = $derived(bar?.hi ?? bar?.ghost ?? 0),
     lines = $derived([also ?? []].flat());
 </script>
@@ -112,22 +113,20 @@
       {/if}
     </span>
   {/if}
-  {#if range}<span class="text-xs leading-4">{range}</span>{/if}
+  <!-- The badge always comes first, so it sits at the same height in every column -->
+  {#if proof && !quiet}<Proof kind={proof} />{/if}
+  {#if range && !quiet}<span class="text-xs leading-4">{range}</span>{/if}
   <span
     class={[
-      'flex text-xs leading-4 text-muted-foreground',
-      proof === 'calculated' ? 'items-start gap-1' : 'flex-col items-start gap-1',
+      'flex items-start text-xs leading-4 text-muted-foreground',
+      quiet ? 'gap-1 py-0.5' : 'gap-1.5',
     ]}
   >
-    {#if proof}<Proof kind={proof} quiet={proof === 'calculated'} />{/if}<span
-      class={brand ? 'flex items-start gap-1.5' : undefined}
-    >
-      {#if brand}<Brand name={brand} class="h-4 w-4.5" />{/if}{note.replace(
-        /(\d) (?=GB|tok)/g,
-        '$1\u00a0',
-      )}
-    </span>
+    {#if quiet}<Proof kind="calculated" quiet />{/if}{#if brand}
+      <Brand name={brand} class="h-4 w-4.5" />
+    {/if}<span>{note.replace(/(\d) (?=GB|tok)/g, '$1\u00a0')}</span>
   </span>
+  {#if range && quiet}<span class="text-xs leading-4">{range}</span>{/if}
   {#each lines as a}
     <span
       class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-4 text-muted-foreground"

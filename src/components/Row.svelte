@@ -40,7 +40,6 @@
   import Lengths from './Lengths.svelte';
   import MemoryBar from './MemoryBar.svelte';
   import Metric from './Metric.svelte';
-  import Proof from './Proof.svelte';
 
   interface Props {
     x: Model;
@@ -116,8 +115,50 @@
     count = $derived(m.count ?? 1),
     all = $derived(count === 2 ? 'both' : `all ${tally(count)}`),
     needs = $derived(o.v.needs ?? o.test?.needs),
+    // Few engines leave room under their speeds, so the notes go there and both columns end about level
+    few = $derived(!!o.f && ways.length < 3),
     params = $derived(`${r0(x.params / 1e9)}B parameters`);
 </script>
+
+{#snippet tips()}
+  <section class="grid gap-2">
+    <h4 class="font-semibold">Good to know</h4>
+    <ul class="soft grid max-w-prose list-disc gap-1.5 pl-4">
+      {#if !o.f}
+        <li>
+          The busiest experts stay in VRAM and the rest stream from RAM. Plan for
+          {[16, 32, 48, 64, 96, 128].find((s) => s >= o.ram / GIB + 4) ?? 192} GB of system RAM or
+          more.
+        </li>
+      {/if}
+      {#if drafts}
+        <li>
+          Drafting means a small helper guesses ahead. It is faster, and the text stays the same.
+        </li>
+      {/if}
+      {#if slows}
+        <li>
+          It slows down as the context fills:
+          {slows.rows
+            .map(([n, v]) =>
+              n === 'Short chat' ? `~${rough(v)} tok/s in a short chat` : `~${rough(v)} at ${n}`,
+            )
+            .join(', ')}. {slows.how} (<a href={slows.url}>source</a>).{slows.note
+            ? ` ${slows.note}`
+            : ''}
+        </li>
+      {/if}
+      {#if o.f && note}<li>{note.text}</li>{/if}
+      {#if o.f && kv}
+        <li>{kv.text} <a href={kv.url}>Source</a></li>
+      {/if}
+      <li>
+        All speeds are for one user and a short prompt. Drivers, power limits and the text itself
+        move them, so read each one as a range.
+      </li>
+    </ul>
+  </section>
+{/snippet}
 
 <li>
   <Collapsible.Root
@@ -125,21 +166,29 @@
     class="@container overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25"
   >
     <Collapsible.Trigger
-      class="relative grid w-full cursor-pointer grid-cols-2 gap-x-5 gap-y-4 p-4 text-left transition-colors hover:bg-muted/40 focus-visible:-outline-offset-2 @lg:grid-cols-4 @3xl:grid-cols-[minmax(0,1.85fr)_repeat(4,minmax(0,1fr))] @3xl:pr-12"
+      class="relative grid w-full cursor-pointer grid-cols-2 gap-x-5 gap-y-4 p-4 text-left transition-colors hover:bg-muted/40 focus-visible:-outline-offset-2 @lg:grid-cols-4 @3xl:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] @3xl:gap-x-4 @3xl:pr-12"
     >
       <span class="col-span-full flex gap-3 pr-8 @3xl:col-span-1 @3xl:pr-0">
         <Brand name={ofModel(x)} alt={x.maker} /><span class="grid min-w-0 content-start gap-1">
-          <span class="text-lg leading-6 font-semibold tracking-tight">{title(x)}</span>
+          <span
+            class="flex flex-wrap items-center gap-x-1.5 text-lg leading-6 font-semibold tracking-tight"
+          >
+            {title(x)}{#if preview(x)}
+              <Badge variant="outline" class="px-1.5 tracking-normal">Preview</Badge>
+            {/if}
+          </span>
           <span class="text-sm">
             {#if price}
-              <span class="flex items-start gap-1.5 font-medium">
+              <span class="mb-1 flex items-start gap-1.5 font-medium">
                 <Brand name={ofMachine(m)} class="h-5 w-4.5" />{m.label}
               </span>
-            {/if}<span class="flex items-center gap-1.5">
-              <Brand name={ofEngine(o.e)} class="size-4.5" /><span>
-                {engine(o)}{one(o) ? `, on ${o.cards} of ${m.count}` : ''}
-              </span>
-            </span><span class="block text-muted-foreground">{o.v.q}</span>{#if also.length}
+            {/if}<span class="flex items-start gap-1.5">
+              <Brand name={ofEngine(o.e)} class="mt-px size-4.5" />{engine(o)}
+            </span><span class="block text-muted-foreground">
+              {o.v.q}{#if one(o)}
+                , <span class="whitespace-nowrap">on {o.cards} of {m.count}</span>
+              {/if}
+            </span>{#if also.length}
               <span class="mt-1 grid gap-0.5 text-muted-foreground">
                 {#each also as l}
                   <span class="flex items-start gap-1.5">
@@ -151,7 +200,6 @@
               </span>
             {/if}
           </span>
-          {#if preview(x)}<Badge variant="outline" class="mt-0.5">Preview</Badge>{/if}
         </span>
       </span>
       <Metric
@@ -255,59 +303,62 @@
           {/if}
         </div>
         <div class="grid gap-x-10 gap-y-8 *:min-w-0 @3xl:grid-cols-2">
-          <section class="grid content-start gap-4">
-            <h4 class="font-semibold">Speed on each engine</h4>
-            <p class="soft -mt-2 max-w-prose">
-              <Proof kind={speedProof(o)} />{' '}{#if range(o)}
-                Most people get {range(o)} tok/s on {engine(o)}.{' '}
-              {/if}{#if o.test && texts.length > 1}
-                It depends on the text. {o.test.by ?? `${o.name}'s own test`} got (<a
-                  href={o.test.url}
-                >
-                  source
-                </a>):
-              {:else if source(o)}
-                Measured by {o.test?.by ?? 'one person'}{texts[0]
-                  ? `, on ${texts[0][0].toLowerCase()}`
-                  : ''}
-                (<a href={source(o)}>source</a>).
-              {/if}
-            </p>
-            {#if o.test && texts.length > 1}<Kinds test={o.test} />{/if}
-            {#each GROUPS as [name, common]}
-              {@const some = ways.filter(({ q }) => !!engines.engines[q.e].common === common)}
-              {#if some.length}
-                <div class="grid gap-3">
-                  <p class="text-sm font-medium text-muted-foreground">{name}</p>
-                  <Bars
-                    label={`Speed of ${x.name} on ${name.toLowerCase()} engines`}
-                    max={Math.max(...ways.map(({ q }) => q.hi))}
-                    rows={some.map(({ q, rest }) => ({
-                      brand: ofEngine(q.e),
-                      name: `${engine(q)}${one(q) ? `, on ${tally(q.cards)}` : ''}`,
-                      tag: shown(q) ? 'Shown above' : '',
-                      sub: `${q.v.q}, ${keeps(q)}`,
-                      proof: speedProof(q),
-                      by: basis(q),
-                      extra: rest.map((a) => otherWay(a, q)).join('. '),
-                      value: q.tps,
-                      lo: q.lo,
-                      hi: q.hi,
-                      range: range(q),
-                      text: tok(q),
-                      on: shown(q),
-                    }))}
-                  />
-                </div>
-              {/if}
-            {/each}
-            {#if top && top.kept > o.kept + 0.01}
-              <p class="soft max-w-prose">
-                Best quality that fits: {top.v.q} keeps {pct(top.kept)} and runs at {tok(top)} on
-                {engine(top)}.
+          <div class="grid content-start gap-8 *:min-w-0">
+            <section class="grid content-start gap-4">
+              <h4 class="font-semibold">Speed on each engine</h4>
+              <p class="soft -mt-2 max-w-prose">
+                {#if range(o)}Expect {range(o)} tok/s on {engine(o)}.{' '}{/if}{#if
+                  o.test && texts.length > 1
+                }
+                  It depends on the text. {o.test.by ?? `${o.name}'s own test`} got (<a
+                    href={o.test.url}
+                  >
+                    source
+                  </a>):
+                {:else if source(o)}
+                  Measured by {o.test?.by ?? 'one person'}{texts[0]
+                    ? `, on ${texts[0][0].toLowerCase()}`
+                    : ''}
+                  (<a href={source(o)}>source</a>).
+                {/if}
               </p>
-            {/if}
-          </section>
+              {#if o.test && texts.length > 1}<Kinds test={o.test} />{/if}
+              {#each GROUPS as [name, common]}
+                {@const some = ways.filter(({ q }) => !!engines.engines[q.e].common === common)}
+                {#if some.length}
+                  <div class="grid gap-3">
+                    <p class="text-sm font-medium text-muted-foreground">{name}</p>
+                    <Bars
+                      label={`Speed of ${x.name} on ${name.toLowerCase()} engines`}
+                      max={Math.max(...ways.map(({ q }) => q.hi))}
+                      rows={some.map(({ q, rest }) => ({
+                        brand: ofEngine(q.e),
+                        name: `${engine(q)}${one(q) ? `, on ${tally(q.cards)}` : ''}`,
+                        tag: shown(q) ? 'Shown above' : '',
+                        sub: `${q.v.q}, ${keeps(q)}`,
+                        proof: speedProof(q),
+                        by: basis(q),
+                        extra: rest.map((a) => otherWay(a, q)).join('. '),
+                        value: q.tps,
+                        lo: q.lo,
+                        hi: q.hi,
+                        range: range(q),
+                        text: tok(q),
+                        on: shown(q),
+                      }))}
+                    />
+                  </div>
+                {/if}
+              {/each}
+              {#if top && top.kept > o.kept + 0.01}
+                <p class="soft max-w-prose">
+                  Best quality that fits: {top.v.q} keeps {pct(top.kept)} and runs at {tok(top)} on
+                  {engine(top)}.
+                </p>
+              {/if}
+            </section>
+            {#if few}{@render tips()}{/if}
+          </div>
           <div class="grid content-start gap-8 *:min-w-0">
             {#if o.f}
               <section class="grid content-start gap-4">
@@ -323,46 +374,7 @@
                 <p class="soft max-w-prose">{engine(o)}, {o.v.q}, context in {kvBits(o.e)}-bit.</p>
               </section>
             {/if}
-            <section class="grid gap-2">
-              <h4 class="font-semibold">Good to know</h4>
-              <ul class="soft grid max-w-prose list-disc gap-1.5 pl-4">
-                {#if !o.f}
-                  <li>
-                    The busiest experts stay in VRAM and the rest stream from RAM. Plan for
-                    {[16, 32, 48, 64, 96, 128].find((s) => s >= o.ram / GIB + 4) ?? 192} GB of
-                    system RAM or more.
-                  </li>
-                {/if}
-                {#if drafts}
-                  <li>
-                    Drafting means a small helper guesses ahead. It is faster, and the text stays
-                    the same.
-                  </li>
-                {/if}
-                {#if slows}
-                  <li>
-                    It slows down as the context fills:
-                    {slows.rows
-                      .map(([n, v]) =>
-                        n === 'Short chat'
-                          ? `~${rough(v)} tok/s in a short chat`
-                          : `~${rough(v)} at ${n}`,
-                      )
-                      .join(', ')}. {slows.how} (<a href={slows.url}>source</a>).{slows.note
-                      ? ` ${slows.note}`
-                      : ''}
-                  </li>
-                {/if}
-                {#if o.f && note}<li>{note.text}</li>{/if}
-                {#if o.f && kv}
-                  <li>{kv.text} <a href={kv.url}>Source</a></li>
-                {/if}
-                <li>
-                  All speeds are for one user and a short prompt. Drivers, power limits and the text
-                  itself move them, so read each one as a range.
-                </li>
-              </ul>
-            </section>
+            {#if !few}{@render tips()}{/if}
           </div>
         </div>
       </div>

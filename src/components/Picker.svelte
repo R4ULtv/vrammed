@@ -63,20 +63,24 @@
   > = {
     score: [
       'Intelligence',
-      (v) => (v ? `${v} or more` : 'Any'),
+      (v) => (v ? `${v}+` : 'Any'),
       (v) => (v ? like(v) : 'every model on the list'),
     ],
     tps: [
       'Speed',
-      (v) => (v ? `${v} tok/s or more` : 'Any'),
-      (v) => (v ? `about ${words(v)} words a second` : 'even if it crawls'),
+      (v) => (v ? `${v}+ tok/s` : 'Any'),
+      (v) => (v ? `~${words(v)} words a second` : 'even if it crawls'),
     ],
-    ctx: ['Context length', (v) => `${K(v)} or more`, (v) => `about ${words(v)} words at once`],
-    gb: [
-      'Download size',
-      (v) => (v ? `${v} GB or less` : 'Any'),
-      () => 'space it takes on your disk',
-    ],
+    ctx: ['Context', (v) => `${K(v)}+`, (v) => `~${words(v)} words at once`],
+    gb: ['Download', (v) => (v ? `up to ${v} GB` : 'Any'), () => 'space on your disk'],
+  };
+
+  /** What loosening a limit is called, on the button that does it. */
+  const LOOSEN: Record<LimitKey, (v: number) => string> = {
+    score: (v) => (v ? `Lower intelligence to ${v}` : 'Accept any intelligence'),
+    tps: (v) => (v ? `Lower speed to ${v} tok/s` : 'Accept any speed'),
+    ctx: (v) => `Shorten context to ${K(v)}`,
+    gb: (v) => (v ? `Allow ${v} GB downloads` : 'Allow any download size'),
   };
 
   // It takes no props. Without this line the type checker refuses `client:load` on it.
@@ -92,17 +96,21 @@
     ram: 64,
     eng: 'any',
   });
-  const want = $state<Limits>({ ...GOOD }),
-    changed = $derived(LIMITS.some((k) => want[k] !== GOOD[k]));
+  const want = $state<Limits>({ ...GOOD });
   let sort = $state<'smart' | 'fast' | 'cheap'>('smart'),
     ready = $state(false),
     tune = $state(false);
+  const changed = $derived(sort !== 'smart' || LIMITS.some((k) => want[k] !== GOOD[k]));
+  const reset = () => {
+    Object.assign(want, GOOD);
+    sort = 'smart';
+  };
   // On a phone the sliders start folded, with this in their place, so the results are close
   const brief = $derived(
     [
-      want.score && `intelligence ${want.score}`,
-      want.tps && `${want.tps} tok/s`,
-      `${K(want.ctx)} context`,
+      want.score && `intelligence ${want.score}+`,
+      want.tps && `${want.tps}+ tok/s`,
+      `${K(want.ctx)}+ context`,
       want.gb && `up to ${want.gb} GB`,
     ]
       .filter(Boolean)
@@ -180,7 +188,8 @@
         x,
         miss: m ? R.miss(x, m, t) : { what: 'price' },
         buy: m && R.cheapest(x, { ...t, eng: null }),
-      })),
+      }))
+      .sort((a, b) => (b.x.score?.value ?? 0) - (a.x.score?.value ?? 0)),
   );
   // Left out for its size, but people run it on this card with more system RAM
   const withRam = (x: Model) => {
@@ -264,6 +273,7 @@
     for (const [k, v] of q) {
       const limit = LIMITS.find((l) => l === k);
       if (limit && STOPS[limit].includes(+v)) want[limit] = +v;
+      if (k === 'sort' && (v === 'smart' || v === 'fast' || v === 'cheap')) sort = v;
     }
     const u = hw.unified.find((x) => x.id === have.gpu);
     if (u) {
@@ -278,7 +288,7 @@
   $effect(() => {
     if (!ready) return;
     const q = new URLSearchParams(
-      Object.entries({ ...have, ...want }).map(([k, v]) => [k, String(v)]),
+      Object.entries({ ...have, ...want, sort: sorted }).map(([k, v]) => [k, String(v)]),
     );
     history.replaceState(history.state, '', '#' + q);
     try {
@@ -303,41 +313,44 @@
       <form class="contents" aria-labelledby="want-h" onsubmit={(e) => e.preventDefault()}>
         <Card.Header class="flex items-center justify-between">
           <h2 id="want-h">What I want</h2>
-          <span class="-my-1 -mr-2 flex">
-            {#if changed}
-              <Button
-                variant="ghost"
-                size="sm"
-                class="text-muted-foreground"
-                onclick={() => Object.assign(want, GOOD)}
-              >
-                Reset
-              </Button>
-            {/if}<Button
+          {#if changed}
+            <Button
               variant="ghost"
               size="sm"
-              class="md:hidden"
-              aria-expanded={tune}
-              aria-controls="want"
-              onclick={() => (tune = !tune)}
+              class="-my-1 -mr-2 text-muted-foreground"
+              onclick={reset}
             >
-              {tune ? 'Done' : 'Change'}<ChevronDown
-                class={['transition-transform', tune && 'rotate-180']}
-                aria-hidden="true"
-              />
+              Reset
             </Button>
-          </span>
+          {/if}
         </Card.Header>
-        {#if !tune}
-          <p
-            class="-mt-2 px-(--card-spacing) text-muted-foreground first-letter:uppercase md:hidden"
-          >
-            {brief}
-          </p>
-        {/if}
+        <Card.Content class="grid gap-1.5">
+          <span id="sort-l" class="leading-none font-medium">Show first</span><Segmented
+            fill
+            labelledby="sort-l"
+            options={sorts.map((k) => [k, SORT[k][0]])}
+            value={sorted}
+            onchange={(k) => (sort = k)}
+          />
+        </Card.Content>
+        <button
+          type="button"
+          class="mx-(--card-spacing) flex cursor-pointer items-center justify-between gap-3 text-left md:hidden"
+          aria-expanded={tune}
+          aria-controls="want"
+          onclick={() => (tune = !tune)}
+        >
+          <span class="text-muted-foreground first-letter:uppercase">{brief}</span>
+          <span class="flex items-center gap-1.5 font-medium">
+            {tune ? 'Done' : 'Change'}<ChevronDown
+              class={['size-4 transition-transform', tune && 'rotate-180']}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
         <Card.Content
           id="want"
-          class={['grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-1', !tune && 'max-md:hidden']}
+          class={['grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-1', !tune && 'max-md:hidden']}
         >
           {#each LIMITS as k}
             {@const [name, text, hint] = WANT[k]}
@@ -386,20 +399,11 @@
         {/if}
       </h2>
       {#if fits.length}
-        <div class="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p class="text-muted-foreground">
-            Fully in {mem}, {want.tps ? `${want.tps} tok/s or more` : 'any speed'}, {K(want.ctx)} of
-            context. Open one to compare its engines.
-          </p>
-          <div class="flex items-center gap-2.5">
-            <span id="sort-l" class="text-sm text-muted-foreground">Sort by</span><Segmented
-              labelledby="sort-l"
-              options={sorts.map((k) => [k, SORT[k][0]])}
-              value={sorted}
-              onchange={(k) => (sort = k)}
-            />
-          </div>
-        </div>
+        <p class="mt-2 text-muted-foreground">
+          {SORT[sorted][0]} first. Fully in {mem},
+          {want.tps ? `${want.tps} tok/s or more` : 'any speed'}, {K(want.ctx)} of context.
+          <a href="/how-it-works/#reading">How to read this</a>
+        </p>
       {:else if spill.length}
         <p class="mt-2 text-muted-foreground">
           But {many(spill.length, 'model')} below {spill.length === 1 ? 'runs' : 'run'} at this
@@ -415,9 +419,9 @@
         <p class="mt-2 text-lg">Change one thing and it works:</p>
         <div class="mt-3 flex flex-wrap gap-2">
           {#each steps as s}
-            <Button variant="outline" size="lg" onclick={() => (want[s.key] = s.value)}>
-              {WANT[s.key][0]}: {WANT[s.key][1](s.value).replace('Any', 'any')}
-              <span class="font-normal text-muted-foreground">{many(s.n, 'model')}</span>
+            <Button size="lg" onclick={() => (want[s.key] = s.value)}>
+              {LOOSEN[s.key](s.value)}
+              <span class="font-normal opacity-70">{many(s.n, 'model')}</span>
             </Button>
           {/each}
         </div>
@@ -427,7 +431,7 @@
     </section>
 
     {#if fits.length}
-      <div class="mb-4"><Legend more /></div>
+      <div class="mb-4"><Legend /></div>
       <ul
         aria-label={none ? 'Models and their cheapest machine' : `Models fully in ${mem}`}
         class="grid gap-3"
