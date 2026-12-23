@@ -1,49 +1,411 @@
 ---
-import Base from '../../layouts/Base.astro'; import Bars from '../../components/Bars.svelte'; import Brand from '../../components/Brand.svelte'; import Context from '../../components/Context.svelte'; import Kinds from '../../components/Kinds.svelte'; import Legend from '../../components/Legend.svelte'; import Metric from '../../components/Metric.svelte'; import Proof from '../../components/Proof.svelte'; import Machines from '../../components/Machines.astro'; import { Badge } from '$lib/components/ui/badge/index.js';
-import { GOOD, R, engines, hw, models, table, vramOf, vramSpan } from '../../lib/data.mjs'; import { kept, loss, scoreAt } from '../../lib/engine.mjs'; import { MAIN, size } from '../../lib/run.mjs';
-import { ofEngine, ofMachine, ofModel } from '../../lib/brands.mjs'; import { K, SCALE, about, basis, engine, gb, keeps, others, pct, preview, r0, range, rough, scoreProof, speedProof, title, tok, usd } from '../../lib/format.mjs';
-export function getStaticPaths() { return models.map(x => ({ params: { id: x.id }, props: { x } })); }
-const { x } = Astro.props, any = { ...GOOD, tps: 0 };
-const versions = [...x.quants].sort((a, b) => b.gb - a.gb).map(v => { const l = loss(x, v, table); return { v, l, kept: kept(l.mid, table.slope), vram: vramOf(x, v) }; });
-const faster = l => l.map(({ q, text }) => ({ brand: ofEngine(q.e), text }));
+import { badgeVariants } from '$lib/components/ui/badge/index.js';
+
+import Bars from '../../components/Bars.svelte';
+import Brand from '../../components/Brand.svelte';
+import Context from '../../components/Context.svelte';
+import Kinds from '../../components/Kinds.svelte';
+import Legend from '../../components/Legend.svelte';
+import Machines from '../../components/Machines.astro';
+import Metric from '../../components/Metric.svelte';
+import Proof from '../../components/Proof.svelte';
+import Base from '../../layouts/Base.astro';
+import { ofEngine, ofMachine, ofModel } from '../../lib/brands.ts';
+import { GOOD, R, engines, hw, models, table, vramOf, vramSpan } from '../../lib/data.ts';
+import { kept, loss, scoreAt } from '../../lib/engine.ts';
+import {
+  K,
+  SCALE,
+  about,
+  basis,
+  engine,
+  gb,
+  keeps,
+  others,
+  pct,
+  preview,
+  r0,
+  range,
+  rough,
+  scoreProof,
+  speedProof,
+  title,
+  tok,
+  usd,
+} from '../../lib/format.ts';
+import { MAIN, size } from '../../lib/run.ts';
+import type {
+  Bench,
+  Gpu,
+  InVram,
+  Machine,
+  Model,
+  ModelFile,
+  Option,
+  Setup,
+  Target,
+} from '../../lib/types.ts';
+
+export function getStaticPaths() {
+  return models.map((x) => ({ params: { id: x.id }, props: { x } }));
+}
+interface Props {
+  x: Model;
+}
+const { x } = Astro.props,
+  any: Target = { ...GOOD, tps: 0 };
+const versions = [...x.quants]
+  .sort((a, b) => b.gb - a.gb)
+  .map((v) => {
+    const l = loss(x, v, table);
+    return { v, l, kept: kept(l.mid, table.slope), vram: vramOf(x, v) };
+  });
+const faster = (l: { q: Option; text: string }[]) =>
+  l.map(({ q, text }) => ({ brand: ofEngine(q.e), text }));
 // llama.cpp where it runs the model, else the engine that does; `quick` lists clearly faster ones and `also` the lines about them
-const way = m => { const o = R.best(x, m, any); return { o, quick: o ? R.quicker(x, m, any, o) : [], also: o ? faster(others(R.quicker(x, m, any, o), R.fuller(x, m, any, o))) : [] }; };
+interface Way {
+  m: Machine;
+  o: InVram;
+  quick: Option[];
+  also: { brand: string; text: string }[];
+  label: string;
+  usd: number | undefined;
+}
+const way = (m: Machine): Way[] => {
+  const o = R.best(x, m, any);
+  if (!o) return [];
+  const quick = R.quicker(x, m, any, o);
+  return [
+    {
+      m,
+      o,
+      quick,
+      also: faster(others(quick, R.fuller(x, m, any, o))),
+      label: `${m.count === 2 ? '2 x ' : ''}${size(m.name, m.vram)}`,
+      usd: R.shop.find((s) => s.id === m.id && s.vram === m.vram && s.count === m.count)?.usd,
+    },
+  ];
+};
 // Single cards, or pairs when no single card holds it
-const onCards = count => hw.gpus.filter(g => !g.laptop && !g.old).map(g => ({ g, count, ...way({ ...g, count, ram: 64 }), usd: R.shop.find(m => m.id === g.id && m.count === count)?.usd })).filter(c => c.o), single = onCards(1), cards = single.length ? single : onCards(2);
-const shared = hw.unified.flatMap(u => (u.pair ? [1, 2] : [1]).map(count => { const gb = u.memory.at(-1), m = { ...u, unified: true, count, vram: gb, bw: u.bwAt?.[gb] ?? u.bw }; return { m, gb, ...way(m) }; })).filter(c => c.o && c.o.cards === c.m.count).sort((a, b) => b.o.tps - a.o.tps);
-const all = [...cards.map(c => ({ ...c, label: `${c.count > 1 ? '2 x ' : ''}${size(c.g.name, c.g.vram)}` })), ...shared.map(c => ({ ...c, label: `${c.m.count > 1 ? '2 x ' : ''}${size(c.m.name, c.gb)}`, usd: R.shop.find(s => s.id === c.m.id && s.vram === c.gb && s.count === c.m.count)?.usd }))].sort((a, b) => b.o.tps - a.o.tps);
-const main = all.filter(c => c.o.e === MAIN), elsewhere = all.filter(c => c.o.e !== MAIN), usual = all.find(c => c.g?.id === 'rtx-5090' && c.count === 1), known = all.flatMap(c => [c.o, ...c.quick].filter(o => o.f && speedProof(o) !== 'estimate').map(o => ({ ...c, o, quick: [], also: [] }))).sort((a, b) => b.o.tps - a.o.tps)[0], head = usual ?? known ?? main[0] ?? all[0];
-const line = c => ({ name: c.label, brand: ofMachine(c.g ?? c.m), sub: `${c.o.e === MAIN ? `${engine(c.o)}, ` : ''}${c.o.v.q}, ${keeps(c.o)}`, more: [...(c.o.e === MAIN ? [] : [{ brand: ofEngine(c.o.e), text: `On ${engine(c.o)}` }]), ...c.also], proof: speedProof(c.o), by: basis(c.o), value: c.o.tps, lo: c.o.lo, hi: c.o.hi, range: range(c.o), text: tok(c.o), side: c.usd ? usd(c.usd) : 'no price' });
-const where = t => t.gpu === 'dgx-spark' ? `${t.n > 1 ? '2 x ' : ''}DGX Spark` : `${t.n > 1 ? '2 x ' : ''}${hw.gpus.find(g => g.id === t.gpu).name}`;
-const tests = [...(engines.setups[x.id] ?? []), ...engines.bench.filter(b => b.model === x.id)], takes = tests.filter(t => t.needs), note = engines.table[x.id], kv = engines.kv[x.id], cheap = R.cheapest(x, GOOD);
+const onCards = (count: number) =>
+    hw.gpus.filter((g) => !g.laptop && !g.old).flatMap((g) => way({ ...g, count, ram: 64 })),
+  single = onCards(1),
+  cards = single.length ? single : onCards(2);
+const shared = hw.unified
+  .flatMap((u) =>
+    (u.pair ? [1, 2] : [1]).flatMap((count) => {
+      const gb = u.memory.at(-1)!;
+      return way({ ...u, unified: true, count, vram: gb, bw: u.bwAt?.[gb] ?? u.bw });
+    }),
+  )
+  .filter((c) => c.o.cards === c.m.count)
+  .sort((a, b) => b.o.tps - a.o.tps);
+const all = [...cards, ...shared].sort((a, b) => b.o.tps - a.o.tps);
+const main = all.filter((c) => c.o.e === MAIN),
+  elsewhere = all.filter((c) => c.o.e !== MAIN),
+  usual = all.find((c) => c.m.id === 'rtx-5090' && c.m.count === 1),
+  known = all
+    .flatMap((c) =>
+      [c.o, ...c.quick].flatMap((o): Way[] =>
+        o.f && speedProof(o) !== 'estimate' ? [{ ...c, o, quick: [], also: [] }] : [],
+      ),
+    )
+    .sort((a, b) => b.o.tps - a.o.tps)[0],
+  head = usual ?? known ?? main[0] ?? all[0];
+const line = (c: Way) => ({
+  name: c.label,
+  brand: ofMachine(c.m),
+  sub: `${c.o.e === MAIN ? `${engine(c.o)}, ` : ''}${c.o.v.q}, ${keeps(c.o)}`,
+  more: [
+    ...(c.o.e === MAIN ? [] : [{ brand: ofEngine(c.o.e), text: `On ${engine(c.o)}` }]),
+    ...c.also,
+  ],
+  proof: speedProof(c.o),
+  by: basis(c.o),
+  value: c.o.tps,
+  lo: c.o.lo,
+  hi: c.o.hi,
+  range: range(c.o),
+  text: tok(c.o),
+  side: c.usd ? usd(c.usd) : 'no price',
+});
+const where = (t: Setup | Bench) =>
+  `${(t.n ?? 1) > 1 ? '2 x ' : ''}${t.gpu === 'dgx-spark' ? 'DGX Spark' : hw.gpus.find((g) => g.id === t.gpu)?.name}`;
+const tests: (Setup | Bench)[] = [
+    ...(engines.setups[x.id] ?? []),
+    ...engines.bench.filter((b) => b.model === x.id),
+  ],
+  takes = tests.filter((t) => t.needs),
+  note = engines.table[x.id],
+  kv = engines.kv[x.id],
+  cheap = R.cheapest(x, GOOD);
 // The smallest file that keeps at least 9 in 10 hard tasks, and the VRAM sizes sold
-const start = (versions.filter(v => v.kept >= 0.9).at(-1) ?? versions[0]).v, vram = f => [...new Set(hw.gpus.filter(g => !g.laptop && !g.old && f(g)).map(g => g.vram))].sort((a, b) => a - b), sizes = { file: vram(() => true), basalt: vram(g => engines.engines.basalt.ids.includes(g.id)) };
-const slim = { id: x.id, name: x.name, ctx: x.ctx, kvTok: x.kvTok, kvFixed: x.kvFixed, quants: versions.map(({ v }) => ({ q: v.q, gb: v.gb, cpuOnly: v.cpuOnly })) }, filled = R.fit('llama.cpp', x, start, { vram: 24, vendor: 'nvidia' }, x.ctx, false).kv, long = engines.long[x.id];
+const start = (versions.filter((v) => v.kept >= 0.9).at(-1) ?? versions[0]!).v,
+  vram = (f: (g: Gpu) => boolean) =>
+    [...new Set(hw.gpus.filter((g) => !g.laptop && !g.old && f(g)).map((g) => g.vram))].sort(
+      (a, b) => a - b,
+    ),
+  sizes = {
+    file: vram(() => true),
+    basalt: vram((g) => !!engines.engines.basalt.ids?.includes(g.id)),
+  };
+const slim = {
+    id: x.id,
+    name: x.name,
+    ctx: x.ctx,
+    kvTok: x.kvTok,
+    kvFixed: x.kvFixed,
+    quants: versions.map(({ v }) => ({ q: v.q, gb: v.gb, cpuOnly: v.cpuOnly })),
+  },
+  filled = R.fit('llama.cpp', x, start, { vram: 24, vendor: 'nvidia' }, x.ctx, false).kv,
+  long = engines.long[x.id];
+const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
+  ['vLLM and SGLang', 'vllm', x.vllm],
+  ['MLX, for Macs', 'apple', x.mlx],
+];
 ---
-<Base title={`${x.name}: what runs it, and how fast`} description={`${x.name} by ${x.maker}: the VRAM it needs, how fast it runs on ${all.length} machines, and what each compressed version loses.`}>
-  <div class="intro"><p class="crumb"><a href="/models/">Models</a></p><h1 class="flex items-center gap-3"><Brand name={ofModel(x)} alt={x.maker} class="size-9 sm:size-10" />{title(x)}{preview(x) && <Badge variant="outline">Preview</Badge>}</h1><p>{x.why}</p></div>
-  <div class="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 md:grid-cols-4">
-    <Metric label="Intelligence" tone="score" value={x.score ? x.score.value : null} bar={x.score ? { value: x.score.value, max: SCALE } : null} proof={x.score && 'verified'} note={x.score ? `uncompressed, bar runs to ${SCALE}` : 'not on the current index'} />
-    {head ? <Metric label={usual ? 'On an RTX 5090' : known ? 'Fastest measured' : 'Top speed'} value={rough(head.o.tps)} approx unit="tok/s" range={range(head.o) && `usually ${range(head.o)}`} proof={speedProof(head.o)} note={usual ? engine(head.o) : `${head.label}, ${engine(head.o)}`} brand={usual ? ofEngine(head.o.e) : ofMachine(head.g ?? head.m)} also={head.also.map(l => ({ brand: l.brand, note: l.text }))} /> : <Metric label="Top speed" value="–" />}
-    <Metric label="VRAM it needs" value={vramSpan(x)} approx unit="GB" proof="calculated" note="by version, with 32K of context" />
-    <Metric label="Context" value={K(x.ctx)} proof="calculated" note={`tokens at most, adding ${about(filled)} of VRAM when full`} />
+
+<Base
+  title={`${x.name}: what runs it, and how fast`}
+  description={`${x.name} by ${x.maker}: the VRAM it needs, how fast it runs on ${all.length} machines, and what each compressed version loses.`}
+>
+  <div class="intro">
+    <p class="crumb">
+      <a href="/models/">Models</a>
+    </p>
+    <h1 class="flex items-center gap-3">
+      <Brand name={ofModel(x)} alt={x.maker} class="size-9 sm:size-10" />
+      {title(x)}
+      {preview(x) && <span class={badgeVariants({ variant: 'outline' })}>Preview</span>}
+    </h1>
+    <p>{x.why}</p>
   </div>
-  <div class="mt-4"><Legend more /></div>
-  <p class="soft mt-3">By {x.maker}. {r0(x.params / 1e9)}B parameters, {x.moe ? 'mixture of experts' : 'ordinary (dense)'}. <a href={`https://huggingface.co/${x.gguf}`}>Files on Hugging Face</a>{x.score && <>, <a href={x.score.url}>score from Artificial Analysis {x.score.version}</a></>}.</p>
-  {x.score?.older ? <p class="soft mt-3">The score is from the previous version of the index. The current one does not list this model, and gave the two models we could compare one point less.</p> : x.score?.other.length > 0 ? <p class="soft mt-3">Tested as {x.score.name}. Other settings score lower: {x.score.other.map(o => `${/\(([^)]*)\)$/.exec(o.name)[1]} ${o.index}`).join(', ')}.</p> : null}
+  <div class="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 md:grid-cols-4">
+    <Metric
+      label="Intelligence"
+      tone="score"
+      value={x.score ? x.score.value : null}
+      bar={x.score ? { value: x.score.value, max: SCALE } : null}
+      proof={x.score && 'verified'}
+      note={x.score ? `uncompressed, bar runs to ${SCALE}` : 'not on the current index'}
+    />
+    {head ? (
+      <Metric
+        label={usual ? 'On an RTX 5090' : known ? 'Fastest measured' : 'Top speed'}
+        value={rough(head.o.tps)}
+        approx
+        unit="tok/s"
+        range={range(head.o) && `usually ${range(head.o)}`}
+        proof={speedProof(head.o)}
+        note={usual ? engine(head.o) : `${head.label}, ${engine(head.o)}`}
+        brand={usual ? ofEngine(head.o.e) : ofMachine(head.m)}
+        also={head.also.map((l) => ({ brand: l.brand, note: l.text }))}
+      />
+    ) : (
+      <Metric label="Top speed" value="–" />
+    )}
+    <Metric
+      label="VRAM it needs"
+      value={vramSpan(x)}
+      approx
+      unit="GB"
+      proof="calculated"
+      note="by version, with 32K of context"
+    />
+    <Metric
+      label="Context"
+      value={K(x.ctx)}
+      proof="calculated"
+      note={`tokens at most, adding ${about(filled)} of VRAM when full`}
+    />
+  </div>
+  <div class="mt-4">
+    <Legend more />
+  </div>
+  <p class="soft mt-3">
+    By {x.maker}. {r0(x.params / 1e9)}B parameters,{' '}
+    {x.moe ? 'mixture of experts' : 'ordinary (dense)'}.{' '}
+    <a href={`https://huggingface.co/${x.gguf}`}>Files on Hugging Face</a>
+    {x.score && (
+      <>
+        , <a href={x.score.url}>score from Artificial Analysis {x.score.version}</a>
+      </>
+    )}
+    .
+  </p>
+  {x.score?.older ? (
+    <p class="soft mt-3">
+      The score is from the previous version of the index. The current one does not list this model,
+      and gave the two models we could compare one point less.
+    </p>
+  ) : x.score?.other?.length ? (
+    <p class="soft mt-3">
+      Tested as {x.score.name}. Other settings score lower:{' '}
+      {x.score.other
+        .map((o) => `${/\(([^)]*)\)$/.exec(o.name)?.[1] ?? o.name} ${o.index}`)
+        .join(', ')}
+      .
+    </p>
+  ) : null}
   <h2>How much VRAM the context needs</h2>
   <Context client:load x={slim} start={start.q} cards={sizes} />
   <h2>Speed on each machine</h2>
-  <p class="soft">The model fully in VRAM, 32K of context, one user{main.length ? ', on llama.cpp' : '. llama.cpp cannot hold it on any of these, so this is another engine'}. Versions that keep at least 90% of the full model's hard tasks come first.{cheap && ` The cheapest that reaches 20 tok/s is ${cheap.m.label}, ${usd(cheap.m.usd)}.`}</p>
-  {all.length ? <Machines label="Speed on each machine" rows={(main.length ? main : elsewhere).map(line)} /> : <p>Nothing here holds it on its own.</p>}
-  {main.length > 0 && elsewhere.length > 0 && <><h3 class="mt-8 mb-3 text-lg font-semibold">On another engine</h3><p class="soft">On these machines llama.cpp cannot hold it, or only a version that loses clearly more.</p><Machines label="Speed on machines that need another engine" rows={elsewhere.map(line)} /></>}
-  {single.length === 0 && <p class="soft mt-3">No single graphics card here holds it{cards.length > 0 && ', so cards are shown in pairs'}.</p>}
-  {long && <><h2>Speed as the context fills</h2>{long.map((l, i) => <div class={i ? 'mt-8' : ''}><p class="soft"><Brand name={ofEngine(l.engine)} class="mr-1.5 size-4 align-[-0.2em]" />{l.how}. {l.note} <a href={l.url}>Source</a></p><div class="mt-3"><Bars short label={`Speed at each context length on ${engines.engines[l.engine].name}`} rows={l.rows.map(([name, value]) => ({ name, value, text: `~${rough(value)} tok/s` }))} /></div></div>)}</>}
-  {takes.length > 0 && <><h2>What the setups take</h2><ul class="plain">{takes.map(t => <li><b>{where(t)}.</b> {t.needs} <a href={t.url}>Full instructions</a></li>)}</ul></>}
-  {(note || kv) && <><h2>What can leave VRAM</h2><div class="prose">{note && <p>{note.text}</p>}{kv && <p>{kv.text} <a href={kv.url}>Source</a></p>}</div></>}
-  {tests.length > 0 && <><h2 class="flex items-center gap-2">Published tests <Proof kind="published" /></h2><p class="soft">From the people who made the engine or the setup. One user, drafting on. How much drafting helps depends on the text: predictable output such as JSON or code edits gains the most.</p><ul class:list={['grid gap-3', tests.length > 1 && 'md:grid-cols-2']}>{tests.map(b => <li class="grid gap-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10"><div class="flex gap-3"><Brand name={ofMachine([...hw.gpus, ...hw.unified].find(g => g.id === b.gpu))} class="h-5 w-6" /><div><b class="font-semibold">{where(b)}</b><p class="soft"><Brand name={ofEngine(b.engine)} class="mr-1.5 size-4 align-[-0.2em]" />{engines.engines[b.engine].name}, {b.q ?? engines.packs[x.id]?.[0].q ?? 'version not given'}, {b.spill ? 'experts partly in RAM' : b.gpu === 'dgx-spark' ? 'all in memory' : 'all in VRAM'}. <a href={b.url}>{b.by ?? engines.engines[b.engine].name}</a></p></div></div><Kinds test={b} /></li>)}</ul></>}
+  <p class="soft">
+    The model fully in VRAM, 32K of context, one user
+    {main.length
+      ? ', on llama.cpp'
+      : '. llama.cpp cannot hold it on any of these, so this is another engine'}
+    . Versions that keep at least 90% of the full model's hard tasks come first.
+    {cheap && ` The cheapest that reaches 20 tok/s is ${cheap.m.label}, ${usd(cheap.m.usd)}.`}
+  </p>
+  {all.length ? (
+    <Machines label="Speed on each machine" rows={(main.length ? main : elsewhere).map(line)} />
+  ) : (
+    <p>Nothing here holds it on its own.</p>
+  )}
+  {main.length > 0 && elsewhere.length > 0 && (
+    <>
+      <h3 class="mt-8 mb-3 text-lg font-semibold">On another engine</h3>
+      <p class="soft">
+        On these machines llama.cpp cannot hold it, or only a version that loses clearly more.
+      </p>
+      <Machines label="Speed on machines that need another engine" rows={elsewhere.map(line)} />
+    </>
+  )}
+  {single.length === 0 && (
+    <p class="soft mt-3">
+      No single graphics card here holds it{cards.length > 0 && ', so cards are shown in pairs'}.
+    </p>
+  )}
+  {long && (
+    <>
+      <h2>Speed as the context fills</h2>
+      {long.map((l, i) => (
+        <div class={i ? 'mt-8' : ''}>
+          <p class="soft">
+            <Brand name={ofEngine(l.engine)} class="mr-1.5 size-4 align-[-0.2em]" />
+            {l.how}. {l.note} <a href={l.url}>Source</a>
+          </p>
+          <div class="mt-3">
+            <Bars
+              short
+              label={`Speed at each context length on ${engines.engines[l.engine].name}`}
+              rows={l.rows.map(([name, value]) => ({
+                name,
+                value,
+                text: `~${rough(value)} tok/s`,
+              }))}
+            />
+          </div>
+        </div>
+      ))}
+    </>
+  )}
+  {takes.length > 0 && (
+    <>
+      <h2>What the setups take</h2>
+      <ul class="plain">
+        {takes.map((t) => (
+          <li>
+            <b>{where(t)}.</b> {t.needs} <a href={t.url}>Full instructions</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  {(note || kv) && (
+    <>
+      <h2>What can leave VRAM</h2>
+      <div class="prose">
+        {note && <p>{note.text}</p>}
+        {kv && (
+          <p>
+            {kv.text} <a href={kv.url}>Source</a>
+          </p>
+        )}
+      </div>
+    </>
+  )}
+  {tests.length > 0 && (
+    <>
+      <h2 class="flex items-center gap-2">
+        Published tests <Proof kind="published" />
+      </h2>
+      <p class="soft">
+        From the people who made the engine or the setup. One user, drafting on. How much drafting
+        helps depends on the text: predictable output such as JSON or code edits gains the most.
+      </p>
+      <ul class:list={['grid gap-3', tests.length > 1 && 'md:grid-cols-2']}>
+        {tests.map((b) => (
+          <li class="grid gap-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10">
+            <div class="flex gap-3">
+              <Brand
+                name={ofMachine([...hw.gpus, ...hw.unified].find((g) => g.id === b.gpu)!)}
+                class="h-5 w-6"
+              />
+              <div>
+                <b class="font-semibold">{where(b)}</b>
+                <p class="soft">
+                  <Brand name={ofEngine(b.engine)} class="mr-1.5 size-4 align-[-0.2em]" />
+                  {engines.engines[b.engine].name},{' '}
+                  {b.q ?? engines.packs[x.id]?.[0]?.q ?? 'version not given'},{' '}
+                  {'spill' in b && b.spill
+                    ? 'experts partly in RAM'
+                    : b.gpu === 'dgx-spark'
+                      ? 'all in memory'
+                      : 'all in VRAM'}
+                  . <a href={b.url}>{b.by ?? engines.engines[b.engine].name}</a>
+                </p>
+              </div>
+            </div>
+            <Kinds test={b} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
   <h2>Versions to download</h2>
-  <p class="soft">GGUF files, which llama.cpp and Strata read. VRAM is counted with 32K of context.</p>
-  <Bars label="Versions" tone="score" max={x.score ? SCALE : 1} rows={versions.map(({ v, l, kept, vram }) => { const s = x.score && scoreAt(x.score.value, l.mid, table.slope); return { name: v.q, tag: v === start && versions.length > 1 ? 'Smallest that keeps 90%' : '', sub: `${l.basis === 'native' ? 'full quality' : `keeps ${pct(kept)}`}, ${gb(v.gb)} download`, proof: scoreProof(l), by: l.basis === 'native' ? 'as released' : l.basis === 'measured' ? 'from tests of similar models' : 'few tests this small', value: s ?? kept, text: s ? `scores ${scoreProof(l) === 'estimate' ? '~' : ''}${r0(s)}` : `keeps ${pct(kept)}`, side: `${about(vram)} VRAM` }; })} />
-  {[['vLLM and SGLang', 'vllm', x.vllm], ['MLX, for Macs', 'mlx', x.mlx]].filter(([, , l]) => l.length).map(([name, e, l]) => <p class="soft mt-4"><Brand name={ofEngine(e)} class="mr-1.5 size-4 align-[-0.2em]" />For {name}: {l.map((f, i) => <>{i > 0 && ', '}<a href={`https://huggingface.co/${f.repo}`}>{f.q}</a> ({gb(f.gb)})</>)}.</p>)}
+  <p class="soft">
+    GGUF files, which llama.cpp and Strata read. VRAM is counted with 32K of context.
+  </p>
+  <Bars
+    label="Versions"
+    tone="score"
+    max={x.score ? SCALE : 1}
+    rows={versions.map(({ v, l, kept, vram }) => {
+      const s = x.score && scoreAt(x.score.value, l.mid, table.slope);
+      return {
+        name: v.q,
+        tag: v === start && versions.length > 1 ? 'Smallest that keeps 90%' : '',
+        sub: `${l.basis === 'native' ? 'full quality' : `keeps ${pct(kept)}`}, ${gb(v.gb)} download`,
+        proof: scoreProof(l),
+        by:
+          l.basis === 'native'
+            ? 'as released'
+            : l.basis === 'measured'
+              ? 'from tests of similar models'
+              : 'few tests this small',
+        value: s ?? kept,
+        text: s
+          ? `scores ${scoreProof(l) === 'estimate' ? '~' : ''}${r0(s)}`
+          : `keeps ${pct(kept)}`,
+        side: `${about(vram)} VRAM`,
+      };
+    })}
+  />
+  {elsewhereFiles
+    .filter(([, , l]) => l.length)
+    .map(([name, logo, l]) => (
+      <p class="soft mt-4">
+        <Brand name={logo} class="mr-1.5 size-4 align-[-0.2em]" />
+        For {name}:{' '}
+        {l.map((f, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={`https://huggingface.co/${f.repo}`}>{f.q}</a> ({gb(f.gb)})
+          </>
+        ))}
+        .
+      </p>
+    ))}
 </Base>

@@ -1,4 +1,15 @@
 {
-  "extends": "astro/tsconfigs/base",
-  "compilerOptions": { "baseUrl": ".", "paths": { "$lib": ["./src/lib"], "$lib/*": ["./src/lib/*"] } }
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", ".cache", ".wrangler", ".cloudflare"],
+  "compilerOptions": {
+    "types": ["node"],
+    "erasableSyntaxOnly": true,
+    "allowArbitraryExtensions": true,
+    "paths": { "$lib": ["./src/lib"], "$lib/*": ["./src/lib/*"] }
+  },
+  "contentMappers": [
+    { "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] },
+    { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }
+  ]
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "vitest/expect-expect": "off"
+  },
+  "ignorePatterns": ["dist/**", ".astro/**", ".cache/**", "data/**", "src/lib/components/ui/**"]
+}

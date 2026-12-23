@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "svelte": true,
+  "astro": true,
+  "sortImports": true,
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles/global.css",
+    "functions": ["cn", "tv"]
+  },
+  "ignorePatterns": ["data/**", "src/lib/components/ui/**", "pnpm-lock.yaml", "**/*.md"]
+}

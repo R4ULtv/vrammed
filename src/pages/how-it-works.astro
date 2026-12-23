@@ -1,54 +1,358 @@
 ---
-import Base from '../layouts/Base.astro'; import Bars from '../components/Bars.svelte'; import Brand from '../components/Brand.svelte'; import Proof from '../components/Proof.svelte'; import { anchors, cal, engines, index, measured, models, prices, table } from '../lib/data.mjs'; import { PROOF, SCALE, day, pct } from '../lib/format.mjs'; import { ofEngine } from '../lib/brands.mjs';
-import { OPEN } from '../../scripts/open-data.mjs'; import byHand from '../../data/by-hand.json';
-const E = measured.error, rows = Object.entries(engines.engines).flatMap(([id, e]) => [false, true].map(d => ({ id, e, d, x: E[`${id}|${d}`] }))).filter(r => r.x?.setups >= 10);
-const ratios = measured.rows.filter(r => r.structured).map(r => r.structured / r.tps).sort((a, b) => a - b), json = ratios[ratios.length >> 1].toFixed(1);
-const llama = measured.rows.filter(r => r.engine === 'llama.cpp' && !r.spill), single = llama.filter(r => r.url).length;
-const on = n => `${n} scores ${anchors.find(a => a.name === n).value}`, names = l => new Intl.ListFormat('en').format(l.map(x => x.name)), older = models.filter(x => x.score?.older), none = models.filter(x => !x.score);
-const TOC = [['what-the-badges-mean', 'What the badges mean'], ['reading', 'Reading the bars'], ['fully-in-vram', 'Fully in VRAM'], ['context', 'Context'], ['speed', 'Speed'], ['engines', 'Engines'], ['intelligence', 'Intelligence'], ['prices', 'Prices'], ['what-we-do-not-know', 'What we do not know'], ['sources', 'Sources']];
+import byHand from '../../data/by-hand.json';
+import { OPEN } from '../../scripts/open-data.ts';
+import Bars from '../components/Bars.svelte';
+import Brand from '../components/Brand.svelte';
+import Proof from '../components/Proof.svelte';
+import Base from '../layouts/Base.astro';
+import { ofEngine } from '../lib/brands.ts';
+import { anchors, cal, engines, index, measured, models, prices, table } from '../lib/data.ts';
+import { PROOF, SCALE, day, pct } from '../lib/format.ts';
+import type { EngineId, ProofKind } from '../lib/types.ts';
+
+const E = measured.error,
+  ids = Object.keys(engines.engines) as EngineId[],
+  proofs = Object.keys(PROOF) as ProofKind[],
+  rows = ids.flatMap((id) =>
+    [false, true].flatMap((d) => {
+      const x = E[`${id}|${d}`];
+      return x && x.setups >= 10 ? [{ id, e: engines.engines[id], d, x }] : [];
+    }),
+  );
+const ratios = measured.rows
+    .flatMap((r) => (r.structured ? [r.structured / r.tps] : []))
+    .sort((a, b) => a - b),
+  json = ratios[ratios.length >> 1]?.toFixed(1);
+const llama = measured.rows.filter((r) => r.engine === 'llama.cpp' && !r.spill),
+  single = llama.filter((r) => r.url).length;
+const on = (n: string) => `${n} scores ${anchors.find((a) => a.name === n)?.value}`,
+  names = (l: { name: string }[]) => new Intl.ListFormat('en').format(l.map((x) => x.name)),
+  older = models.filter((x) => x.score?.older),
+  none = models.filter((x) => !x.score);
+const TOC = [
+  ['what-the-badges-mean', 'What the badges mean'],
+  ['reading', 'Reading the bars'],
+  ['fully-in-vram', 'Fully in VRAM'],
+  ['context', 'Context'],
+  ['speed', 'Speed'],
+  ['engines', 'Engines'],
+  ['intelligence', 'Intelligence'],
+  ['prices', 'Prices'],
+  ['what-we-do-not-know', 'What we do not know'],
+  ['sources', 'Sources'],
+];
 ---
-<Base title="How it works | Vrammed" description="Where the speeds, scores and prices come from, how far off they are, and what we do not know.">
-  <div class="intro"><h1>How it works, and how far off it is</h1><p>Real runs come first. Estimates fill the gaps, and every figure says which it is. Read them all as ranges: your drivers, power limit and text will move them.</p></div>
-  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16">
-  <div class="prose [&>h2:first-child]:mt-4">
-    <h2 id="what-the-badges-mean">What the badges mean</h2>
-    <ul class="list-none pl-0">{Object.entries(PROOF).map(([kind, p]) => <li class="grid gap-1 sm:grid-cols-[7rem_1fr]"><span><Proof kind={kind} /></span><span>{p.long}.{kind === 'verified' ? ' One person is enough, so the card says how many there were.' : kind === 'published' ? ' Their own tests tend to show the engine at its best.' : kind === 'calculated' ? ` VRAM and context work this way. As a check, we took ${cal.source.fitOf.toLocaleString('en-US')} real runs: by our maths, ${cal.source.fit.toLocaleString('en-US')} of them fit where people ran them.` : ' It has a striped bar. For intelligence, it is the real score lowered for compression, with a ~ in front.'}</span></li>)}</ul>
-    <h2 id="reading">Reading the bars</h2>
-    <p>Every speed and every amount of VRAM has a ~ in front, measured or not, because nobody gets exactly what someone else got. The line under it says where most people land. On the bar, the solid part ends at the low end of that range, the pale part at the high end, and the thin line marks the middle value.</p>
-    <p>A striped bar means an estimate. Intelligence bars run to {SCALE}, and the pale end is what compression costs. Speed bars compare with the fastest model on your list. Context is the longest that fits in VRAM together with the model.</p>
-    <h2 id="fully-in-vram">Fully in VRAM</h2>
-    <p>A model is listed only when its weights and your context fit in VRAM. Two things may sit outside, because they cost little speed: tables that are read a few rows at a time (every model has a word table, a few have a far larger lookup table), and the context of models where someone measured a small loss. VRAM uses the GB printed on the box, which is about 7% larger than the GB used for downloads.</p>
-    <p>We count VRAM from the model's files, the context and a fixed amount of working memory. {cal.memory.people} people noted how much their card really held at the peak on llama.cpp. The typical one was {pct(Math.abs(cal.memory.typical - 1))} {cal.memory.typical < 1 ? 'below' : 'above'} our figure, and 8 in 10 were between {pct(cal.memory.range[0])} and {pct(cal.memory.range[1])} of it. That is the range shown under each figure. The high end is what the desktop, a browser, image input or bigger prompt chunks add, so leave a little free.</p>
-    <h2 id="context">Context</h2>
-    <p>Every model stores its context differently, so the same 100K tokens take 0.4 GB on one model and over 4 GB on another. We read the size per token from each model's own file, including the index that models with sparse attention keep next to it, and count it in 8-bit. llama.cpp and vLLM use 16-bit unless told otherwise, which takes almost twice the space. MLX has no 8-bit setting, so there we count 16. For Basalt we use the figures it publishes.</p>
-    <p>People who ran the same setup with only the context length changed let us check this. Qwen3.8 27B took 66.6 KB per token on llama.cpp in 16-bit, and we count 66.6. Qwen3.8 Flash Next took 16.5 KB on Strata in 8-bit, and we count 16.3. In 8-bit llama.cpp needs 1 to 3 KB more per token than the context itself, and we count 2.</p>
-    <p>Bigger models that an engine streams from system RAM have their own section. They appear only when someone ran them on the same card, never from an estimate.</p>
-    <h2 id="speed">Speed</h2>
-    <p>All speeds are for one user and a short prompt. The figure shown is the middle one of what we know, rounded to two digits. For your card, model and engine we take the first of these that exists:</p>
-    <ol><li><b>Real runs of that version on that card.</b> The middle value, counting each person once, with a link when it rests on a single post.</li><li><b>Real runs of another version on that card,</b> adjusted for its size.</li><li><b>A published test on that card,</b> by the engine's maker or by whoever built the setup. Someone else's run always replaces it. The llama.cpp team tests every new build on two AMD machines, and where nobody else has run a model on those, its figure is the one shown.</li><li><b>An estimate:</b> how fast the memory can deliver the model, times how much faster the engine usually is than plain llama.cpp. It has to be clearly faster to be picked over a real run.</li></ol>
-    <p>"Drafting" means speculative decoding: a small helper guesses ahead, and the text stays the same. It helps most on predictable output such as JSON or code edits.</p>
-    <p>To learn how much faster each engine is, we also use runs of older models that are no longer listed: {measured.learned.runs.toLocaleString('en-US')} runs in all, from about {(Math.round(measured.learned.people / 10) * 10).toLocaleString('en-US')} people.</p>
-    <p>With more than three people, the range runs from the slowest to the fastest, and from eight people on it is where 8 in 10 of them land. With fewer, we use how far people usually differ on the same setup: {pct(measured.spread[0])} to {pct(measured.spread[1])} of the middle. A llama.cpp run that gets under a third of what its card can do is left out, because part of the model was almost surely in RAM. TensorFold is never estimated: we show only its published setups.</p>
-    <p>When we hid each person's runs and predicted them from everyone else's, the estimates were off by this much:</p>
-    <div class="mt-4 max-w-prose"><Bars label="Typical error of an estimate" tone="memory" rows={rows.map(r => ({ brand: ofEngine(r.id), name: `${r.e.name}${r.d ? ' with drafting' : ''}`, sub: `${r.x.setups} setups, ${r.x.people} people`, value: r.x.typical, text: `${pct(r.x.typical)} off` }))} /></div>
-    <p>Real runs differ too. On the same setup, 8 in 10 people land between {pct(measured.spread[0])} and {pct(measured.spread[1])} of what the others get.</p>
-    <h2 id="engines">Engines</h2>
-    <p>llama.cpp comes first, because it is what most people run: Ollama and LM Studio are built on it. Its speed is the one shown whenever it reaches your target at about the same quality. When it does not, vLLM and SGLang are next, then the less common engines.</p>
-    <p>When another engine is at least 20% faster, its name and speed are next to it: one common engine and one less common at most. A less common engine is named only when someone ran it or published a test, never on a guess. Under "What I have", you can ask for the fastest engine instead, or for a single one.</p>
-    {[['Common', true], ['Less common', false]].map(([title, common]) => <><h3>{title}</h3><ul class="list-none pl-0">{Object.entries(engines.engines).filter(([, e]) => !!e.common === common).map(([id, e]) => <li class="grid grid-cols-[1.5rem_1fr] gap-x-3"><Brand name={ofEngine(id)} class="mt-0.5 size-5.5" /><span><a href={e.url}>{e.name}</a>. {e.about}</span></li>)}</ul></>)}
-    <p>Many of these engines keep a model's experts in system RAM and still run fast. Where the version that fits your card loses a lot, and at least three people run a better one that way, a line under the model says so.</p>
-    <h2 id="intelligence">Intelligence</h2>
-    <p>Scores are the Artificial Analysis Intelligence Index, version {index}, which runs from 0 to 100. For scale, {on('GPT-6 Luna (Max)')} and {on('Claude Haiku 5.5 (Max)')}. The published score is for the full model at its highest thinking setting. Compressing it costs points, and that part is our estimate: we take published benchmark drops and assume every task gets harder by the same amount. "Keeps 94%" means the compressed version solves 94 hard tasks for every 100 the full model solves, on tasks the full model gets right half the time. Below 4-bit few people have measured the loss, so those scores are rougher. The DGX Spark versions of DeepSeek and GLM are placed by how closely their maker measured them to follow the original. Mistral 5 Flash has no such figure, so its size decides.</p>
-    <ul>{table.evidence.map(e => <li><a href={e.url}>{e.what}</a></li>)}</ul>
-    <p>Artificial Analysis has not put every model on the current index. {names(older)} show the score they had on version 5.0.{none.length > 0 && ` ${names(none)} have none, so an intelligence target hides them.`}</p>
-    <h2 id="prices">Prices</h2>
-    <p>A machine is never suggested for a version that loses more than 3 in 10 hard tasks. Prices are for the card alone, or the whole computer for shared-memory machines. Most are the median of completed US eBay sales, shipping included, from <a href="https://gpusold.com/how">GPU Sold</a>, last read on {day(prices.updated)}. Sales tax is not included, and prices outside the US differ.</p>
-    <h2 id="what-we-do-not-know">What we do not know</h2>
-    <ul><li><b>One post is thin evidence.</b> {single} of the {llama.length} llama.cpp setups in VRAM rest on one public post or test each. Posts name no author we can count, so reports about one card on one day count as one person. Those that do not say which version ran, or whether drafting was on, are left out.</li><li><b>Changed engines are left out,</b> even when they are faster, because the ordinary one is what people install. Strata is changed so often that little is left for it, and its estimates are rough.</li><li><b>Basalt speeds are for chat.</b> Its runs come from one test that everyone shares, with a speed for chat, for prose and for structured text. Structured text such as JSON typically runs {json} times as fast. On cards nobody tested, we scale from one that was.</li><li><b>Mac runs name no one.</b> On oMLX's list, one kind of Mac (same chip, same memory) counts as one person. Most of its tests continue code. Where the same setup was also tested on a novel, the speed was about the same.</li><li><b>Low-bit Basalt packs</b> (under 4 bits) have published quality tests, but not on our scale. We count them like other files of the same size.</li><li><b>Laptop cards</b> vary with their power limit. Expect the low end of the range.</li><li><b>Two machines are not always faster.</b> Two linked DGX Sparks, or two cards on Basalt, count as a pair only for models someone ran or published that way. Otherwise we count one of the two.</li><li><b>Most DGX Spark setups rest on one lab.</b> The same lab measured how closely its compressed versions follow the original, and we turned that into a quality loss.</li><li><b>Mistral 5 Flash is new.</b> It came out in December 2026. Apart from one published setup and a few runs on Mac Ultras, its speeds are estimates.</li><li><b>Long prompts slow every engine down.</b> Where someone measured by how much, the model's page shows it. The speeds everywhere else are for short prompts. llama.cpp slows down more when the context is stored in 8-bit than in 16-bit.</li></ul>
-    <h2 id="sources">Sources</h2>
-    <p>Scores: <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Quality lost to compression: <a href="https://epoch.ai/benchmarks">Epoch AI</a>, CC BY 4.0, and the papers above. Speeds: runs shared on <a href="https://www.localmaxxing.com">LocalMaxxing</a>; public posts collected by <a href="https://llamaperf.com">llamaperf</a>, and {byHand.rows.length} we read ourselves on Hugging Face, GitHub and NVIDIA's forum; the <a href="https://huggingface.co/buckets/ggml-org/install.sh-benches-data">llama.cpp team's own tests</a>; signed runs from <a href="https://llm-speed.com">llm-speed</a>, CC BY 4.0; <a href="https://github.com/sudoingX/qwen4-35b-mtp">Qwen4 drafting tests</a> by sudoingX; <a href="https://github.com/jesdga95/basalt/tree/main/docs/community">Basalt's community runs</a>, MIT licence, and its documentation; <a href="https://omlx.ai/benchmarks/performance">oMLX's public list</a> of runs on Macs; and complete setups published by <a href="https://github.com/MiaAI-Lab">Mia's AI Lab</a> and others, each linked on its model's page. Open tables, each run through the same rules: {OPEN.map((o, i) => <>{i > 0 && ', '}<a href={o.page}>{o.name}</a> ({o.licence})</>)}. RigBase is at <a href="https://getrigbase.com">getrigbase.com</a>. File layouts: <a href="https://huggingface.co">Hugging Face</a>. Graphics card figures cross-checked with <a href="https://whatmodelscanirun.com">What Models</a>. </p>
-    <p>Logos belong to their owners and are here only to tell brands apart. MLX uses Apple's, because its own is a word that cannot be read this small. The files come from <a href="https://svgl.app">svgl</a>, <a href="https://lobehub.com/icons">LobeHub Icons</a>, <a href="https://simpleicons.org">Simple Icons</a> and Thinking Machines, and the engines' from their own projects.</p>
+
+<Base
+  title="How it works | Vrammed"
+  description="Where the speeds, scores and prices come from, how far off they are, and what we do not know."
+>
+  <div class="intro">
+    <h1>How it works, and how far off it is</h1>
+    <p>
+      Real runs come first. Estimates fill the gaps, and every figure says which it is. Read them
+      all as ranges: your drivers, power limit and text will move them.
+    </p>
   </div>
-  <nav aria-label="On this page" class="sticky top-8 mt-4 hidden self-start lg:block"><p class="mb-2 text-sm font-semibold">On this page</p><ul class="grid gap-2 border-l text-sm">{TOC.map(([id, t]) => <li><a href={`#${id}`} class="-ml-px block border-l border-transparent pl-4 text-muted-foreground no-underline hover:border-foreground hover:text-foreground">{t}</a></li>)}</ul></nav>
+  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16">
+    <div class="prose [&>h2:first-child]:mt-4">
+      <h2 id="what-the-badges-mean">What the badges mean</h2>
+      <ul class="list-none pl-0">
+        {proofs.map((kind) => (
+          <li class="grid gap-1 sm:grid-cols-[7rem_1fr]">
+            <span>
+              <Proof kind={kind} />
+            </span>
+            <span>
+              {PROOF[kind].long}.
+              {kind === 'verified'
+                ? ' One person is enough, so the card says how many there were.'
+                : kind === 'published'
+                  ? ' Their own tests tend to show the engine at its best.'
+                  : kind === 'calculated'
+                    ? ` VRAM and context work this way. As a check, we took ${cal.source.fitOf.toLocaleString('en-US')} real runs: by our maths, ${cal.source.fit.toLocaleString('en-US')} of them fit where people ran them.`
+                    : ' It has a striped bar. For intelligence, it is the real score lowered for compression, with a ~ in front.'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <h2 id="reading">Reading the bars</h2>
+      <p>
+        Every speed and every amount of VRAM has a ~ in front, measured or not, because nobody gets
+        exactly what someone else got. The line under it says where most people land. On the bar,
+        the solid part ends at the low end of that range, the pale part at the high end, and the
+        thin line marks the middle value.
+      </p>
+      <p>
+        A striped bar means an estimate. Intelligence bars run to {SCALE}, and the pale end is what
+        compression costs. Speed bars compare with the fastest model on your list. Context is the
+        longest that fits in VRAM together with the model.
+      </p>
+      <h2 id="fully-in-vram">Fully in VRAM</h2>
+      <p>
+        A model is listed only when its weights and your context fit in VRAM. Two things may sit
+        outside, because they cost little speed: tables that are read a few rows at a time (every
+        model has a word table, a few have a far larger lookup table), and the context of models
+        where someone measured a small loss. VRAM uses the GB printed on the box, which is about 7%
+        larger than the GB used for downloads.
+      </p>
+      <p>
+        We count VRAM from the model's files, the context and a fixed amount of working memory.{' '}
+        {cal.memory.people} people noted how much their card really held at the peak on llama.cpp.
+        The typical one was {pct(Math.abs(cal.memory.typical - 1))}{' '}
+        {cal.memory.typical < 1 ? 'below' : 'above'} our figure, and 8 in 10 were between{' '}
+        {pct(cal.memory.range[0])} and {pct(cal.memory.range[1])} of it. That is the range shown
+        under each figure. The high end is what the desktop, a browser, image input or bigger prompt
+        chunks add, so leave a little free.
+      </p>
+      <h2 id="context">Context</h2>
+      <p>
+        Every model stores its context differently, so the same 100K tokens take 0.4 GB on one model
+        and over 4 GB on another. We read the size per token from each model's own file, including
+        the index that models with sparse attention keep next to it, and count it in 8-bit.
+        llama.cpp and vLLM use 16-bit unless told otherwise, which takes almost twice the space. MLX
+        has no 8-bit setting, so there we count 16. For Basalt we use the figures it publishes.
+      </p>
+      <p>
+        People who ran the same setup with only the context length changed let us check this.
+        Qwen3.8 27B took 66.6 KB per token on llama.cpp in 16-bit, and we count 66.6. Qwen3.8 Flash
+        Next took 16.5 KB on Strata in 8-bit, and we count 16.3. In 8-bit llama.cpp needs 1 to 3 KB
+        more per token than the context itself, and we count 2.
+      </p>
+      <p>
+        Bigger models that an engine streams from system RAM have their own section. They appear
+        only when someone ran them on the same card, never from an estimate.
+      </p>
+      <h2 id="speed">Speed</h2>
+      <p>
+        All speeds are for one user and a short prompt. The figure shown is the middle one of what
+        we know, rounded to two digits. For your card, model and engine we take the first of these
+        that exists:
+      </p>
+      <ol>
+        <li>
+          <b>Real runs of that version on that card.</b> The middle value, counting each person
+          once, with a link when it rests on a single post.
+        </li>
+        <li>
+          <b>Real runs of another version on that card,</b> adjusted for its size.
+        </li>
+        <li>
+          <b>A published test on that card,</b> by the engine's maker or by whoever built the setup.
+          Someone else's run always replaces it. The llama.cpp team tests every new build on two AMD
+          machines, and where nobody else has run a model on those, its figure is the one shown.
+        </li>
+        <li>
+          <b>An estimate:</b> how fast the memory can deliver the model, times how much faster the
+          engine usually is than plain llama.cpp. It has to be clearly faster to be picked over a
+          real run.
+        </li>
+      </ol>
+      <p>
+        "Drafting" means speculative decoding: a small helper guesses ahead, and the text stays the
+        same. It helps most on predictable output such as JSON or code edits.
+      </p>
+      <p>
+        To learn how much faster each engine is, we also use runs of older models that are no longer
+        listed: {measured.learned.runs.toLocaleString('en-US')} runs in all, from about{' '}
+        {(Math.round(measured.learned.people / 10) * 10).toLocaleString('en-US')} people.
+      </p>
+      <p>
+        With more than three people, the range runs from the slowest to the fastest, and from eight
+        people on it is where 8 in 10 of them land. With fewer, we use how far people usually differ
+        on the same setup: {pct(measured.spread[0])} to {pct(measured.spread[1])} of the middle. A
+        llama.cpp run that gets under a third of what its card can do is left out, because part of
+        the model was almost surely in RAM. TensorFold is never estimated: we show only its
+        published setups.
+      </p>
+      <p>
+        When we hid each person's runs and predicted them from everyone else's, the estimates were
+        off by this much:
+      </p>
+      <div class="mt-4 max-w-prose">
+        <Bars
+          label="Typical error of an estimate"
+          tone="memory"
+          rows={rows.map((r) => ({
+            brand: ofEngine(r.id),
+            name: `${r.e.name}${r.d ? ' with drafting' : ''}`,
+            sub: `${r.x.setups} setups, ${r.x.people} people`,
+            value: r.x.typical,
+            text: `${pct(r.x.typical)} off`,
+          }))}
+        />
+      </div>
+      <p>
+        Real runs differ too. On the same setup, 8 in 10 people land between{' '}
+        {pct(measured.spread[0])} and {pct(measured.spread[1])} of what the others get.
+      </p>
+      <h2 id="engines">Engines</h2>
+      <p>
+        llama.cpp comes first, because it is what most people run: Ollama and LM Studio are built on
+        it. Its speed is the one shown whenever it reaches your target at about the same quality.
+        When it does not, vLLM and SGLang are next, then the less common engines.
+      </p>
+      <p>
+        When another engine is at least 20% faster, its name and speed are next to it: one common
+        engine and one less common at most. A less common engine is named only when someone ran it
+        or published a test, never on a guess. Under "What I have", you can ask for the fastest
+        engine instead, or for a single one.
+      </p>
+      {['Common', 'Less common'].map((title) => (
+        <>
+          <h3>{title}</h3>
+          <ul class="list-none pl-0">
+            {ids
+              .filter((id) => !!engines.engines[id].common === (title === 'Common'))
+              .map((id) => (
+                <li class="grid grid-cols-[1.5rem_1fr] gap-x-3">
+                  <Brand name={ofEngine(id)} class="mt-0.5 size-5.5" />
+                  <span>
+                    <a href={engines.engines[id].url}>{engines.engines[id].name}</a>.{' '}
+                    {engines.engines[id].about}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </>
+      ))}
+      <p>
+        Many of these engines keep a model's experts in system RAM and still run fast. Where the
+        version that fits your card loses a lot, and at least three people run a better one that
+        way, a line under the model says so.
+      </p>
+      <h2 id="intelligence">Intelligence</h2>
+      <p>
+        Scores are the Artificial Analysis Intelligence Index, version {index}, which runs from 0 to
+        100. For scale, {on('GPT-6 Luna (Max)')} and {on('Claude Haiku 5.5 (Max)')}. The published
+        score is for the full model at its highest thinking setting. Compressing it costs points,
+        and that part is our estimate: we take published benchmark drops and assume every task gets
+        harder by the same amount. "Keeps 94%" means the compressed version solves 94 hard tasks for
+        every 100 the full model solves, on tasks the full model gets right half the time. Below
+        4-bit few people have measured the loss, so those scores are rougher. The DGX Spark versions
+        of DeepSeek and GLM are placed by how closely their maker measured them to follow the
+        original. Mistral 5 Flash has no such figure, so its size decides.
+      </p>
+      <ul>
+        {table.evidence.map((e) => (
+          <li>
+            <a href={e.url}>{e.what}</a>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Artificial Analysis has not put every model on the current index. {names(older)} show the
+        score they had on version 5.0.
+        {none.length > 0 && ` ${names(none)} have none, so an intelligence target hides them.`}
+      </p>
+      <h2 id="prices">Prices</h2>
+      <p>
+        A machine is never suggested for a version that loses more than 3 in 10 hard tasks. Prices
+        are for the card alone, or the whole computer for shared-memory machines. Most are the
+        median of completed US eBay sales, shipping included, from{' '}
+        <a href="https://gpusold.com/how">GPU Sold</a>, last read on {day(prices.updated)}. Sales
+        tax is not included, and prices outside the US differ.
+      </p>
+      <h2 id="what-we-do-not-know">What we do not know</h2>
+      <ul>
+        <li>
+          <b>One post is thin evidence.</b> {single} of the {llama.length} llama.cpp setups in VRAM
+          rest on one public post or test each. Posts name no author we can count, so reports about
+          one card on one day count as one person. Those that do not say which version ran, or
+          whether drafting was on, are left out.
+        </li>
+        <li>
+          <b>Changed engines are left out,</b> even when they are faster, because the ordinary one
+          is what people install. Strata is changed so often that little is left for it, and its
+          estimates are rough.
+        </li>
+        <li>
+          <b>Basalt speeds are for chat.</b> Its runs come from one test that everyone shares, with
+          a speed for chat, for prose and for structured text. Structured text such as JSON
+          typically runs {json} times as fast. On cards nobody tested, we scale from one that was.
+        </li>
+        <li>
+          <b>Mac runs name no one.</b> On oMLX's list, one kind of Mac (same chip, same memory)
+          counts as one person. Most of its tests continue code. Where the same setup was also
+          tested on a novel, the speed was about the same.
+        </li>
+        <li>
+          <b>Low-bit Basalt packs</b> (under 4 bits) have published quality tests, but not on our
+          scale. We count them like other files of the same size.
+        </li>
+        <li>
+          <b>Laptop cards</b> vary with their power limit. Expect the low end of the range.
+        </li>
+        <li>
+          <b>Two machines are not always faster.</b> Two linked DGX Sparks, or two cards on Basalt,
+          count as a pair only for models someone ran or published that way. Otherwise we count one
+          of the two.
+        </li>
+        <li>
+          <b>Most DGX Spark setups rest on one lab.</b> The same lab measured how closely its
+          compressed versions follow the original, and we turned that into a quality loss.
+        </li>
+        <li>
+          <b>Mistral 5 Flash is new.</b> It came out in December 2026. Apart from one published
+          setup and a few runs on Mac Ultras, its speeds are estimates.
+        </li>
+        <li>
+          <b>Long prompts slow every engine down.</b> Where someone measured by how much, the
+          model's page shows it. The speeds everywhere else are for short prompts. llama.cpp slows
+          down more when the context is stored in 8-bit than in 16-bit.
+        </li>
+      </ul>
+      <h2 id="sources">Sources</h2>
+      <p>
+        Scores: <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Quality lost to
+        compression: <a href="https://epoch.ai/benchmarks">Epoch AI</a>, CC BY 4.0, and the papers
+        above. Speeds: runs shared on <a href="https://www.localmaxxing.com">LocalMaxxing</a>;
+        public posts collected by <a href="https://llamaperf.com">llamaperf</a>, and{' '}
+        {byHand.rows.length} we read ourselves on Hugging Face, GitHub and NVIDIA's forum; the{' '}
+        <a href="https://huggingface.co/buckets/ggml-org/install.sh-benches-data">
+          llama.cpp team's own tests
+        </a>
+        ; signed runs from <a href="https://llm-speed.com">llm-speed</a>, CC BY 4.0;{' '}
+        <a href="https://github.com/sudoingX/qwen4-35b-mtp">Qwen4 drafting tests</a> by sudoingX;{' '}
+        <a href="https://github.com/jesdga95/basalt/tree/main/docs/community">
+          Basalt's community runs
+        </a>
+        , MIT licence, and its documentation;{' '}
+        <a href="https://omlx.ai/benchmarks/performance">oMLX's public list</a> of runs on Macs; and
+        complete setups published by <a href="https://github.com/MiaAI-Lab">Mia's AI Lab</a> and
+        others, each linked on its model's page. Open tables, each run through the same rules:{' '}
+        {OPEN.map((o, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={o.page}>{o.name}</a> ({o.licence})
+          </>
+        ))}
+        . RigBase is at <a href="https://getrigbase.com">getrigbase.com</a>. File layouts:{' '}
+        <a href="https://huggingface.co">Hugging Face</a>. Graphics card figures cross-checked with{' '}
+        <a href="https://whatmodelscanirun.com">What Models</a>.
+      </p>
+      <p>
+        Logos belong to their owners and are here only to tell brands apart. MLX uses Apple's,
+        because its own is a word that cannot be read this small. The files come from{' '}
+        <a href="https://svgl.app">svgl</a>, <a href="https://lobehub.com/icons">LobeHub Icons</a>,{' '}
+        <a href="https://simpleicons.org">Simple Icons</a> and Thinking Machines, and the engines'
+        from their own projects.
+      </p>
+    </div>
+    <nav aria-label="On this page" class="sticky top-8 mt-4 hidden self-start lg:block">
+      <p class="mb-2 text-sm font-semibold">On this page</p>
+      <ul class="grid gap-2 border-l text-sm">
+        {TOC.map(([id, t]) => (
+          <li>
+            <a
+              href={`#${id}`}
+              class="-ml-px block border-l border-transparent pl-4 text-muted-foreground no-underline hover:border-foreground hover:text-foreground"
+            >
+              {t}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </Base>

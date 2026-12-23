@@ -3,4 +3,5 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - '@lucide/svelte@1.96.0'
-  - wrangler@4.177.0
+# Lets `VAR=1 command` in package.json work on Windows too.
+shellEmulator: true

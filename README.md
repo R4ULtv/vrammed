@@ -6,22 +6,32 @@ Consumer and workstation hardware only, up to two RTX PRO 6000 cards or two link
 
 Built with Astro, Svelte and [shadcn-svelte](https://www.shadcn-svelte.com) components on Tailwind. The output is plain files: no server code and no database. All data is in `data/`.
 
-## Run it (Node 22.12 or newer, and pnpm)
+## Run it (Node 22.23.4 or newer, and pnpm)
 
 | Command | What it does |
 |---|---|
 | `pnpm install` | Installs the dependencies, once |
 | `pnpm run dev` | Development server |
-| `pnpm test` | Checks the calculations and data |
+| `pnpm run check` | Checks the types of everything, the `.svelte` and `.astro` files included, with tsrs |
+| `pnpm run lint` | Looks for mistakes, with oxlint |
+| `pnpm run format` | Formats the code, with oxfmt |
+| `pnpm test` | Checks the calculations and data, with Vitest |
+| `pnpm run verify` | All four of those checks |
 | `pnpm run build` | Writes the site to `dist/` |
-| `pnpm run preview` | Serves `dist/` with Cloudflare's local runtime |
-| `pnpm run deploy` | Tests, builds and publishes to Cloudflare |
+| `pnpm run preview` | Serves `dist/` |
+| `pnpm run deploy` | Runs the checks, builds, and publishes to Cloudflare |
+
+Everything is TypeScript. Node runs the files in `scripts/` as they are, without a build step, so they import each other with the `.ts` ending and use no enums or other syntax that Node cannot simply strip.
+
+The shapes of the data files are in `src/lib/types.ts`, those of the scripts' own files in `scripts/types.ts`. A `.d.json.ts` file next to a JSON file says which shape it has; a test compares the two, so a misspelt or missing field in `data/` fails `pnpm test`.
 
 ## Publish
 
-1. `pnpm wrangler login`, once.
-2. `pnpm run deploy`. The Worker is called `vrammed`; change `name` in `wrangler.jsonc` first if you want another address.
+1. `pnpm exec cf auth login`, once.
+2. `pnpm run deploy`. The Worker is called `vrammed`; change `name` in `cloudflare.config.ts` first if you want another address. To see what it would send, without sending it: `pnpm exec cf deploy ./dist --dry-run`.
 3. Once you have a domain, set the `SITE_URL` environment variable when building, for example `https://example.com`. It adds canonical links and the picture shown when someone shares a link (`public/og.png`).
+
+Do not run `cf build` or `cf init` here. They expect Astro's Cloudflare adapter, which is for pages rendered on a server, and this site has none.
 
 Read "Before publishing" below first.
 
@@ -29,19 +39,19 @@ Read "Before publishing" below first.
 
 | Command | What it does |
 |---|---|
-| `pnpm run runs` | Downloads speed runs from seven kinds of public source into `.cache/`, about ten minutes, because oMLX has to be read slowly. Add `llamaperf` (or `localmaxxing`, `ggml`, `llmspeed`, `basalt`, `omlx`, `open`) for one source only. `open` reads the tables listed in `scripts/open-data.mjs`, each under an open licence. A source that does not answer keeps its saved copy |
+| `pnpm run runs` | Downloads speed runs from seven kinds of public source into `.cache/`, about ten minutes, because oMLX has to be read slowly. Add `llamaperf` (or `localmaxxing`, `ggml`, `llmspeed`, `basalt`, `omlx`, `open`) for one source only. `open` reads the tables listed in `scripts/open-data.ts`, each under an open licence. A source that does not answer keeps its saved copy |
 | `pnpm run calibrate` | Refits the speed constants, then groups the runs by model, card and engine into `data/measured.json` |
 | `pnpm run scores` | Downloads the Artificial Analysis Intelligence Index into `data/scores.json`. Needs a free API key in `AA_API_KEY` (in PowerShell: `$env:AA_API_KEY = "..."`), from [their site](https://artificialanalysis.ai/api-key-management-redirect). The key is never saved |
 | `pnpm run data` | Reads model sizes from Hugging Face and adds the scores, into `data/models.json` |
 | `pnpm run prices` | Reads current prices into `data/prices.json`. A price that moved more than 35% is kept as it was and reported; add `--accept` to take it |
 
-Then run `pnpm test` and `pnpm run deploy`.
+Then run `pnpm run deploy`, which runs the checks first.
 
 ## Files you edit by hand
 
 - `data/curation.json`: which models are listed, why, and which were left out. Add a model here, then run `pnpm run data`, with a `match` pattern for its name so its runs are counted. `reference` holds models that are no longer listed: the site never shows them, but their runs still teach it how fast each engine is. `llamaperf`, `ggml` and `omlx` are the model's name in those three sources, `mlx` its MLX files, and `since` leaves out older llama.cpp runs of a model whose speed a later build fixed. `aa` is the exact name on Artificial Analysis, `older` a score from an earlier version of their index, and `epoch` the name on Epoch AI, used only to order models without a score. `pnpm run scores` tells you when a model without a score gets one.
 - `data/by-hand.json`: speeds copied by hand from posts, discussions and test reports, each with its link and date. `engine` is llama.cpp unless stated. `person` is a number, so that one person counts once without being named. `skip` lists reports we read and rejected, with the reason.
-- `scripts/open-data.mjs`: the open tables, one entry per publisher with its licence, its files and how to read a row. To add one, check its licence first, then add an entry; the source list on "How it works" follows by itself. `scripts/machines.mjs` finds the listed card behind a name such as "2x Zotac RTX 3090".
+- `scripts/open-data.ts`: the open tables, one entry per publisher with its licence, its files and how to read a row. To add one, check its licence first, then add an entry; the source list on "How it works" follows by itself. `scripts/machines.ts` finds the listed card behind a name such as "2x Zotac RTX 3090".
 - `data/engines.json`: the engines in the order shown (`common` marks llama.cpp, vLLM and SGLang), the cards each supports, Basalt's packs and its published speeds, complete setups published for TensorFold (`setups`), Basalt's bytes per token in 8-bit (`context`), the context formats it accepts where not all (`formats`) and speed at long context, per engine (`long`), the working memory of a pack or setup in GiB where its published limits show more than usual (`work`), a setup's own bytes per token (`kv`), the range and author of a published test (`low`, `high`, `by`), and which file it used (`tier`, `draft`), and which parts of a model can leave VRAM.
 - `data/hardware.json`: graphics cards and shared-memory machines. `sold` is the page name on GPU Sold, or `null` for a card without a price. `pair` marks a computer that can be linked to a second one.
 - `data/prices-manual.json`: the few prices GPU Sold does not have, each with its source and date.
@@ -53,29 +63,29 @@ The shadcn-svelte components are in `src/lib/components/ui`, and `components.jso
 
 - `Picker.svelte`: the whole page. `Machine.svelte`: "What I have". `Row.svelte`: one model, as a card; open, it has the engines on the left (one line each, their other ways in small print) and the memory on the right. `Choice.svelte`: a labelled menu with groups. `Segmented.svelte`: two or three choices side by side. On phones "What I want" starts folded, with a one-line summary, so the results come sooner.
 - `Machines.astro`: the list of machines on a model's page, with the slower ones folded.
-- Every speed and every VRAM figure has a `~` and a range under it, whatever its badge (`tok`, `about`, `range` and `inUse` in `src/lib/format.mjs`), so that no figure reads like a promise. Speeds are rounded to two digits. The bar is solid up to the low end, pale up to the high end, with a line at the middle value.
+- Every speed and every VRAM figure has a `~` and a range under it, whatever its badge (`tok`, `about`, `range` and `inUse` in `src/lib/format.ts`), so that no figure reads like a promise. Speeds are rounded to two digits. The bar is solid up to the low end, pale up to the high end, with a line at the middle value.
 - `Metric.svelte`: one big figure with its bar, used on every page. `Bars.svelte`: a list of named bars, used instead of tables (`short` for names of a few letters). It and `Lengths.svelte` follow the width they get, not the screen's. `Kinds.svelte`: a published speed for each kind of text. `Lengths.svelte`: memory at each context length. `Context.svelte`: the same for any version, on the model pages.
-- `Proof.svelte`: the badge that says how far to trust a figure, and `Legend.svelte` explains them. There are four: Verified, Published, Calculated and Estimate, defined in `PROOF` in `src/lib/format.mjs`. Estimates also get a striped bar. Calculated figures show only the icon, next to their note (`quiet`), so the badges that need judging stand out. Every new figure needs one of them, unless it is a plain fact such as a price.
+- `Proof.svelte`: the badge that says how far to trust a figure, and `Legend.svelte` explains them. There are four: Verified, Published, Calculated and Estimate, defined in `PROOF` in `src/lib/format.ts`. Estimates also get a striped bar. Calculated figures show only the icon, next to their note (`quiet`), so the badges that need judging stand out. Every new figure needs one of them, unless it is a plain fact such as a price.
 - `Logo.astro`: the wordmark, letters squeezed against an orange wall. Its outlines come from the font Anybody (SIL Open Font License). `public/favicon.svg` is the icon, a V against the same wall, and `public/apple-touch-icon.png` is that icon for phones. `public/og.png` is the wordmark as a 1200 x 630 share picture; make it again if the logo changes.
 - The page explains its own bars and badges in "Reading the bars" on "How it works" (`/how-it-works/#reading`). Keep that text there, not above the results.
 - Pages fade into each other with a CSS view transition, and all motion stops for visitors who asked for less of it.
 - The interface is black, white and grey on purpose. Only data and the wall in the logo (`--brand`) have colour.
-- `Brand.svelte`: a logo. The files are in `public/brands`, and `src/lib/brands.mjs` says which model maker, hardware vendor or engine gets which. MLX uses Apple's logo, because its own is a word too wide to read at this size. A new maker needs a file and one entry there; `pnpm test` tells you if one is missing.
-- Colours mean the same everywhere: `--score` for intelligence, `--speed` for speed, `--memory` for VRAM and size, `--context` for context. Intelligence bars run to `SCALE` in `src/lib/format.mjs`; raise it when a model scores above 40.
-- The security policy in `astro.config.mjs` allows style attributes, which sliders and menus need. The build prints a warning about that. It is expected.
+- `Brand.svelte`: a logo. The files are in `public/brands`, and `src/lib/brands.ts` says which model maker, hardware vendor or engine gets which. MLX uses Apple's logo, because its own is a word too wide to read at this size. A new maker needs a file and one entry there; `pnpm test` tells you if one is missing.
+- Colours mean the same everywhere: `--score` for intelligence, `--speed` for speed, `--memory` for VRAM and size, `--context` for context. Intelligence bars run to `SCALE` in `src/lib/format.ts`; raise it when a model scores above 40.
+- The security policy in `astro.config.ts` allows style attributes, which sliders and menus need. The build prints a warning about that. It is expected.
 
 ## How the numbers are made
 
-- **Context size:** bytes per token come from each model's file header (`scripts/gguf-layout.mjs`), with the index rows of sparse attention. The list counts in 8-bit. llama.cpp gets 1 KB a token more in 16-bit and 2 KB below that, taken from runs that differ only in context length. Basalt uses its own published bytes per token. MLX has no 8-bit context, so it counts in 16-bit.
+- **Context size:** bytes per token come from each model's file header (`scripts/gguf-layout.ts`), with the index rows of sparse attention. The list counts in 8-bit. llama.cpp gets 1 KB a token more in 16-bit and 2 KB below that, taken from runs that differ only in context length. Basalt uses its own published bytes per token. MLX has no 8-bit context, so it counts in 16-bit.
 - **Memory:** the model's weights plus the context (8-bit) must fit in VRAM. Only lookup tables may sit outside, and the context of a model where someone measured a small loss. `pnpm run calibrate` compares the result with the peak VRAM people noted (`memory` in `data/calibration.json`); that is the range shown.
-- **Main engine:** llama.cpp (`MAIN` in `src/lib/run.mjs`), because it is what most people run. It is shown wherever it reaches the target with a version that keeps 90% of the hard tasks, or about as much as the best other engine. Otherwise the other common engines are next (`common` in `data/engines.json`: vLLM and SGLang), then the less common ones (MLX, Basalt, Strata, TensorFold). Next to it: the best common engine and the best less common one, when at least 20% faster. A less common engine is never suggested on an estimate alone. "Engine" on the page can change this to the fastest common one, the fastest of all, or a single one.
+- **Main engine:** llama.cpp (`MAIN` in `src/lib/run.ts`), because it is what most people run. It is shown wherever it reaches the target with a version that keeps 90% of the hard tasks, or about as much as the best other engine. Otherwise the other common engines are next (`common` in `data/engines.json`: vLLM and SGLang), then the less common ones (MLX, Basalt, Strata, TensorFold). Next to it: the best common engine and the best less common one, when at least 20% faster. A less common engine is never suggested on an estimate alone. "Engine" on the page can change this to the fastest common one, the fastest of all, or a single one.
 - **A better version, partly in RAM:** where the version that fits keeps under 90%, and at least three people run a clearly better one on that card with experts in RAM, a "Smarter" line names it.
-- **Which runs count:** the ordinary build of each engine. Ollama and LM Studio count as llama.cpp with a GGUF file, and LM Studio as MLX with an MLX one. Left out: forks and changed copies of any engine (`OWN` in `scripts/sources.mjs` lists the makers' own repositories), vLLM and SGLang with EXL3 files they cannot read by themselves, peaks and very long prompts, reports that mix two different cards or add several users together, posts that do not say which version ran or whether drafting was on, and runs under a third of what the card can do. The rules are in `scripts/sources.mjs` and `scripts/measure.mjs`, and `pnpm run calibrate` prints how many each one drops.
-- **Counting people:** posts name no author, so reports about one card on one day count as one person. oMLX's list names no one either, so one kind of Mac counts as one person. Its test is mostly code; 18 setups also tested on a novel ran at 1.02 times the speed, so nothing is corrected. The llama.cpp team's own runs count as Published, not Verified, and so do those of other makers (`MAKERS` in `scripts/sources.mjs`), which give way as soon as someone else ran the same setup. A run in an open table that matches another person's within 0.5% is dropped as a copy. A figure that rests on one person links to that run.
+- **Which runs count:** the ordinary build of each engine. Ollama and LM Studio count as llama.cpp with a GGUF file, and LM Studio as MLX with an MLX one. Left out: forks and changed copies of any engine (`OWN` in `scripts/sources.ts` lists the makers' own repositories), vLLM and SGLang with EXL3 files they cannot read by themselves, peaks and very long prompts, reports that mix two different cards or add several users together, posts that do not say which version ran or whether drafting was on, and runs under a third of what the card can do. The rules are in `scripts/sources.ts` and `scripts/measure.ts`, and `pnpm run calibrate` prints how many each one drops.
+- **Counting people:** posts name no author, so reports about one card on one day count as one person. oMLX's list names no one either, so one kind of Mac counts as one person. Its test is mostly code; 18 setups also tested on a novel ran at 1.02 times the speed, so nothing is corrected. The llama.cpp team's own runs count as Published, not Verified, and so do those of other makers (`MAKERS` in `scripts/sources.ts`), which give way as soon as someone else ran the same setup. A run in an open table that matches another person's within 0.5% is dropped as a copy. A figure that rests on one person links to that run.
 - **Speed**, best evidence first: real runs on that card, engine and version; real runs of another version on that card; a test published for that card by the engine's maker or by whoever built the setup; an estimate.
 - **Estimates:** plain llama.cpp speed worked out from the bytes read per token, times how much faster the engine is in real runs. An estimate has to beat a real run with the low end of its range. We tried a correction per card, from the runs and from llama.cpp's public scoreboards; it did not predict unseen people any better, so there is none.
 - **Basalt:** its users send in one shared test, with a speed for chat, prose and structured text. We show chat, and the other two under it. Estimates are what people got on another card, scaled.
-- **Two cards on Basalt, or two Sparks on any engine,** count as a pair only where someone ran or published that model on two (`pairs` in `src/lib/run.mjs`).
+- **Two cards on Basalt, or two Sparks on any engine,** count as a pair only where someone ran or published that model on two (`pairs` in `src/lib/run.ts`).
 - **TensorFold:** only setups someone published in full, never an estimate. Where someone else ran the same setup, their speed is shown instead of the published one.
 - **Quality of the TensorFold files:** the loss is ours. A file counts by its size unless its maker measured how closely it follows the original. DeepSeek V4.1 Flash: KL divergence 0.010 for the 2.92-bit file, which counts as 4-bit, and 0.050 for the 1.55-bit one, which counts as 3-bit. GLM-5.3-Flash: 0.042 for the 4-bit file and 0.091 for the 2.5-bit one, which counts as 3-bit. No figure is public for Mistral 5 Flash at 3.0 bits, so it counts as 3-bit.
 - **Undeclared drafting:** a run more than 15% faster than the memory allows counts as drafted.
@@ -85,7 +95,7 @@ The shadcn-svelte components are in `src/lib/components/ui`, and `components.jso
 - **Score:** the Artificial Analysis Intelligence Index of the full model, at its highest thinking setting, lowered for compression. Losses were measured on other benchmarks and converted: logit(score / 100) drops by 0.12 per point, so 24 becomes 22 at Q4 and 16 at Q2. That conversion is ours. Artificial Analysis does not test compressed versions of these models. Below 4-bit few measurements exist, so those are marked as estimated.
 - **Why the gaps are not filled in:** on 30 models with both scores, Epoch predicts the Artificial Analysis index within 3 points for half of them, but it can be 10 points off. Every model listed now has a real score, so nothing needs guessing.
 
-The finder is in `src/lib/run.mjs` and the memory and speed maths in `src/lib/engine.mjs`.
+The finder is in `src/lib/run.ts` and the memory and speed maths in `src/lib/engine.ts`.
 
 ## Known gaps
 

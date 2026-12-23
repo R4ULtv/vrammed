@@ -1,7 +1,20 @@
 ---
-import Base from '../layouts/Base.astro'; import Picker from '../components/Picker.svelte'; import { measured, models } from '../lib/data.mjs';
+import Picker from '../components/Picker.svelte';
+import Base from '../layouts/Base.astro';
+import { measured, models } from '../lib/data.ts';
 ---
-<Base title="Vrammed: what your hardware can really run" description="Pick your graphics card or computer. See which hand-picked AI models fit fully in its VRAM, how fast each engine runs them, and how much quality each version keeps.">
-  <div class="intro"><h1>What your hardware can really run</h1><p>Pick your card or computer to see which of {models.length} hand-picked models fit fully in its VRAM. Based on {measured.runs.toLocaleString('en-US')} real runs from about {(Math.round(measured.people / 10) * 10).toLocaleString('en-US')} people.</p></div>
+
+<Base
+  title="Vrammed: what your hardware can really run"
+  description="Pick your graphics card or computer. See which hand-picked AI models fit fully in its VRAM, how fast each engine runs them, and how much quality each version keeps."
+>
+  <div class="intro">
+    <h1>What your hardware can really run</h1>
+    <p>
+      Pick your card or computer to see which of {models.length} hand-picked models fit fully in its
+      VRAM. Based on {measured.runs.toLocaleString('en-US')} real runs from about{' '}
+      {(Math.round(measured.people / 10) * 10).toLocaleString('en-US')} people.
+    </p>
+  </div>
   <Picker client:load />
 </Base>

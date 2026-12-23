@@ -1,0 +1,454 @@
+// The shapes of the data files, and of what the finder in run.ts works out from them.
+
+export type EngineId = 'llama.cpp' | 'vllm' | 'sglang' | 'mlx' | 'basalt' | 'strata' | 'tensorfold';
+export type Vendor = 'nvidia' | 'nvidia-uma' | 'amd' | 'amd-apu' | 'intel' | 'apple';
+/** Bits a number of the context is stored in. */
+export type KvBits = 16 | 8 | 4;
+/** Versions of similar size: Q4 covers every file around 4 bits. */
+export type Tier = 'full' | `Q${string}`;
+/** The low and the high end of a range. */
+export type Span = [low: number, high: number];
+
+// ---- data/models.json ----
+
+/** One file to download, and where its bytes go. All sizes in GB. */
+export interface ModelFile {
+  q: string;
+  gb: number;
+  /** Bits per weight, lookup tables not counted. */
+  bits?: number;
+  /** Experts, of which only some are read for each word. */
+  exps: number;
+  /** What can stay outside VRAM at little cost: word and lookup tables. */
+  cpuOnly: number;
+  /** Read for every word, experts apart. */
+  readOther: number;
+  readExps: number;
+  /** Where it is on Hugging Face, when it is not in the model's GGUF repository. */
+  repo?: string;
+}
+export interface Quant extends ModelFile {
+  bits: number;
+}
+export interface Score {
+  value: number;
+  version: string;
+  name: string;
+  url: string;
+  /** The same model with other thinking settings. */
+  other?: { name: string; index: number }[];
+  /** From the previous version of the index. */
+  older?: boolean;
+}
+/** What the speed and memory maths need to know about a model. */
+export interface Network {
+  params: number;
+  ctx: number;
+  moe: boolean;
+  layers: number;
+  /** Bytes of 16-bit context a token. */
+  kvTok: number;
+  /** GB of context that do not grow. */
+  kvFixed: number;
+  /** Released already compressed: true, or the names of those versions. */
+  nativeQuant?: boolean | string[];
+}
+export interface Model extends Network {
+  id: string;
+  name: string;
+  maker: string;
+  best: string;
+  why: string;
+  gguf: string;
+  omlx?: string;
+  llamaperf?: string;
+  ggml?: string;
+  since?: string;
+  score: Score | null;
+  epoch: number | null;
+  quants: Quant[];
+  vllm: ModelFile[];
+  mlx: Quant[];
+}
+export interface Named {
+  name: string;
+  value: number;
+}
+export interface ModelsFile {
+  updated: string;
+  rule: string;
+  leftOut: { name: string; reason: string }[];
+  index: string;
+  anchors: Named[];
+  models: Model[];
+}
+
+// ---- data/hardware.json and data/prices.json ----
+
+export interface Gpu {
+  id: string;
+  name: string;
+  vendor: Vendor;
+  vram: number;
+  /** Memory bandwidth in GB/s. */
+  bw: number;
+  watts: number;
+  /** Its page on GPU Sold. */
+  sold: string | null;
+  laptop?: boolean;
+  old?: boolean;
+}
+/** A computer whose memory is shared between processor and graphics. */
+export interface Unified {
+  id: string;
+  name: string;
+  buy: string;
+  vendor: Vendor;
+  bw: number;
+  memory: number[];
+  sold?: string;
+  /** Bandwidth where it depends on the memory size. */
+  bwAt?: Record<string, number>;
+  /** Two can be linked. */
+  pair?: boolean;
+}
+export interface HardwareFile {
+  note: string;
+  gpus: Gpu[];
+  unified: Unified[];
+}
+export interface Price {
+  usd: number;
+  kind: string;
+  sales?: number;
+  source: string;
+  url: string;
+  date: string;
+}
+export interface PricesFile {
+  updated: string;
+  currency: string;
+  gpus: Record<string, Price | null>;
+  unified: Record<string, Price | null>;
+}
+
+// ---- data/engines.json ----
+
+export interface Engine {
+  name: string;
+  common?: boolean;
+  url: string;
+  about: string;
+  /** Runs on every card of these makers, or only on the machines in `ids`. */
+  vendors?: Vendor[];
+  ids?: string[];
+  /** Where its users' runs can be read. */
+  runs?: string;
+}
+/** A Basalt file: its download, and what it holds in VRAM. */
+export interface Pack {
+  q: string;
+  tier?: Tier;
+  bits: number;
+  gb: number;
+  vram: number;
+  /** Working memory in GB, where it was measured. */
+  work?: number;
+}
+/** Speeds someone published for one setup, by kind of text. */
+export interface Published {
+  by?: string;
+  url?: string;
+  prose?: number;
+  chat?: number;
+  code?: number;
+  structured?: number;
+  needs?: string;
+}
+/** A complete TensorFold setup its author measured. */
+export interface Setup extends Pack, Published {
+  engine: EngineId;
+  gpu: string;
+  n: number;
+  /** Bytes of 8-bit context a token. */
+  kv?: number;
+  prose: number;
+  low?: number;
+  url: string;
+  by: string;
+  /** Its quality loss is our estimate, not its author's. */
+  est?: boolean;
+}
+/** A speed test by the maker of an engine or a setup. */
+export interface Bench extends Published {
+  engine: EngineId;
+  model: string;
+  gpu: string;
+  n?: number;
+  draft?: boolean;
+  tier?: Tier;
+  q?: string;
+  chat: number;
+  plain?: number;
+  low?: number;
+  high?: number;
+  /** Part of the model was in system RAM. */
+  spill?: boolean;
+  url: string;
+}
+export interface LongRun {
+  engine: EngineId;
+  how: string;
+  note?: string;
+  rows: [length: string, tps: number][];
+  url: string;
+}
+export interface EnginesFile {
+  updated: string;
+  engines: Record<EngineId, Engine>;
+  packs: Partial<Record<string, Pack[]>>;
+  context: Partial<Record<string, number>>;
+  formats: Partial<Record<string, KvBits[]>>;
+  long: Partial<Record<string, LongRun[]>>;
+  bench: Bench[];
+  setups: Partial<Record<string, Setup[]>>;
+  /** Lookup tables that can stay outside VRAM. */
+  table: Partial<Record<string, { vllm: number; text: string }>>;
+  /** Context that can leave VRAM, on one engine. `keep`: the share of the speed that is left. */
+  kv: Partial<Record<string, { engine?: EngineId; keep?: number; text: string; url: string }>>;
+}
+
+// ---- data/calibration.json, measured.json and quality-loss.json ----
+
+export interface CardSpeed {
+  /** Share of the rated bandwidth reached. */
+  eff: number;
+  /** Seconds a word on top, for ordinary models and for mixtures of experts. */
+  dense: number;
+  moe: number;
+  setups?: number;
+}
+export interface Misses {
+  setups: number;
+  people: number;
+  typical: number;
+  range: Span;
+}
+/** What the speed and memory maths learnt from real runs. */
+export interface Calibration {
+  overhead: { base: number; perGpu: number };
+  usable: Record<'llama.cpp' | 'vllm' | 'apple' | 'unified', number>;
+  /** GB of system RAM the rest of the computer keeps. */
+  osRam: number;
+  speed: Partial<Record<string, CardSpeed>>;
+  ramEff: number;
+  ssdEff: number;
+  handoff: number;
+}
+export interface CalibrationFile extends Calibration {
+  error: Record<string, (Misses & { bias: number; within25: number }) | null>;
+  source: {
+    runsRead: number;
+    runsUsed: number;
+    setups: number;
+    people: number;
+    droppedTooFast: number;
+    fit: number;
+    fitOf: number;
+    date: string;
+    method: string;
+  };
+  /** VRAM people saw in use, as a share of our figure. */
+  memory: { people: number; runs: number; typical: number; range: Span; half: Span };
+}
+/** Real runs of one model on one machine and engine, put together. */
+export interface Run {
+  model: string;
+  gpu: string;
+  n: number;
+  engine: EngineId;
+  draft: boolean;
+  tier: Tier;
+  spill: boolean;
+  tps: number;
+  lo: number;
+  hi: number;
+  people: number;
+  runs: number;
+  /** Where to read it, when it rests on one person. */
+  url?: string;
+  prose?: number;
+  structured?: number;
+  /** Set when only the maker of the engine or the setup ran it. */
+  by?: string;
+}
+/** How much faster an engine is than plain llama.cpp (log), and how many people that rests on. */
+export type Factor = [log: number, votes: number];
+export interface Factors {
+  any: Partial<Record<string, Factor>>;
+  engine: Partial<Record<string, Factor>>;
+  cards: Partial<Record<string, Factor>>;
+  model: Partial<Record<string, Factor>>;
+}
+export interface MeasuredFile {
+  updated: string;
+  people: number;
+  runs: number;
+  learned: { people: number; runs: number };
+  spread: Span;
+  factors: Factors;
+  error: Partial<Record<string, Misses>>;
+  rows: Run[];
+}
+export type LossRow = [low: number, mid: number, high: number, basis: 'measured' | 'estimated'];
+export interface LossFile {
+  unit: string;
+  slope: number;
+  method: string;
+  sizes: {
+    name: string;
+    maxB: number;
+    tiers: Partial<Record<string, LossRow>> & { Q2: LossRow };
+  }[];
+  evidence: { what: string; url: string }[];
+}
+
+// ---- data/by-hand.json ----
+
+/** A run read by hand from a public post. People are numbers, never names. */
+export interface HandRow {
+  model: string;
+  gpu: string;
+  mem?: number;
+  n?: number;
+  engine?: EngineId;
+  q: string;
+  draft?: boolean;
+  off?: boolean;
+  tps: number;
+  prompt?: number;
+  person?: number;
+  at: string;
+  url: string;
+  note?: string;
+}
+export interface HandFile {
+  about: string;
+  rows: HandRow[];
+  skip: { url: string; why: string }[];
+}
+
+// ---- What run.ts works with ----
+
+/** A machine to run on: one or two cards in a computer, or one or two computers with shared memory. */
+export interface Machine {
+  id: string;
+  name: string;
+  vendor: Vendor;
+  vram: number;
+  bw: number;
+  count?: number;
+  unified?: boolean;
+  old?: boolean;
+  laptop?: boolean;
+  pair?: boolean;
+  /** System RAM in GB, its bandwidth and that of the SSD. */
+  ram?: number;
+  ramBw?: number | null;
+  ssdBw?: number;
+  label?: string;
+}
+/** A machine with a known price. */
+export interface Offer extends Machine {
+  count: number;
+  label: string;
+  usd: number;
+}
+/** A version of a model on any engine: a GGUF, vLLM or MLX file, a Basalt pack or a TensorFold setup. */
+export interface Version extends Partial<Omit<ModelFile, 'q' | 'gb'>> {
+  q: string;
+  gb: number;
+  tier?: Tier;
+  vram?: number;
+  work?: number;
+  kv?: number;
+  est?: boolean;
+  needs?: string;
+}
+/** Memory a version takes, in GB. */
+export interface Fit {
+  /** In VRAM. */
+  need: number;
+  /** With the whole context in VRAM. */
+  full: number;
+  /** What the machine can use. */
+  cap: number;
+  kv: number;
+  /** Parts of the file that stay outside. */
+  out: number;
+  /** The longest context that fits. */
+  room: number;
+  no: boolean;
+  /** Context that streams from RAM. */
+  kvOut?: number;
+}
+export interface Loss {
+  low: number;
+  mid: number;
+  high: number;
+  basis: 'native' | 'measured' | 'estimated';
+}
+/** What a speed rests on: people's runs, runs of another version, a maker's test, or our maths. */
+export type Basis = 'measured' | 'near' | 'bench' | 'estimate';
+export interface Pace {
+  tps: number;
+  lo: number;
+  hi: number;
+  basis: Basis;
+  people?: number;
+  runs?: number;
+  test?: Published;
+  url?: string;
+}
+interface Way extends Pace {
+  e: EngineId;
+  name: string;
+  draft: boolean;
+  v: Version;
+  loss: Loss;
+  /** Share of the full model's hard tasks it still solves. */
+  kept: number;
+  score: number | null;
+}
+/** One way to run a model with all of it in VRAM. */
+export interface InVram extends Way {
+  f: Fit;
+  cards: number;
+  ram?: undefined;
+}
+/** One way to run a model with a part of it in system RAM. */
+export interface InRam extends Way {
+  f?: undefined;
+  cards?: undefined;
+  ram: number;
+}
+export type Option = InVram | InRam;
+/** What someone wants. Zero means any; `eng` is an engine, a group of them, or nothing for llama.cpp first. */
+export interface Limits {
+  score: number;
+  tps: number;
+  ctx: number;
+  gb: number;
+}
+export type LimitKey = keyof Limits;
+export type EngineChoice = EngineId | 'common' | 'fast';
+export interface Target extends Limits {
+  eng?: EngineChoice | null;
+}
+/** Why a model is not on the list, and the figure that says by how much. */
+export type Miss =
+  | { what: 'memory'; value: number | null; cap?: number }
+  | { what: 'ctx' | 'score' | 'tps' | 'gb'; value: number }
+  | { what: 'engine' | 'unscored' | 'price' };
+/** How far a figure can be trusted. */
+export type ProofKind = 'verified' | 'published' | 'calculated' | 'estimate';
