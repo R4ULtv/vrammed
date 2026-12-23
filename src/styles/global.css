@@ -129,5 +129,5 @@
 	.soft { @apply text-sm text-muted-foreground; }
 	.intro { @apply py-8 sm:pt-10; } .intro p { @apply mt-3 max-w-prose text-lg text-muted-foreground; } .intro .crumb { @apply mt-0 mb-2 text-sm; }
 	main > h2, .prose h2 { @apply mt-12 mb-2 text-xl; } main > .soft { @apply mb-3 max-w-3xl; }
-	.prose p, .prose ul { @apply mt-3 max-w-prose; } .prose ul, .plain { @apply list-disc pl-5; } .prose li, .plain li { @apply my-1.5 max-w-prose; }
+	.prose p, .prose ul, .prose ol { @apply mt-3 max-w-prose; } .prose ul, .plain { @apply list-disc pl-5; } .prose ol { @apply list-decimal pl-5; } .prose b, .plain b { @apply font-semibold; } .prose h3 { @apply mt-6 font-semibold; } .prose li, .plain li { @apply my-1.5 max-w-prose; }
 }

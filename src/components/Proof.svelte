@@ -5,8 +5,8 @@
 </script>
 <script>
   import { PROOF } from '../lib/format.mjs';
-  /** How far to trust a figure, as an icon and a word. kind: a key of PROOF. */
-  let { kind } = $props();
+  /** How far to trust a figure, as an icon and a word. kind: a key of PROOF. `quiet`: the icon alone, for figures that need no judging; the word stays for screen readers. */
+  let { kind, quiet = false } = $props();
   const [Icon, look] = $derived(LOOK[kind]);
 </script>
-<span title={PROOF[kind].long} class={['inline-flex h-5 align-middle shrink-0 items-center gap-1 rounded-full border text-xs leading-none font-medium whitespace-nowrap', kind === 'calculated' ? '-ml-px' : 'pr-2 pl-1.5', look]}><Icon class="size-3.5 shrink-0" aria-hidden="true" />{PROOF[kind].name}</span>
+{#if quiet}<span title={`${PROOF[kind].name}. ${PROOF[kind].long}`} class="inline-flex h-4 shrink-0 items-center"><Icon class="size-3.5" aria-hidden="true" /><span class="sr-only">{PROOF[kind].name}: </span></span>{:else}<span title={PROOF[kind].long} class={['inline-flex h-5 align-middle shrink-0 items-center gap-1 rounded-full border text-xs leading-none font-medium whitespace-nowrap', kind === 'calculated' ? '-ml-px' : 'pr-2 pl-1.5', look]}><Icon class="size-3.5 shrink-0" aria-hidden="true" />{PROOF[kind].name}</span>{/if}

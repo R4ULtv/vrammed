@@ -1,5 +1,7 @@
 import { GIB } from './run.mjs';
 export const r0 = x => Math.round(x);
+/** The amounts of system RAM someone can pick, in GB. */
+export const RAM = [16, 32, 48, 64, 96, 128, 192, 256];
 export const gb = x => (x < 10 ? x.toFixed(1) : r0(x)) + ' GB';
 /** VRAM and RAM in the GB printed on the box (1.074 billion bytes), so a 24 GB card holds 24 GB. */
 export const vr = x => gb(x / GIB);
@@ -24,8 +26,8 @@ export const others = (quick, full) => [...quick.map(q => ({ q, text: `Faster: $
 /** How far a figure can be trusted, firmest first. Every figure that is not a plain fact carries one of these. */
 export const PROOF = {
   verified: { name: 'Verified', short: 'someone ran it', long: 'Measured by people who ran it on this hardware, or scored by Artificial Analysis' },
-  published: { name: 'Published', short: 'the maker\'s test', long: 'Measured by whoever made the engine or the setup' },
-  calculated: { name: 'Calculated', short: 'from the model\'s files', long: 'Worked out from the size and layout of the model\'s own files' },
+  published: { name: 'Published', short: 'maker\'s test', long: 'Measured by whoever made the engine or the setup' },
+  calculated: { name: 'Calculated', short: 'from file sizes', long: 'Worked out from the size and layout of the model\'s own files' },
   estimate: { name: 'Estimate', short: 'our best guess', long: 'Nobody has measured this, so it is our best guess' },
 };
 export const speedProof = o => o.basis === 'measured' ? 'verified' : o.basis === 'bench' ? 'published' : 'estimate';
@@ -40,5 +42,7 @@ export const source = o => o.test?.url ?? o.url ?? null;
 export const kinds = t => [['Prose', t.prose], ['Chat', t.chat], ['Code', t.code], ['Structured, like JSON', t.structured]].filter(([, v]) => v).map(([n, v]) => [n, num(v)]);
 /** What a full intelligence bar stands for: just above the best model here, and the same everywhere on the site. */
 export const SCALE = 40;
+/** The same engine in another way, such as without drafting: said in one line under the way shown. */
+export const otherWay = (q, shown) => `${tok(q)} ${[q.draft !== shown.draft && (q.draft ? 'with drafting' : 'without drafting'), q.cards !== shown.cards && (q.cards === 1 ? 'on one' : 'on both')].filter(Boolean).join(', ')}, ${basis(q)}`;
 /** The line under a score: what the uncompressed model gets, or how much is kept when there is no score. */
-export const scoreNote = (x, o) => !x.score ? keeps(o) : (o.loss.mid ? `full model ${x.score.value}` : 'full quality') + (x.score.older ? `, v${x.score.version}` : '');
+export const scoreNote = (x, o) => !x.score ? keeps(o) : (o.loss.mid ? `${x.score.value} uncompressed` : 'uncompressed') + (x.score.older ? `, v${x.score.version}` : '');

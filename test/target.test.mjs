@@ -78,6 +78,10 @@ test('a guess only beats a real run when it is clearly faster', () => {
 test('models with a part in RAM come only from real runs on that same card', () => {
   let n = 0; for (const m of ALL) for (const x of models) { const o = R.spilled(x, { ...m, ram: 256 }, ANY); if (!o) continue; n++; assert.ok(measured.rows.some(r => r.spill && r.model === x.id && r.gpu === m.id && r.engine === o.e && r.tps === o.tps) || engines.bench.some(b => b.spill && b.model === x.id && b.gpu === m.id && b.chat === o.tps), `${m.id} ${x.id}`); }
   assert.ok(n > 10); assert.equal(R.spilled(M('mistral-5-nano'), own('rtx-5090', { ram: 16 }), T()), null, 'needs the RAM for it');
+  // An open card compares the engines there too, and the one it shows is among them
+  for (const id of ['rtx-5090', 'rtx-5070-ti', 'rtx-3090']) for (const x of models) { const m = own(id, { ram: 256 }), o = R.spilled(x, m, T()); if (!o) continue; const l = R.perEngineRam(x, m, T()); assert.ok(l.some(q => q.e === o.e && q.draft === o.draft && q.tps === o.tps), `${id} ${x.id}`); assert.equal(new Set(l.map(q => q.e + q.draft)).size, l.length); }
+  // Its lookup table is smaller in the smaller versions, so the rest of the file needs more RAM than it once seemed
+  const deep = M('deepseek-v4.1-flash'); for (const id of ['rtx-5090', 'rtx-5070-ti']) { assert.equal(R.spilled(deep, own(id, { ram: 64 }), T()), null, `${id}: 64 GB of RAM is far too little`); assert.ok(R.spilled(deep, own(id, { ram: 256 }), T()).ram > 90, id); }
 });
 test('a harder target never finds more, and a second card never finds less', () => {
   for (const m of COMMON) for (const [k, v] of [['score', [0, 10, 20, 30]], ['tps', [0, 20, 60, 200]], ['ctx', [8192, 131072, 262144, 1048576]], ['gb', [0, 40, 20, 8]]]) { const n = v.map(x => count(m, { ...ANY, [k]: x })); n.reduce((a, b) => { assert.ok(b <= a, `${m.id} ${k}: ${n}`); return b; }); }

@@ -112,13 +112,14 @@ export function runner({ models, hw, cal, table, prices, engines: E, measured: M
   const perEngine = (x, m, t) => { const by = {}; for (const o of options(x, m, Math.min(t.ctx, x.ctx)).list) (by[`${o.e}|${o.draft}|${o.cards}`] ??= []).push(o); return Object.values(by).map(pick).sort((a, b) => (a.basis === 'estimate') - (b.basis === 'estimate') || b.tps - a.tps); };
   /** Too big for the VRAM, but someone ran it at speed on this same card with experts in system RAM. Real runs only, never an estimate. */
   function outside(x, m, t) {
-    if (m.unified || x.ctx < t.ctx) return []; const n = m.count ?? 1, out = [];
-    for (const r of M.rows) if (r.spill && r.model === x.id && r.gpu === m.id && r.n === n) out.push({ e: r.engine, name: E.engines[r.engine].name, draft: r.draft, tps: r.tps, lo: r.lo, hi: r.hi, people: r.people, runs: r.runs, url: r.url, basis: 'measured', q: { q: r.engine === 'basalt' && E.packs[x.id]?.find(p => tierOf(p.tier ?? p.q, p.bits) === r.tier)?.q || r.tier }, gb: nearest(x, bitsOf(r.tier) ?? 4.8).gb });
-    if (n === 1) for (const b of E.bench) if (b.spill && b.model === x.id && b.gpu === m.id) out.push({ e: b.engine, name: E.engines[b.engine].name, draft: true, tps: b.chat, lo: b.low ?? b.prose, hi: b.high ?? b.structured, basis: 'bench', test: b, q: { q: E.packs[x.id]?.[0].q ?? 'NVFP4' }, gb: E.packs[x.id]?.[0].gb ?? nearest(x, 4.8).gb });
-    const tableGb = E.table[x.id] ? x.quants[0].cpuOnly : 0;
-    return out.map(o => { const l = loss(x, o.q, table), ram = Math.max(0, o.gb - tableGb - m.vram * n * GIB * 0.9); return { ...o, v: { q: o.q.q, gb: o.gb }, ram, kept: kept(l.mid, table.slope), loss: l, score: x.score ? scoreAt(x.score.value, l.mid, table.slope) : null }; })
+    if (m.unified || x.ctx < t.ctx) return []; const n = m.count ?? 1, out = [], like = b => { const v = nearest(x, b ?? 4.8); return { gb: v.gb, side: E.table[x.id] ? v.cpuOnly : 0 }; }; // `side`: that version's own lookup table, which can stay on the SSD. It shrinks with the version
+    for (const r of M.rows) if (r.spill && r.model === x.id && r.gpu === m.id && r.n === n) out.push({ e: r.engine, name: E.engines[r.engine].name, draft: r.draft, tps: r.tps, lo: r.lo, hi: r.hi, people: r.people, runs: r.runs, url: r.url, basis: 'measured', q: { q: r.engine === 'basalt' && E.packs[x.id]?.find(p => tierOf(p.tier ?? p.q, p.bits) === r.tier)?.q || r.tier }, ...like(bitsOf(r.tier)) });
+    if (n === 1) for (const b of E.bench) if (b.spill && b.model === x.id && b.gpu === m.id) out.push({ e: b.engine, name: E.engines[b.engine].name, draft: true, tps: b.chat, lo: b.low ?? b.prose, hi: b.high ?? b.structured, basis: 'bench', test: b, q: { q: E.packs[x.id]?.[0].q ?? 'NVFP4' }, ...like(4.8), ...(E.packs[x.id] && { gb: E.packs[x.id][0].gb }) });
+    return out.map(o => { const l = loss(x, o.q, table), ram = Math.max(0, o.gb - o.side - m.vram * n * GIB * 0.9); return { ...o, v: { q: o.q.q, gb: o.gb }, ram, kept: kept(l.mid, table.slope), loss: l, score: x.score ? scoreAt(x.score.value, l.mid, table.slope) : null }; })
       .filter(o => meets(x, o, t) && (m.ram ?? 0) * GIB >= o.ram + cal.osRam);
   }
+  /** The same list as `perEngine`, for runs with a part of the model in RAM. */
+  const perEngineRam = (x, m, t) => { const by = {}; for (const o of outside(x, m, { ...t, tps: 0, score: 0, gb: 0, eng: null })) (by[`${o.e}|${o.draft}`] ??= []).push(o); return Object.values(by).map(pick).sort((a, b) => b.tps - a.tps); };
   const spilled = (x, m, t) => { const all = outside(x, m, t); return all.length ? mainFirst(all, t) : null; };
   /** Why a model is not on the list. */
   function miss(x, m, t) {
@@ -132,5 +133,5 @@ export function runner({ models, hw, cal, table, prices, engines: E, measured: M
   const cheapest = (x, t) => { for (const m of shop) { const o = best(x, m, t); if (o?.kept >= 0.7) return { m, o }; } return null; };
   /** When nothing fits: for each limit alone, the smallest step back that gives at least one model. */
   const relax = (m, t, stops) => Object.keys(stops).flatMap(key => { const s = stops[key], i = s.indexOf(t[key]); for (const value of key === 'gb' ? s.slice(i + 1) : s.slice(0, i).reverse()) { const n = models.filter(x => best(x, m, { ...t, [key]: value })).length; if (n) return [{ key, value, n }]; } return []; });
-  return { fit, options, best, quicker, fuller, perEngine, spilled, miss, cheapest, relax, shop, engines: E.engines, onCard };
+  return { fit, options, best, quicker, fuller, perEngine, perEngineRam, spilled, miss, cheapest, relax, shop, engines: E.engines, onCard };
 }

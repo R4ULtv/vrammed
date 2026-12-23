@@ -1,22 +1,21 @@
 ---
-import Base from '../../layouts/Base.astro'; import Brand from '../../components/Brand.svelte'; import Legend from '../../components/Legend.svelte'; import Metric from '../../components/Metric.svelte'; import { Badge } from '$lib/components/ui/badge/index.js'; import { GOOD, R, index, leftOut, models, rule } from '../../lib/data.mjs'; import { ofEngine, ofMachine, ofModel } from '../../lib/brands.mjs'; import { K, SCALE, engine, gb, num, others, preview, speedProof, title, tok, usd, vr } from '../../lib/format.mjs';
+import Base from '../../layouts/Base.astro'; import Brand from '../../components/Brand.svelte'; import Legend from '../../components/Legend.svelte'; import Metric from '../../components/Metric.svelte'; import { Badge } from '$lib/components/ui/badge/index.js'; import { GOOD, R, index, leftOut, models, rule, vramSpan } from '../../lib/data.mjs'; import { ofEngine, ofMachine, ofModel } from '../../lib/brands.mjs'; import { K, SCALE, engine, num, others, preview, speedProof, title, tok, usd, vr } from '../../lib/format.mjs';
 const card = { ...R.shop.find(m => m.id === 'rtx-5090' && m.count === 1), ram: 64 }, any = { ...GOOD, tps: 0 }, on5090 = x => { const top = R.best(x, card, any); return { top, also: top && others(R.quicker(x, card, any, top), R.fuller(x, card, any, top)) }; };
 const list = models.map(x => ({ x, c: R.cheapest(x, GOOD), ...on5090(x) })).sort((a, b) => (b.x.score?.value ?? 0) - (a.x.score?.value ?? 0) || (b.x.epoch ?? 0) - (a.x.epoch ?? 0)), fastest = Math.max(...list.map(l => l.top?.tps ?? 0));
 const full = x => R.fit('llama.cpp', x, x.quants[0], { vram: 24, vendor: 'nvidia' }, x.ctx, false).kv;
-const sizes = x => { const [a, b] = [Math.min, Math.max].map(f => gb(f(...x.quants.map(q => q.gb)))); return a === b ? a : `${a.replace(' GB', '')} to ${b}`; };
 ---
 <Base title={`${models.length} models worth running at home | Vrammed`} description="The hand-picked list: what each model scores, how big it is and the cheapest hardware that runs it.">
   <div class="intro"><h1>{models.length} models worth running at home</h1><p>{rule}</p></div>
-  <div class="mb-4"><Legend /></div>
+  <div class="mb-4"><Legend more /></div>
   <ul class="grid gap-3">{list.map(({ x, c, top, also }) => <li class="relative grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(5,minmax(0,1fr))]">
     <div class="col-span-full flex gap-3 lg:col-span-1"><Brand name={ofModel(x)} alt={x.maker} /><div class="min-w-0"><a href={`/models/${x.id}/`} class="text-lg leading-6 font-semibold tracking-tight no-underline after:absolute after:inset-0 after:rounded-xl">{title(x)}</a><p class="soft mt-1">{x.best}</p>{preview(x) && <Badge variant="outline" class="mt-1.5">Preview</Badge>}</div></div>
     <Metric label="Intelligence" tone="score" value={x.score ? x.score.value : null} bar={x.score ? { value: x.score.value, max: SCALE } : null} proof={x.score && 'verified'} note={x.score ? `uncompressed${x.score.older ? `, index ${x.score.version}` : ''}` : 'not on the current index'} />
     {top ? <Metric label="On an RTX 5090" value={num(top.tps)} unit="tok/s" bar={{ value: top.tps, max: fastest }} proof={speedProof(top)} note={engine(top)} brand={ofEngine(top.e)} also={also.map(l => ({ brand: ofEngine(l.q.e), note: l.text }))} /> : <Metric label="On an RTX 5090" value="Too big" note="for its 32 GB of VRAM" />}
+    <Metric label="VRAM it needs" value={vramSpan(x)} unit="GB" proof="calculated" note={x.quants.length > 1 ? `${x.quants.length} versions to pick from` : 'one version'} />
     <Metric label="Context" value={K(x.ctx)} proof="calculated" note={`+${vr(full(x))} of VRAM when full`} />
-    <Metric label="Download" value={sizes(x).replace(' GB', '')} unit="GB" note={x.quants.length > 1 ? `${x.quants.length} versions` : 'one version'} />
     <div class="max-sm:col-span-2">{c ? <Metric label="Cheapest machine" value={usd(c.m.usd)} note={c.m.label} brand={ofMachine(c.m)} also={{ proof: speedProof(c.o), note: tok(c.o) }} /> : <Metric label="Cheapest machine" value="None" note="with a known price" />}</div>
   </li>)}</ul>
-  <p class="soft mt-4">Intelligence is the Artificial Analysis index, version {index} unless noted, for the full model; bars run to {SCALE}. Speed is for one user with 32K of context and the model fully in VRAM, on llama.cpp unless another engine is named. VRAM for a full context is counted in 8-bit, on llama.cpp. The cheapest machine reaches 20 tok/s, sometimes with a heavily compressed version, but never one that loses more than 3 in 10 hard tasks.</p>
+  <p class="soft mt-4">Intelligence is the Artificial Analysis index, version {index} unless noted, for the full model; bars run to {SCALE}. Speed is for one user with 32K of context and the model fully in VRAM, on llama.cpp unless another engine is named. VRAM is counted with 32K of context in 8-bit, on llama.cpp; a lookup table that can stay on the SSD is not part of it. The cheapest machine reaches 20 tok/s, sometimes with a heavily compressed version, but never one that loses more than 3 in 10 hard tasks.</p>
   <h2>Left out on purpose</h2>
   <ul class="plain">{leftOut.map(l => <li><b>{l.name}.</b> {l.reason}</li>)}</ul>
 </Base>
