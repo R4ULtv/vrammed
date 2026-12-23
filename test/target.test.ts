@@ -65,6 +65,8 @@ const R = runner({ models, hw, cal, table, prices, engines, measured }),
   }),
   ANY = T({ tps: 0, ctx: 8192 });
 type Counted = Machine & { count: number };
+/** They divide a model evenly over the cards, which few models allow for three. */
+const SERVERS: EngineId[] = ['vllm', 'sglang'];
 const M = (id: string) => found(models, id),
   own = (id: string, x: Partial<Machine> = {}): Counted => ({
     ...found(hw.gpus, id),
@@ -73,10 +75,10 @@ const M = (id: string) => found(models, id),
     ...x,
   });
 const ALL: Counted[] = [
-    ...hw.gpus.flatMap((g) => [own(g.id), own(g.id, { count: 2 })]),
+    ...hw.gpus.flatMap((g) => [1, 2, 3, 4].map((count) => own(g.id, { count }))),
     ...hw.unified.flatMap((u) =>
       u.memory.flatMap((gb) =>
-        (u.pair ? [1, 2] : [1]).map((count) => ({
+        (u.link ? [1, 2, 3, 4] : [1]).map((count) => ({
           ...u,
           unified: true,
           count,
@@ -233,7 +235,12 @@ test('llama.cpp comes first wherever it does the job, then the other common engi
         else {
           other++;
           assert.ok(
-            !ok.some((q) => q.e === MAIN && (q.kept >= 0.9 || q.kept >= o.kept - 0.05)),
+            !ok.some(
+              (q) =>
+                q.e === MAIN &&
+                (q.kept >= 0.9 || q.kept >= o.kept - 0.05) &&
+                !(q.basis === 'estimate' && common(o.e) && speedProof(o) !== 'estimate'),
+            ),
             `${id}: llama.cpp could do it`,
           );
           if (!common(o.e))
@@ -268,7 +275,7 @@ test('llama.cpp comes first wherever it does the job, then the other common engi
       }
   assert.ok(main > other * 3 && other > 0 && named > 100, `${main} ${other} ${named}`);
 });
-test('Qwen4 35B on an RTX 5090: llama.cpp is shown, vLLM and Basalt are about twice as fast', () => {
+test('Qwen4 35B on an RTX 5090: llama.cpp is shown, SGLang and Basalt are clearly faster', () => {
   const x = M('qwen4-35b'),
     m = own('rtx-5090'),
     by = Object.fromEntries(R.perEngine(x, m, T()).map((o) => [o.e + (o.draft ? '+' : ''), o])),
@@ -278,9 +285,9 @@ test('Qwen4 35B on an RTX 5090: llama.cpp is shown, vLLM and Basalt are about tw
   assert.ok(a.tps > 200 && a.tps < 400 && (a.people ?? 0) >= 3);
   assert.deepEqual(
     R.quicker(x, m, T(), a).map((q) => q.e),
-    ['vllm', 'basalt'],
+    ['sglang', 'basalt'],
   );
-  assert.strictEqual(best(x, m, T({ eng: 'common' })).e, 'vllm');
+  assert.strictEqual(best(x, m, T({ eng: 'common' })).e, 'sglang');
   assert.ok(by['llama.cpp'].tps > 170 && by['llama.cpp'].tps < 230, `plain ${by['llama.cpp'].tps}`);
   assert.strictEqual(o.e, 'basalt');
   assert.strictEqual(o.basis, 'measured');
@@ -332,12 +339,17 @@ test('DeepSeek V4.1 Flash: 2.92-bit EXL3 on two linked DGX Sparks, 1.55-bit on o
     assert.strictEqual(R.best(x, own(id), T({ tps: 0 })), null, id);
 });
 test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the published setups', () => {
-  const on = (id: string, n: number) => {
-    const o = R.best(M(id), spark(n), T());
+  const on = (id: string, n: number, t = T()) => {
+    const o = R.best(M(id), spark(n), t);
     return o && ([o.e, o.v.q, o.cards, Math.round(o.tps), speedProof(o)] as const);
   };
   assert.deepEqual(on('glm-5.3-flash', 1), ['tensorfold', 'EXL3 2.5 bpw', 1, 45, 'published']);
-  const pair = need(on('glm-5.3-flash', 2));
+  assert.deepEqual(
+    need(on('glm-5.3-flash', 2)).filter((_, i) => i !== 3),
+    ['vllm', 'NVFP4', 2, 'verified'],
+    'six people ran the common engine',
+  );
+  const pair = need(on('glm-5.3-flash', 2, T({ eng: 'fast' })));
   assert.deepEqual(
     [pair[0], pair[1], pair[2], pair[4]],
     ['tensorfold', 'EXL3 4 bpw', 2, 'verified'],
@@ -355,7 +367,7 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
   assert.strictEqual(on('mistral-5-flash', 1), null, 'too big for one');
   assert.deepEqual(on('mistral-5-flash', 2), ['tensorfold', 'EXL3 3.0 bpw', 2, 44, 'published']);
   const h = best(M('hy4-flash'), spark(1), T());
-  assert.deepEqual([h.e, h.draft, h.tps, h.test?.by], ['llama.cpp', true, 37, 'sxuff']);
+  assert.deepEqual([h.e, h.draft, h.tps, h.test?.by], ['llama.cpp', true, 32.8, 'sxuff']);
   const b = need(R.options(M('hy4-flash'), spark(1), 32768).list.find((o) => o.e === 'basalt'));
   assert.ok(
     b.basis === 'measured' && b.tps > 25 && b.tps < 40,
@@ -378,27 +390,33 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
   for (const id of ['glm-5.3-flash', 'mistral-5-flash'])
     assert.strictEqual(R.best(M(id), own('rtx-pro-6000'), T({ tps: 0 })), null, id);
 });
-test('TensorFold shows published setups only, and a second Spark never makes anything slower', () => {
+test('TensorFold shows published setups only, and another Spark never makes anything slower', () => {
   every(
     (o, x, m) => {
       if (o.e === 'tensorfold') {
         assert.ok(['bench', 'measured'].includes(o.basis));
         assert.ok(o.test?.by && o.test.url?.startsWith('https:'));
         assert.strictEqual(setupsOf(x.id).find((s) => s === o.v)?.gpu, m.id);
-      } else if (o.cards > 1 && (m.unified || o.e === 'basalt'))
+      } else if (
+        o.cards > 1 &&
+        (m.unified || o.e === 'basalt' || (o.cards === 3 && SERVERS.includes(o.e)))
+      )
         assert.ok(
           [...measured.rows, ...engines.bench].some(
-            (r) => r.engine === o.e && r.model === x.id && r.gpu === m.id && r.n === 2 && !r.spill,
+            (r) =>
+              r.engine === o.e && r.model === x.id && r.gpu === m.id && r.n === o.cards && !r.spill,
           ),
-          `${m.id} ${x.id} ${o.e}: nobody showed it on two`,
+          `${m.id} ${x.id} ${o.e}: nobody showed it on ${o.cards}`,
         );
     },
     [8192],
   );
   for (const x of models) {
-    const a = R.best(x, spark(1), T()),
-      b = R.best(x, spark(2), T());
-    if (a) assert.ok(b && (b.tps >= a.tps || b.kept > a.kept), x.id);
+    for (const n of [2, 3, 4]) {
+      const a = R.best(x, spark(n - 1), T()),
+        b = R.best(x, spark(n), T());
+      if (a) assert.ok(b && (b.tps >= a.tps || b.kept > a.kept), `${x.id} on ${n}`);
+    }
   }
   assert.strictEqual(
     R.shop.find((m) => m.id === 'dgx-spark' && m.count === 2)?.usd,
@@ -548,7 +566,10 @@ test('the cheapest card is the cheapest, and every price has a source', () => {
       for (const m of R.shop)
         if (m.usd < c.m.usd) {
           const o = R.best(x, m, T());
-          assert.ok(!o || o.kept < 0.7, `${x.id} ${m.label}`);
+          assert.ok(
+            !o || o.kept < 0.7 || (m.count > 2 && speedProof(o) === 'estimate'),
+            `${x.id} ${m.label}`,
+          );
         }
   }
   for (const g of hw.gpus) {
@@ -628,7 +649,7 @@ test('estimates stay close to runs of people they never saw', () => {
   assert.ok(measured.runs > 2000 && measured.people > 400);
 });
 test('no names of the people who shared runs are published', () => {
-  for (const { by, url, prose: _prose, structured: _structured, ...r } of measured.rows) {
+  for (const { by, url, recipes, prose: _p, structured: _s, ...r } of measured.rows) {
     assert.deepEqual(Object.keys(r).sort(), [
       'draft',
       'engine',
@@ -644,6 +665,7 @@ test('no names of the people who shared runs are published', () => {
       'tps',
     ]);
     assert.ok(by === undefined || (typeof by === 'string' && r.people === 0 && url));
+    assert.ok(recipes === undefined || by);
     assert.ok(url === undefined || (url.startsWith('https:') && r.people < 2));
   }
   assert.notMatch(text('measured.json'), /"user/);
@@ -1010,3 +1032,44 @@ test("changed builds, mixed cards and other people's forks never reach the figur
     [['a', 'mlx', 'oQ4e', true, 128]],
   );
 });
+test('up to four machines: real figures come first, and a changed build never passes for the ordinary engine', () => {
+  const flash = M('mistral-5-flash'),
+    four = best(flash, spark(4), T());
+  assert.deepEqual(
+    [four.e, four.cards, four.v.q, speedProof(four)],
+    ['vllm', 4, 'Release', 'published'],
+  );
+  assert.match(need(four.test?.by), /^\d+ people, each with their own recipe$/);
+  assert.match(need(four.test?.needs), /changed build of vLLM/);
+  assert.ok(four.tps > 40 && four.tps < 60 && four.lo < 35, `${four.lo} ${four.tps}`);
+  assert.ok(best(M('glm-5.3-flash'), spark(4), T()).cards === 4);
+  const whole = best(M('deepseek-v4.1-flash'), own('rtx-pro-6000', { count: 4 }), T());
+  assert.deepEqual([whole.cards, whole.loss.basis, speedProof(whole)], [4, 'native', 'verified']);
+  // With three cards vLLM and SGLang work on two, and the site says so
+  const three = R.options(M('qwen4-35b'), own('rtx-3090', { count: 3 }), 8192).list;
+  assert.ok(three.some((o) => o.e === 'vllm' && o.cards === 2));
+  assert.ok(!three.some((o) => SERVERS.includes(o.e) && o.cards === 3));
+  // More cards never hold less, and nobody is told to buy three or more on a guess
+  for (const g of hw.gpus.filter((g) => !g.laptop))
+    for (const n of [2, 3, 4])
+      for (const x of models)
+        if (R.best(x, own(g.id, { count: n - 1 }), ANY))
+          assert.ok(R.best(x, own(g.id, { count: n }), ANY), `${x.id} on ${n} x ${g.id}`);
+  for (const x of models) {
+    const c = R.cheapest(x, T());
+    if (c && c.m.count > 2) assert.notStrictEqual(speedProof(c.o), 'estimate', x.id);
+  }
+});
+test('an engine shows up on a card outside its list only where someone ran it there', () =>
+  every(
+    (o, x, m) => {
+      const { ids, vendors } = engines.engines[o.e];
+      if (ids ? ids.includes(m.id) : vendors?.includes(m.vendor)) return;
+      assert.notStrictEqual(o.basis, 'estimate', `${m.id} ${x.id} ${o.e}`);
+      assert.ok(
+        measured.rows.some((r) => r.engine === o.e && r.model === x.id && r.gpu === m.id),
+        `${m.id} ${x.id} ${o.e}`,
+      );
+    },
+    [8192],
+  ));

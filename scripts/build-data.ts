@@ -60,7 +60,7 @@ const readGguf = async (repo: string, files: Stored[]): Promise<Layout> => {
   cache[key] = L;
   return L;
 };
-// The same for MLX files. Only the lookup table is needed from them: its size decides what can stay on the SSD.
+// The same for vLLM and MLX files. Only the lookup table is needed from them: its size decides what can stay outside VRAM.
 const TABLE =
   /ngram_embedding\b|engram\.embed\.|multi_head_embedding\.embedding|engram_layer\.lookup_table/;
 const again = async <T>(f: () => Promise<T>): Promise<T> => {
@@ -89,7 +89,7 @@ const header = (repo: string, path: string) =>
 const PARTS = '.cache/mlx-parts.json',
   parts = readOr<Record<string, number>>(PARTS, {}); // each file's share, so a broken build goes on where it stopped
 let queue: Promise<unknown> = Promise.resolve(); // one repository at a time, or Hugging Face answers 504
-const readMlx = (repo: string, files: Stored[]) => {
+const readTables = (repo: string, files: Stored[]) => {
   const key = keyOf(repo, files);
   const mine = queue.then(async (): Promise<{ tables: number }> => {
     if (cache[key]) return cache[key];
@@ -196,17 +196,18 @@ const full = await Promise.all(
     };
     const vllm = await Promise.all(
       Object.entries(m.vllm).map(async ([q, repo]): Promise<ModelFile> => {
-        const gb =
-            (await tree(repo))
-              .filter((f) => f.path.endsWith('.safetensors') && !f.path.includes('/'))
-              .reduce((a, f) => a + f.size, 0) / 1e9,
-          k = gb / L.total;
+        const files = (await tree(repo)).filter(
+            (f) => f.path.endsWith('.safetensors') && !f.path.includes('/'),
+          ),
+          gb = files.reduce((a, f) => a + f.size, 0) / 1e9,
+          { tables } = L.tables ? await readTables(repo, files) : { tables: 0 },
+          k = (gb - tables) / (L.total - L.tables);
         return {
           q,
           repo,
           gb: r2(gb),
           exps: r2(L.exps * k),
-          cpuOnly: 0,
+          cpuOnly: r2(tables),
           readOther: r2(L.readOther * k),
           readExps: r2(L.readExps * k),
         };
@@ -218,7 +219,7 @@ const full = await Promise.all(
             (f) => f.path.endsWith('.safetensors') && !f.path.includes('/'),
           ),
           gb = files.reduce((a, f) => a + f.size, 0) / 1e9,
-          { tables } = L.tables ? await readMlx(repo, files) : { tables: 0 },
+          { tables } = L.tables ? await readTables(repo, files) : { tables: 0 },
           k = (gb - tables) / (L.total - L.tables);
         return {
           q,

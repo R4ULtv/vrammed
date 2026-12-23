@@ -9,7 +9,7 @@
   import { ofMachine, ofModel } from '../lib/brands.ts';
   import { GOOD, R, anchors, engines, hw, models } from '../lib/data.ts';
   import { K, RAM, about, gb, many, r0, rough, title, tok, usd, vr } from '../lib/format.ts';
-  import { size, smarter } from '../lib/run.ts';
+  import { size, smarter, times } from '../lib/run.ts';
   import type {
     InRam,
     LimitKey,
@@ -115,14 +115,14 @@
     if (none) return null;
     const u = hw.unified.find((x) => x.id === have.gpu);
     if (u) {
-      const count = u.pair ? have.n : 1;
+      const count = u.link ? have.n : 1;
       return {
         ...u,
         unified: true,
         vram: have.mem,
         count,
         bw: u.bwAt?.[have.mem] ?? u.bw,
-        label: `${count > 1 ? '2 x ' : ''}${size(u.name, have.mem)}${count > 1 ? ' each' : ''}`,
+        label: `${times(count)}${size(u.name, have.mem)}${count > 1 ? ' each' : ''}`,
       };
     }
     const g =
@@ -139,7 +139,7 @@
       ...g,
       count: have.n,
       ram: have.ram,
-      label: `${have.n > 1 ? '2 x ' : ''}${size(g.name.replace('GeForce ', ''), g.vram)}`,
+      label: times(have.n) + size(g.name.replace('GeForce ', ''), g.vram),
     };
   });
   const mem = $derived(m?.unified ? 'memory' : 'VRAM');
@@ -272,7 +272,7 @@
       have.gpu = 'rtx-5090';
     if (!['any', 'common', 'fast'].includes(have.eng) && !(have.eng in engines.engines))
       have.eng = 'any';
-    if (have.n !== 2) have.n = 1;
+    if (![1, 2, 3, 4].includes(have.n)) have.n = 1;
     ready = true;
   });
   $effect(() => {

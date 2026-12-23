@@ -1,5 +1,5 @@
 import cal from '../../data/calibration.json' with { type: 'json' };
-import { GIB } from './run.ts';
+import { GIB, tally } from './run.ts';
 import type { Loss, Model, Option, Pace, ProofKind, Published, Score, Span } from './types.ts';
 
 export const r0 = (x: number) => Math.round(x);
@@ -120,7 +120,7 @@ export const kinds = (t: Published): [name: string, speed: string][] =>
 export const SCALE = 40;
 /** The same engine in another way, such as without drafting: said in one line under the way shown. */
 export const otherWay = (q: Option, shown: Option) =>
-  `${tok(q)} ${[q.draft !== shown.draft && (q.draft ? 'with drafting' : 'without drafting'), q.cards !== shown.cards && (q.cards === 1 ? 'on one' : 'on both')].filter(Boolean).join(', ')}, ${basis(q)}`;
+  `${tok(q)} ${[q.draft !== shown.draft && (q.draft ? 'with drafting' : 'without drafting'), q.cards !== shown.cards && `on ${tally(q.cards)}`].filter(Boolean).join(', ')}, ${basis(q)}`;
 /** The line under a score: what the uncompressed model gets, or how much is kept when there is no score. */
 export const scoreNote = (x: { score: Score | null }, o: Pick<Option, 'loss' | 'kept'>) =>
   !x.score

@@ -622,19 +622,19 @@
      "q": "FP8",
      "repo": "Qwen/Qwen4-35B-A3B-FP8",
      "gb": 60.166,
-     "exps": 35.413,
-     "cpuOnly": 0,
-     "readOther": 4.38,
-     "readExps": 1.077
+     "exps": 34.735,
+     "cpuOnly": 20.48,
+     "readOther": 4.296,
+     "readExps": 1.056
     },
     {
      "q": "NVFP4",
      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
      "gb": 46.878,
-     "exps": 27.592,
-     "cpuOnly": 0,
-     "readOther": 3.412,
-     "readExps": 0.839
+     "exps": 23.105,
+     "cpuOnly": 20.48,
+     "readOther": 2.857,
+     "readExps": 0.703
     }
    ],
    "mlx": [
@@ -859,19 +859,19 @@
      "q": "FP8",
      "repo": "Qwen/Qwen3.8-Flash-Next-FP8",
      "gb": 185.523,
-     "exps": 128.352,
-     "cpuOnly": 0,
-     "readOther": 8.05,
-     "readExps": 2.507
+     "exps": 125.362,
+     "cpuOnly": 51.2,
+     "readOther": 7.862,
+     "readExps": 2.448
     },
     {
      "q": "NVFP4",
      "repo": "nvidia/Qwen3.8-Flash-Next-NVFP4",
      "gb": 132.68,
-     "exps": 91.793,
-     "cpuOnly": 0,
-     "readOther": 5.757,
-     "readExps": 1.793
+     "exps": 76.044,
+     "cpuOnly": 51.2,
+     "readOther": 4.769,
+     "readExps": 1.485
     }
    ],
    "mlx": [
@@ -1013,7 +1013,26 @@
      "readExps": 1.286
     }
    ],
-   "vllm": [],
+   "vllm": [
+    {
+     "q": "FP8",
+     "repo": "tencent/Hy4-flash-FP8",
+     "gb": 287.073,
+     "exps": 147.869,
+     "cpuOnly": 126.723,
+     "readOther": 11.838,
+     "readExps": 4.621
+    },
+    {
+     "q": "NVFP4",
+     "repo": "atakans/Hy4-flash-NVFP4",
+     "gb": 164.654,
+     "exps": 92.191,
+     "cpuOnly": 64.683,
+     "readOther": 7.38,
+     "readExps": 2.881
+    }
+   ],
    "mlx": [
     {
      "q": "oQ4h",
@@ -1044,6 +1063,9 @@
    "maker": "Z.ai",
    "best": "For a DGX Spark or two",
    "why": "Too big for any single graphics card here, but people have tuned it well for one or two DGX Sparks and for a pair of RTX PRO 6000 cards.",
+   "nativeQuant": [
+    "FP8"
+   ],
    "omlx": "GLM-5.3-Flash",
    "gguf": "unsloth/GLM-5.3-Flash-GGUF",
    "params": 320759404382,
@@ -1117,6 +1139,15 @@
     }
    ],
    "vllm": [
+    {
+     "q": "FP8",
+     "repo": "zai-org/GLM-5.3-Flash",
+     "gb": 328.337,
+     "exps": 312.158,
+     "cpuOnly": 0,
+     "readOther": 14.742,
+     "readExps": 8.471
+    },
     {
      "q": "NVFP4",
      "repo": "nvidia/GLM-5.3-Flash-NVFP4",
@@ -1242,7 +1273,17 @@
      "readExps": 2.058
     }
    ],
-   "vllm": [],
+   "vllm": [
+    {
+     "q": "Release",
+     "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+     "gb": 258.266,
+     "exps": 238.669,
+     "cpuOnly": 0,
+     "readOther": 17.86,
+     "readExps": 4.662
+    }
+   ],
    "mlx": [
     {
      "q": "oQ4e",
@@ -1352,7 +1393,17 @@
      "readExps": 1.8
     }
    ],
-   "vllm": [],
+   "vllm": [
+    {
+     "q": "Release",
+     "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "gb": 510.297,
+     "exps": 298.078,
+     "cpuOnly": 202.758,
+     "readOther": 8.735,
+     "readExps": 4.657
+    }
+   ],
    "mlx": [
     {
      "q": "oQ4e",

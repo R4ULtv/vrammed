@@ -34,6 +34,11 @@ import type {
 
 export const GIB = 1.073741824;
 export const size = (name: string, gb: number) => `${name.replace(/ \d+ GB$/, '')}, ${gb}\u00a0GB`;
+/** "4 x ", or nothing for one. */
+export const times = (n: number | undefined) => ((n ?? 1) > 1 ? `${n} x ` : '');
+/** A small number in words. */
+export const tally = (n: number | undefined) =>
+  ['one', 'two', 'three', 'four'][(n ?? 1) - 1] ?? String(n);
 /** How much of its 16-bit size a context takes when it is stored smaller. The list uses 8-bit. */
 export const SHARE: Record<KvBits, number> = { 16: 1, 8: 0.53, 4: 0.3 };
 /** Working memory of llama.cpp that grows with the context, in bytes a token. Runs that differ only in context length show 1 KB in 16-bit and 1 to 3 KB below that. */
@@ -94,18 +99,11 @@ export const fitter =
       // published setups only: weights as loaded, plus the few GB per machine their authors measured on top. Linux on a Spark sees 121.7 of its 128 GB.
       return done(
         (inGpu + (v.work ?? (m.unified ? 5 : 1.5) * n)) * GIB + kv,
-        m.vram * n * GIB * (m.unified ? 0.95 : 1),
+        m.vram * n * GIB * (m.vendor === 'apple' ? cal.usable.apple : m.unified ? 0.95 : 1),
         Math.max(0, v.gb - inGpu * GIB),
       );
     const server = e === 'vllm' || e === 'sglang',
-      out =
-        e === 'mlx'
-          ? (v.cpuOnly ?? 0)
-          : server
-            ? (E.table[x.id]?.vllm ?? 0)
-            : m.unified && !E.table[x.id]
-              ? 0
-              : (v.cpuOnly ?? 0);
+      out = e === 'mlx' || server || !m.unified || E.table[x.id] ? (v.cpuOnly ?? 0) : 0;
     // The fixed overhead was measured around 32K of context, so it already holds that much working memory
     return done(
       v.gb -
@@ -134,11 +132,11 @@ export function bitsOf(label: string | null | undefined): number | null {
   const b = /(\d+(?:\.\d+)?) ?BPW/.exec(q) ?? /(\d\.\d+)-?BIT/.exec(q);
   if (b) return +b[1];
   if (/BF16|FP16|F16/.test(q)) return 16;
-  if (/NVFP4/.test(q)) return 4.8;
+  if (/NVFP4|MXFP4/.test(q)) return 4.8; // the experts, which are nearly all of the file, whatever the rest is stored in
   const n = /(?:^|[^\d.])([2-8])-?BIT/.exec(q) ?? /(?:INT|OQ)([2-8])/.exec(q);
   if (n) return +n[1] === 8 ? 8.5 : +n[1] === 4 ? 4.8 : +n[1] + 0.6;
   if (/FP8|INT8|W8|Q8/.test(q)) return 8.5;
-  if (/NVFP4|W4|INT4|AWQ|GPTQ|MXFP4|4.?BIT|RELEASE/.test(q)) return 4.8;
+  if (/W4|INT4|AWQ|GPTQ|4.?BIT|RELEASE/.test(q)) return 4.8;
   const k = /Q(\d)/.exec(q);
   return k ? +k[1] + 0.6 : null;
 }
@@ -167,16 +165,18 @@ export const tierOf = (q: string, bits: number | null = bitsOf(q)): Tier => {
 
 const mix = (hi: readonly [number, number] | undefined, lo: number, k = 3) =>
   hi ? (hi[0] * hi[1] + lo * k) / (hi[1] + k) : lo;
-/** How much faster (log) an engine is than plain llama.cpp: the model's own figure, pulled towards the engine's when few people measured it. */
+/** How much faster (log) an engine is than plain llama.cpp: the model's own figure, pulled towards the engine's when few people measured it. Few ran three or four cards, so those start from what we expect of two. */
 export const predict = (
   F: Factors,
   s: { engine: EngineId; draft: boolean; model: string; moe: boolean; n: number },
-) =>
+): number =>
   mix(
     F.model[`${s.engine}|${s.draft}|${s.model}|${s.n}`],
     mix(
       F.cards[`${s.engine}|${s.draft}|${s.moe}|${s.n}`],
-      mix(F.engine[`${s.engine}|${s.draft}|${s.moe}`], F.any[`${s.draft}|${s.moe}`]?.[0] ?? 0),
+      s.n > 2
+        ? predict(F, { ...s, n: 2 })
+        : mix(F.engine[`${s.engine}|${s.draft}|${s.moe}`], F.any[`${s.draft}|${s.moe}`]?.[0] ?? 0),
     ),
   );
 
@@ -185,7 +185,7 @@ export const smarter = (a: { x: Model; o: Option }, b: { x: Model; o: Option }) 
   (b.o.score ?? 0) - (a.o.score ?? 0) || (b.x.epoch ?? 0) - (a.x.epoch ?? 0) || b.o.tps - a.o.tps;
 
 /** What someone runs, before the speed is known. */
-type Found = Omit<InRam, 'v' | 'ram' | 'loss' | 'kept' | 'score' | 'f' | 'cards'> & {
+type Found = Omit<InRam, 'v' | 'ram' | 'loss' | 'kept' | 'score' | 'f'> & {
   q: { q: string };
   gb: number;
   side: number;
@@ -212,14 +212,17 @@ export function runner({
   const exact = new Map<string, Run>(),
     near = new Map<string, Run>(),
     has = new Set<string>(),
-    pairs = new Set<string>(),
+    /** On how many cards or computers people ran each model, by engine. */
+    ran = new Map<string, Set<number>>(),
     memo = new Map<string, { list: InVram[]; least: Fit | null }>(),
     fit = fitter({ cal, engines: E }),
     LIST = Object.keys(E.engines) as EngineId[],
     COMMON = LIST.filter((e) => E.engines[e].common),
     RARE = LIST.filter((e) => !E.engines[e].common);
-  for (const t of [...M.rows, ...E.bench])
-    if (t.n === 2 && !t.spill) pairs.add(`${t.engine}|${t.model}|${t.gpu}`);
+  for (const t of [...M.rows, ...E.bench]) {
+    const k = `${t.engine}|${t.model}|${t.gpu}`;
+    if (!t.spill) ran.set(k, (ran.get(k) ?? new Set()).add(t.n ?? 1));
+  }
   for (const r of M.rows) {
     has.add(`${r.engine}|${r.model}|${r.draft}`);
     if (r.spill) continue;
@@ -228,11 +231,26 @@ export function runner({
       o = near.get(k);
     if (!o || r.people > o.people) near.set(k, r);
   }
-  const onCard = (e: EngineId, m: Pick<Machine, 'id' | 'vendor' | 'old'>): boolean => {
+  /** How many of someone's cards to try. All of them, and fewer where people ran it on fewer, as a real figure on one card beats a guess for four. Basalt and linked computers count together only where someone ran or published that. vLLM and SGLang cannot divide most models by three, so with three cards they use two. */
+  const counts = (e: EngineId, x: Model, m: Machine): number[] => {
+    const known = onList(e, m),
+      most = m.count ?? 1,
+      seen = ran.get(`${e}|${x.id}|${m.id}`),
+      linked = e === 'basalt' || !!m.unified,
+      all = most === 3 && (e === 'vllm' || e === 'sglang') ? 2 : most;
+    return [1, 2, 3, 4].filter(
+      (n) => n <= most && (seen?.has(n) || (known && (linked ? n === 1 : n === all))),
+    );
+  };
+  /** The engine is made for this card. */
+  const onList = (e: EngineId, m: Pick<Machine, 'id' | 'vendor' | 'old'>): boolean => {
     if (m.old && !['llama.cpp', 'strata'].includes(e)) return false;
     const { ids, vendors } = E.engines[e];
     return ids ? ids.includes(m.id) : !!vendors?.includes(m.vendor);
   };
+  /** It is, or someone got this model to run on it anyway. */
+  const onCard = (e: EngineId, x: Model, m: Machine) =>
+    onList(e, m) || ran.has(`${e}|${x.id}|${m.id}`);
   const drafts = (e: EngineId, id: string) =>
     e === 'basalt' || e === 'tensorfold'
       ? [true]
@@ -273,6 +291,7 @@ export function runner({
         `${k}|${tierOf(v.tier ?? v.q, v.tier ? undefined : v.bits && !/Q\d|\d-bit/.test(v.q) ? v.bits : undefined)}`,
       ),
       setup = e === 'tensorfold' ? (v as Setup) : null,
+      several = !!hit?.recipes && hit.recipes > 1,
       test: Bench | undefined = E.bench.find(
         (t) =>
           t.engine === e &&
@@ -284,11 +303,23 @@ export function runner({
           (!t.tier || t.tier === tierOf(v.tier ?? v.q)),
       ),
       around = (tps: number, [lo, hi]: Span) => ({ tps, lo: tps * lo, hi: tps * hi });
-    if (hit)
+    if (hit && !(setup && hit.by && !several))
       return {
         ...land(hit),
         ...(hit.by
-          ? { basis: 'bench', test: { by: hit.by, url: hit.url } }
+          ? {
+              basis: 'bench',
+              ...(several ? { lo: hit.lo, hi: hit.hi } : {}),
+              test: {
+                by: hit.by,
+                url: hit.url,
+                needs:
+                  setup?.needs ??
+                  (hit.recipes
+                    ? `A changed build of ${E.engines[e].name}, which ${several ? 'they' : 'its author'} published. We know of nobody who ran the ordinary one like this.`
+                    : undefined),
+              },
+            }
           : {
               basis: 'measured',
               people: hit.people,
@@ -305,14 +336,16 @@ export function runner({
               url: hit.url,
             }),
       };
-    if (setup)
+    if (setup) {
+      const tps = setup.chat ?? setup.prose ?? 0;
       return {
-        tps: setup.prose,
-        lo: setup.low ?? setup.prose * M.spread[0],
-        hi: setup.structured ?? setup.code ?? setup.prose * M.spread[1],
+        tps,
+        lo: setup.low ?? tps * M.spread[0],
+        hi: setup.structured ?? setup.code ?? tps * M.spread[1],
         basis: 'bench',
         test: setup,
       };
+    }
     const o = near.get(k);
     if (o) {
       const gain = base(x, b, m) / base(x, bitsOf(o.tier) ?? 4.8, m);
@@ -335,7 +368,9 @@ export function runner({
     const ref =
         e === 'basalt' && E.bench.find((t) => t.engine === e && t.model === x.id && !t.spill),
       its = M.error[`${e}|${draft}`],
-      err = its && its.setups >= 10 ? its : M.error[`all|${draft}`]!;
+      err =
+        (n > 2 && M.error[`several|${draft}`]) ||
+        (its && its.setups >= 10 ? its : M.error[`all|${draft}`]!);
     if (ref) {
       // Basalt: scale what people got on another card, else its own chat figure. Nobody published speeds for its low-bit packs, so fewer bits earn no extra speed.
       const run = M.rows
@@ -354,9 +389,7 @@ export function runner({
     return {
       ...around(
         base(x, b, m) *
-          Math.exp(
-            predict(M.factors, { engine: e, draft, model: x.id, moe: !!x.moe, n: Math.min(n, 2) }),
-          ),
+          Math.exp(predict(M.factors, { engine: e, draft, model: x.id, moe: !!x.moe, n })),
         err.range,
       ),
       basis: 'estimate',
@@ -367,29 +400,22 @@ export function runner({
     const key = `${x.id}|${m.id}|${m.vram}|${m.bw}|${m.count ?? 1}|${ctx}`,
       old = memo.get(key);
     if (old) return old;
-    const list: InVram[] = [],
-      count = m.count ?? 1;
+    const list: InVram[] = [];
     let least: Fit | null = null;
     for (const e of LIST)
-      if (onCard(e, m))
+      if (onCard(e, x, m))
         for (const draft of drafts(e, x.id))
           for (const v of files(e, x, m))
-            for (const n of 'n' in v
-              ? [v.n]
-              : count > 1 && (e === 'basalt' || m.unified)
-                ? pairs.has(`${e}|${x.id}|${m.id}`)
-                  ? [1, 2]
-                  : [1]
-                : [count]) {
-              // Basalt and linked Sparks use both only where someone ran or published that
+            for (const n of 'n' in v ? [v.n] : counts(e, x, m)) {
               const one = { ...m, count: n },
                 f = fit(e, x, v, one, ctx, draft);
               if (!least || f.need < least.need) least = f;
               if (f.no) continue;
               const L = loss(x, { q: v.tier ?? v.q }, table),
                 l: typeof L = v.est ? { ...L, basis: 'estimated' } : L,
-                p = pace(e, x, v, one, draft),
-                slow = f.kvOut ? (E.kv[x.id]?.keep ?? 1) : 1;
+                p = pace(e, x, v, one, draft);
+              if (p.basis === 'estimate' && !onList(e, m)) continue;
+              const slow = f.kvOut ? (E.kv[x.id]?.keep ?? 1) : 1;
               list.push({
                 e,
                 name: E.engines[e].name,
@@ -435,14 +461,23 @@ export function runner({
     const top = Math.max(...ok.map((o) => o.kept));
     return firmest(ok.filter((o) => o.kept === top));
   };
-  /** `pick`, but the main engine goes first, then the other common ones, unless a less common one keeps clearly more of the model. */
+  const real = (o: Option) => o.basis === 'measured' || o.basis === 'bench';
+  /** `pick`, but the main engine goes first, then the other common ones, unless a less common one keeps clearly more of the model. Where the main engine's speed would be a guess and someone ran another common one, that goes first. */
   const mainFirst = <O extends Option>(ok: O[], t: Target): O | null => {
     const b = pick(ok);
-    if (b && !t.eng)
-      for (const g of [[MAIN], COMMON]) {
-        const a = pick(ok.filter((o) => g.includes(o.e)));
+    if (b && !t.eng) {
+      const main = ok.filter((o) => o.e === MAIN),
+        common = ok.filter((o) => COMMON.includes(o.e));
+      for (const g of [
+        main.filter((o) => o.basis !== 'estimate'),
+        common.filter(real),
+        main,
+        common,
+      ]) {
+        const a = pick(g);
         if (a && (a.kept >= 0.9 || a.kept >= b.kept - 0.05)) return a;
       }
+    }
     return b;
   };
   /** The option to show: reaches the target and keeps at least 9 in 10 of the full model's hard tasks; else the one that keeps most. `eng` is an engine, 'common' or 'fast' for whichever is fastest, or nothing for the main one first. */
@@ -456,7 +491,7 @@ export function runner({
   /** Real runs with a part of the model in RAM, where several people did it: one odd machine proves little. */
   const often = (x: Model, m: Machine, t: Target) =>
     outside(x, m, t).filter((q) => (q.people ?? 0) >= 3);
-  /** Engines clearly faster than the option shown, at about the same quality: the best of the common ones and the best of the rest. Guesses count with their low end, and are never enough to suggest a less common engine. */
+  /** Engines clearly faster than the option shown, at about the same quality: the best of the common ones and the best of the rest. Guesses count with their low end, and are never enough to suggest a less common engine, or three or four cards. */
   const quicker = (x: Model, m: Machine, t: Target, o: Option): Option[] => {
     if (t.eng) return [];
     const all: Option[] = o.f
@@ -469,7 +504,9 @@ export function runner({
         const a = pick(l);
         return a && sure(a) > o.tps * 1.2 ? a : null;
       };
-    const a = best(ok.filter((q) => COMMON.includes(q.e))),
+    const a = best(
+        ok.filter((q) => COMMON.includes(q.e) && (q.cards < 3 || q.basis !== 'estimate')),
+      ),
       b = best(ok.filter((q) => RARE.includes(q.e) && q.basis !== 'estimate'));
     return [a, b && (!a || b.tps > a.tps * 0.9) ? b : null].filter((q) => q !== null);
   };
@@ -487,18 +524,24 @@ export function runner({
       .flatMap((l) => pick(l) ?? [])
       .sort((a, b) => +(a.basis === 'estimate') - +(b.basis === 'estimate') || b.tps - a.tps);
   };
-  /** Too big for the VRAM, but someone ran it at speed on this same card with experts in system RAM. Real runs only, never an estimate. */
+  /** Too big for the VRAM, but someone ran it at speed on this same card with experts in system RAM. Real runs only, never an estimate. Someone with four cards can also do what others did on one, unless there is a run of the same thing on more. */
   function outside(x: Model, m: Machine, t: Target): InRam[] {
     if (m.unified || x.ctx < t.ctx) return [];
-    const n = m.count ?? 1,
+    const mine = <T extends { model: string; gpu: string; n?: number; spill?: boolean }>(r: T) =>
+        !!r.spill && r.model === x.id && r.gpu === m.id && (r.n ?? 1) <= (m.count ?? 1),
+      same = (r: Run | Bench) => [r.engine, r.draft ?? true, r.tier].join('|'),
+      most = new Map<string, number>(),
       out: Found[] = [],
       like = (b: number | null) => {
         const v = nearest(x, b ?? 4.8);
         return { gb: v.gb, side: E.table[x.id] ? v.cpuOnly : 0 };
       }; // `side`: that version's own lookup table, which can stay on the SSD. It shrinks with the version
+    for (const r of [...M.rows, ...E.bench])
+      if (mine(r)) most.set(same(r), Math.max(r.n ?? 1, most.get(same(r)) ?? 0));
     for (const r of M.rows)
-      if (r.spill && r.model === x.id && r.gpu === m.id && r.n === n)
+      if (mine(r) && r.n === most.get(same(r)))
         out.push({
+          cards: r.n,
           e: r.engine,
           name: E.engines[r.engine].name,
           draft: r.draft,
@@ -515,26 +558,30 @@ export function runner({
           },
           ...like(bitsOf(r.tier)),
         });
-    if (n === 1)
-      for (const b of E.bench)
-        if (b.spill && b.model === x.id && b.gpu === m.id)
-          out.push({
-            e: b.engine,
-            name: E.engines[b.engine].name,
-            draft: true,
-            tps: b.chat,
-            lo: b.low ?? b.prose ?? b.chat,
-            hi: b.high ?? b.structured ?? b.chat,
-            basis: 'bench',
-            test: b,
-            q: { q: E.packs[x.id]?.[0].q ?? 'NVFP4' },
-            ...like(4.8),
-            gb: E.packs[x.id]?.[0].gb ?? like(4.8).gb,
-          });
+    for (const b of E.bench)
+      if (mine(b) && (b.n ?? 1) === most.get(same(b)))
+        out.push({
+          cards: b.n ?? 1,
+          e: b.engine,
+          name: E.engines[b.engine].name,
+          draft: true,
+          tps: b.chat,
+          lo: b.low ?? b.prose ?? b.chat,
+          hi: b.high ?? b.structured ?? b.chat,
+          basis: 'bench',
+          test: b,
+          ...(b.q
+            ? { q: { q: b.tier ?? b.q }, ...like(bitsOf(b.q)) }
+            : {
+                q: { q: E.packs[x.id]?.[0].q ?? 'NVFP4' },
+                ...like(4.8),
+                gb: E.packs[x.id]?.[0].gb ?? like(4.8).gb,
+              }),
+        });
     return out
       .map(({ q, gb, side, ...o }): InRam => {
         const l = loss(x, q, table),
-          ram = Math.max(0, gb - side - m.vram * n * GIB * 0.9);
+          ram = Math.max(0, gb - side - m.vram * o.cards * GIB * 0.9);
         return {
           ...o,
           v: { q: q.q, gb },
@@ -579,22 +626,22 @@ export function runner({
   // Machines someone could buy, cheapest first
   const shop: Offer[] = [
     ...hw.gpus.flatMap((g) =>
-      [1, 2].map((count) => ({
+      [1, 2, 3, 4].map((count) => ({
         ...g,
         count,
-        label: `${count > 1 ? '2 x ' : ''}${size(g.name, g.vram)}`,
+        label: times(count) + size(g.name, g.vram),
         usd: (prices.gpus[g.id]?.usd ?? 0) * count,
       })),
     ),
     ...hw.unified.flatMap((u) =>
       u.memory.flatMap((gb) =>
-        (u.pair ? [1, 2] : [1]).map((count) => ({
+        (u.link ? [1, 2, 3, 4] : [1]).map((count) => ({
           ...u,
           unified: true,
           count,
           vram: gb,
           bw: u.bwAt?.[gb] ?? u.bw,
-          label: `${count > 1 ? '2 x ' : ''}${size(u.name, gb)}`,
+          label: times(count) + size(u.name, gb),
           usd: (prices.unified[`${u.id}:${gb}`]?.usd ?? 0) * count,
         })),
       ),
@@ -602,11 +649,11 @@ export function runner({
   ]
     .filter((m) => m.usd > 0)
     .sort((a, b) => a.usd - b.usd);
-  /** Skips versions so compressed that they lose over 3 in 10 hard tasks: nobody should buy a machine for those. */
+  /** Skips versions so compressed that they lose over 3 in 10 hard tasks: nobody should buy a machine for those. Nor should anyone buy three or four on a guess, so for those the speed must be real. */
   const cheapest = (x: Model, t: Target): { m: Offer; o: InVram } | null => {
     for (const m of shop) {
       const o = best(x, m, t);
-      if (o && o.kept >= 0.7) return { m, o };
+      if (o && o.kept >= 0.7 && (m.count < 3 || real(o))) return { m, o };
     }
     return null;
   };

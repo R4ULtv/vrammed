@@ -16,7 +16,7 @@ import type {
   Span,
 } from '../src/lib/types.ts';
 import { at, read, today } from './files.ts';
-import { loadRuns } from './sources.ts';
+import { MOST, loadRuns } from './sources.ts';
 import type { CurationFile, FullModel, RawRun } from './types.ts';
 
 /** A run matched to a model, a version and a machine. */
@@ -91,7 +91,8 @@ const rows = runs
           ? u && { ...u, unified: true, vram: r.uma ?? 0 }
           : hwDb.gpus.find((x) => x.id === r.hw);
     if (!g) return no('hardware not in list');
-    if (r.n > 2 || (r.n > 1 && r.engine === 'vllm')) return no('3+ GPUs');
+    if (r.n > MOST) return no(`more than ${MOST} cards`);
+    if (r.n > 1 && r.engine === 'vllm') return no('vLLM on several cards');
     const s = `${r.model} ${r.name ?? ''}`.toLowerCase(),
       m = models.find((m) => (r.mid ? m.id === r.mid : RX[m.id].test(s)));
     if (!m) return no('model not in list');
@@ -316,8 +317,10 @@ const kind = (d: Case) =>
 const error: CalibrationFile['error'] = {};
 for (const k of [...new Set(held.map((h) => kind(h.d)))].sort())
   error[k] = stat(held.filter((h) => kind(h.d) === k));
-error['llama.cpp:two'] = stat(
-  held.filter((h) => h.d.hw.count === 2 && h.d.opt.engine === 'llama.cpp' && h.d.p.mode === 'gpu'),
+error['llama.cpp:several'] = stat(
+  held.filter(
+    (h) => (h.d.hw.count ?? 1) > 1 && h.d.opt.engine === 'llama.cpp' && h.d.p.mode === 'gpu',
+  ),
 ); // also counted in dense and moe above
 const cal = fit(S),
   source: CalibrationFile['source'] = {
@@ -341,10 +344,11 @@ for (const r of runs) {
     !r.peak ||
     r.peak <= 1 ||
     !r.ctx ||
-    r.n > 2 ||
+    r.n > MOST ||
     (r.conc ?? 1) > 1 ||
     r.off ||
-    /cpu-moe|n-cpu|ngl [0-9]{1,2}\b|override-tensor|-ot /i.test(r.flags)
+    /cpu-moe|n-cpu|ngl [0-9]{1,2}\b|override-tensor|-ot /i.test(r.flags) ||
+    /\b\d[- ]instances?\b/i.test(r.notes ?? '') // a copy of the model on every card
   )
     continue;
   const g = hwDb.gpus.find((g) => g.id === r.hw),

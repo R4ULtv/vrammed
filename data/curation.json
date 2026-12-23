@@ -237,7 +237,7 @@
     "IQ2_M",
     "IQ2_XXS"
    ],
-   "vllm": {},
+   "vllm": { "FP8": "tencent/Hy4-flash-FP8", "NVFP4": "atakans/Hy4-flash-NVFP4" },
    "match": "hy4-flash",
    "mlx": {
     "oQ4h": "Jundot/Hy4-flash-oQ4h-mtp",
@@ -263,9 +263,8 @@
     "UD-Q2_K_XL",
     "UD-IQ2_XXS"
    ],
-   "vllm": {
-    "NVFP4": "nvidia/GLM-5.3-Flash-NVFP4"
-   },
+   "nativeQuant": ["FP8"],
+   "vllm": { "FP8": "zai-org/GLM-5.3-Flash", "NVFP4": "nvidia/GLM-5.3-Flash-NVFP4" },
    "match": "glm-5\\.3-flash",
    "mlx": {
     "oQ6e": "Jundot/GLM-5.3-Flash-oQ6e-mtp",
@@ -294,7 +293,7 @@
    "nativeQuant": [
     "MXFP4_MOE"
    ],
-   "vllm": {},
+   "vllm": { "Release": "mistralai/NemoChonk-Flash-422B-A24B-Preview" },
    "match": "nemochonk-flash|mistral-5-flash",
    "mlx": {
     "oQ4e": "mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp"
@@ -323,7 +322,7 @@
    "nativeQuant": [
     "UD-Q4_K_XL"
    ],
-   "vllm": {},
+   "vllm": { "Release": "deepseek-ai/DeepSeek-V4.1-Flash-1017" },
    "match": "deepseek-v4\\.1-flash",
    "mlx": {
     "oQ4e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ4e-mtp",

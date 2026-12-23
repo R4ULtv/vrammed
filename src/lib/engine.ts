@@ -53,9 +53,9 @@ export function place(
   }
   const cap = hw.vram * n * GIB * cal.usable[opt.engine];
   if (opt.engine === 'vllm') {
-    const need = v.gb + kv + over;
+    const need = v.gb - v.cpuOnly + kv + over;
     return need <= cap
-      ? { need, cap, kv, gpu: need, ram: 0, ssd: 0, fExp: 0, fOther: 0, mode: 'gpu' }
+      ? { need, cap, kv, gpu: need, ram: v.cpuOnly, ssd: 0, fExp: 0, fOther: 0, mode: 'gpu' }
       : null;
   }
   const need = v.gb - v.cpuOnly + kv + over,

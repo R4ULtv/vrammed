@@ -109,8 +109,8 @@ export interface Unified {
   sold?: string;
   /** Bandwidth where it depends on the memory size. */
   bwAt?: Record<string, number>;
-  /** Two can be linked. */
-  pair?: boolean;
+  /** Several can be linked, and work as one. */
+  link?: boolean;
 }
 export interface HardwareFile {
   note: string;
@@ -172,7 +172,8 @@ export interface Setup extends Pack, Published {
   n: number;
   /** Bytes of 8-bit context a token. */
   kv?: number;
-  prose: number;
+  /** Its speed is `chat` where its author has that, else `prose`. */
+  prose?: number;
   low?: number;
   url: string;
   by: string;
@@ -213,7 +214,7 @@ export interface EnginesFile {
   bench: Bench[];
   setups: Partial<Record<string, Setup[]>>;
   /** Lookup tables that can stay outside VRAM. */
-  table: Partial<Record<string, { vllm: number; text: string }>>;
+  table: Partial<Record<string, { text: string }>>;
   /** Context that can leave VRAM, on one engine. `keep`: the share of the speed that is left. */
   kv: Partial<Record<string, { engine?: EngineId; keep?: number; text: string; url: string }>>;
 }
@@ -281,6 +282,8 @@ export interface Run {
   structured?: number;
   /** Set when only the maker of the engine or the setup ran it. */
   by?: string;
+  /** How many people published a changed build of the engine for this, when nobody ran the ordinary one. */
+  recipes?: number;
 }
 /** How much faster an engine is than plain llama.cpp (log), and how many people that rests on. */
 export type Factor = [log: number, votes: number];
@@ -328,6 +331,8 @@ export interface HandRow {
   tps: number;
   prompt?: number;
   person?: number;
+  /** Runs on a changed build of the engine that its author published, so it counts as a maker's figure. */
+  recipe?: boolean;
   at: string;
   url: string;
   note?: string;
@@ -340,7 +345,7 @@ export interface HandFile {
 
 // ---- What run.ts works with ----
 
-/** A machine to run on: one or two cards in a computer, or one or two computers with shared memory. */
+/** A machine to run on: up to four cards in a computer, or up to four linked computers with shared memory. */
 export interface Machine {
   id: string;
   name: string;
@@ -351,7 +356,7 @@ export interface Machine {
   unified?: boolean;
   old?: boolean;
   laptop?: boolean;
-  pair?: boolean;
+  link?: boolean;
   /** System RAM in GB, its bandwidth and that of the SSD. */
   ram?: number;
   ramBw?: number | null;
@@ -429,7 +434,7 @@ export interface InVram extends Way {
 /** One way to run a model with a part of it in system RAM. */
 export interface InRam extends Way {
   f?: undefined;
-  cards?: undefined;
+  cards: number;
   ram: number;
 }
 export type Option = InVram | InRam;

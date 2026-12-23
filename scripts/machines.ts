@@ -34,18 +34,27 @@ export const norm = (s: string | null | undefined) =>
       /geforce|radeon|intel|nvidia|amd|workstation edition|max-q|\bgpu\b|\d+ ?gb|[^a-z0-9]/g,
       '',
     );
-/** The card of an upload that states its name and memory. Some people give the total of both cards. */
+/** The card of an upload that states its name and memory. Some people give the total of all their cards. */
 export const cardOf = (
   gpus: Gpu[],
   { gpu, vram, n }: { gpu?: string | null; vram: number | null; n?: number | null },
-) =>
-  gpus.find(
-    (g) =>
-      norm(g.name) === norm(gpu) &&
-      vram != null &&
-      (Math.abs(g.vram - vram) <= 1 || (n === 2 && Math.abs(g.vram * 2 - vram) <= 2)),
-  ) ?? null;
+) => {
+  if (vram == null) return null;
+  const same = gpus.filter((g) => norm(g.name) === norm(gpu)),
+    count = n ?? 1;
+  return (
+    same.find((g) => Math.abs(g.vram - vram) <= 1) ??
+    (count > 1 ? same.find((g) => Math.abs(g.vram * count - vram) <= count) : null) ??
+    null
+  );
+};
 
+/** How many, where it is said in words. */
+const COUNT: [RegExp, number][] = [
+  [/\b(four|quad)\b/i, 4],
+  [/\b(three|triple)\b/i, 3],
+  [/\b(dual|two|pair)\b/i, 2],
+];
 const WORDS = (s: string) =>
   (
     ' ' +
@@ -70,7 +79,8 @@ export function machineIn(
       +(
         /(?<![\d.])(\d{1,2}) ?[x×](?= ?[a-z])/i.exec(text)?.[1] ??
         /(?<![a-z])[x×] ?(\d{1,2})\b(?! ?gi?b)/i.exec(text)?.[1] ??
-        (/\b(dual|two|pair)\b/i.test(text) ? 2 : 1)
+        COUNT.find(([x]) => x.test(text))?.[1] ??
+        1
       ),
     chip = chipOf(text),
     eGpu = /\begpu\b/i.test(text),

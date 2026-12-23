@@ -56,7 +56,9 @@
       [null, list.map((v) => [v, t(v)])],
     ],
     u = $derived(hw.unified.find((x) => x.id === have.gpu)),
-    pair = $derived(u ? u.pair : have.gpu !== 'none');
+    several = $derived(
+      u ? u.link : have.gpu !== 'none' && !hw.gpus.find((g: Gpu) => g.id === have.gpu)?.laptop,
+    );
   // Only the engines that run on the chosen hardware
   const runs = (id: Have['eng'], gpu: string) => {
     if (id === 'any' || id === 'common' || id === 'fast') return true;
@@ -95,7 +97,7 @@
     if (!runs(have.eng, id)) have.eng = 'any';
     const s = hw.unified.find((x) => x.id === id);
     if (s && !s.memory.includes(have.mem)) have.mem = s.memory.at(-1)!;
-    if (s && !s.pair) have.n = 1;
+    if (s ? !s.link : hw.gpus.find((g: Gpu) => g.id === id)?.laptop) have.n = 1;
   }
 </script>
 
@@ -128,11 +130,13 @@
       />
     </div>
   {/if}
-  {#if pair}
+  {#if several}
     <Choice
       id="h-n"
       label="How many"
-      groups={plain([1, 2], (v) => (u ? (v === 1 ? '1 computer' : '2, linked') : String(v)))}
+      groups={plain([1, 2, 3, 4], (v) =>
+        u ? (v === 1 ? '1 computer' : `${v}, linked`) : String(v),
+      )}
       value={have.n}
       onchange={(v) => (have.n = v)}
     />
@@ -140,7 +144,7 @@
   {#if u}
     <Choice
       id="h-mem"
-      label={pair ? 'Memory of each' : 'Memory'}
+      label={several ? 'Memory of each' : 'Memory'}
       groups={plain(u.memory)}
       value={have.mem}
       onchange={(v) => (have.mem = v)}
@@ -157,7 +161,7 @@
   <Choice
     id="h-eng"
     label="Engine"
-    class={u && !pair ? '' : 'col-span-2'}
+    class={u && !several ? '' : 'col-span-2'}
     groups={ENGINES}
     value={have.eng}
     onchange={(v) => (have.eng = v)}

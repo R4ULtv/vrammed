@@ -120,6 +120,6 @@
   { "id": "m1-ultra", "name": "Apple M1 Ultra", "buy": "Mac Studio", "vendor": "apple", "bw": 800, "memory": [ 128 ], "sold": "mac-studio-m1-ultra" },
   { "id": "m1-max", "name": "Apple M1 Max", "buy": "Mac Studio", "vendor": "apple", "bw": 400, "memory": [ 32, 64 ], "sold": "mac-studio-m1-max" },
   { "id": "strix-halo", "name": "Ryzen AI Max (Strix Halo)", "buy": "Mini PC", "vendor": "amd-apu", "bw": 256, "memory": [ 64, 96, 128 ] },
-  { "id": "dgx-spark", "pair": true, "name": "NVIDIA DGX Spark", "buy": "DGX Spark", "vendor": "nvidia-uma", "bw": 273, "memory": [ 128 ], "sold": "dgx-spark" }
+  { "id": "dgx-spark", "link": true, "name": "NVIDIA DGX Spark", "buy": "DGX Spark", "vendor": "nvidia-uma", "bw": 273, "memory": [ 128 ], "sold": "dgx-spark" }
  ]
 }

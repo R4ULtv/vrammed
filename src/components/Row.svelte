@@ -32,7 +32,7 @@
     usd,
     vr,
   } from '../lib/format.ts';
-  import { GIB, type Runner, kvBits } from '../lib/run.ts';
+  import { GIB, type Runner, kvBits, tally } from '../lib/run.ts';
   import type { Machine, Model, Option, Target } from '../lib/types.ts';
   import Bars from './Bars.svelte';
   import Brand from './Brand.svelte';
@@ -71,7 +71,7 @@
       return [...new Set(all.map((q) => q.e))].map((e) => {
         const l = all.filter((q) => q.e === e),
           q = l.find(shown) ?? l[0]!;
-        return { q, rest: l.filter((a) => a !== q) };
+        return { q, rest: l.filter((a) => a !== q).slice(0, 3) }; // with four cards there can be a dozen
       });
     }),
     texts = $derived(o.test ? kinds(o.test) : []),
@@ -86,7 +86,7 @@
     note = $derived(engines.table[x.id]),
     kv = $derived.by(() => {
       const k = engines.kv[x.id];
-      return k && (k.engine ? k.engine === o.e : R.onCard('basalt', m)) ? k : null;
+      return k && (k.engine ? k.engine === o.e : R.onCard('basalt', x, m)) ? k : null;
     }); // what one engine can do with the context is only said next to that engine
   const slows = $derived(engines.long[x.id]?.find((l) => l.engine === o.e)),
     stream = $derived(o.e === 'basalt' && !m.unified && engines.kv[x.id]?.engine === 'basalt');
@@ -113,7 +113,8 @@
     box = (g: number) => vr(g).replace(' GB', ''),
     used = $derived(o.f ? inUse(o.f.need, o.f.cap) : null),
     usual = $derived(used ? between(used[0] / GIB, used[1] / GIB) : ''),
-    pair = $derived((m.count ?? 1) > 1),
+    count = $derived(m.count ?? 1),
+    all = $derived(count === 2 ? 'both' : `all ${tally(count)}`),
     needs = $derived(o.v.needs ?? o.test?.needs),
     params = $derived(`${r0(x.params / 1e9)}B parameters`);
 </script>
@@ -136,7 +137,7 @@
               </span>
             {/if}<span class="flex items-center gap-1.5">
               <Brand name={ofEngine(o.e)} class="size-4.5" /><span>
-                {engine(o)}{one(o) ? ', on 1 of 2' : ''}
+                {engine(o)}{one(o) ? `, on ${o.cards} of ${m.count}` : ''}
               </span>
             </span><span class="block text-muted-foreground">{o.v.q}</span>{#if also.length}
               <span class="mt-1 grid gap-0.5 text-muted-foreground">
@@ -179,11 +180,11 @@
           value={usd(price)}
           note={
             m.unified
-              ? pair
-                ? 'both computers'
+              ? count > 1
+                ? `${all} computers`
                 : 'whole computer'
-              : pair
-                ? 'both cards'
+              : count > 1
+                ? `${all} cards`
                 : 'card only'
           }
         />
@@ -283,7 +284,7 @@
                     max={Math.max(...ways.map(({ q }) => q.hi))}
                     rows={some.map(({ q, rest }) => ({
                       brand: ofEngine(q.e),
-                      name: `${engine(q)}${one(q) ? ', on one' : ''}`,
+                      name: `${engine(q)}${one(q) ? `, on ${tally(q.cards)}` : ''}`,
                       tag: shown(q) ? 'Shown above' : '',
                       sub: `${q.v.q}, ${keeps(q)}`,
                       proof: speedProof(q),

@@ -40,7 +40,7 @@ const OTHER = /reap|turbo|distill|fusion|bonsai|genesis|cache-depth|table-?free|
 /** What a report says in words when its figure is not one ordinary engine on one kind of card for one user. */
 const ODD: [RegExp, string][] = [
   [
-    /\b(forks?|patched) |\bfork\b|\btuned llama\.cpp|custom(ized)? (llama\.cpp|build|SYCL)|llama\.cpp-based|(local|custom|CUDA) patches|CUDA extension|\bik_llama|beellama|LlamAmpere/i,
+    /\b(forks?|patched) |\bfork\b|\btuned llama\.cpp|custom(ized)? (llama\.cpp|build|SYCL)|llama\.cpp-based|(local|custom|CUDA|[\w-]+-card) patches|\bwith (a|one|two|three|four|five|\d+) patch(es)?\b|built from (a )?(pinned )?PR|with a llama\.cpp PR|AtomicChat build|CUDA extension|\bik_llama|beellama|LlamAmpere/i,
     'a changed build of the engine',
   ],
   [
@@ -51,9 +51,15 @@ const ODD: [RegExp, string][] = [
     /with \d+ (streams|concurrent|parallel)|t\/s combined|\b\d+ (parallel|concurrent) |over [\d.,]+k requests|\baggregate\b[^.]{0,60}\b(streams|concurrent|requests)/i,
     'several users added together',
   ],
-  [/\b[34] ?x (NVIDIA |AMD )?(RTX|RX|DGX|GB10|Radeon)/i, '3+ cards'],
   [/table-free/i, 'another size or a changed network'],
 ];
+/** The most cards or computers the site covers. */
+export const MOST = 4;
+/** The text speaks of another number of cards than the report states. */
+const otherCount = (text: string, n: number) =>
+  [...text.matchAll(/\b([2-9]) ?x (?:NVIDIA |AMD )?(?:RTX|RX|DGX|GB10|Radeon)/gi)].some(
+    (m) => +m[1] !== n && (+m[1] > 2 || n > 2),
+  );
 /** The same for reports about the other engines, which are changed far more often than llama.cpp: named forks, patches, open pull requests, tuned images. Splash is a separate engine that people post under MLX. */
 const ODD2: [RegExp, string][] = [
   [
@@ -81,7 +87,7 @@ const IN_RAM =
   /\b(layers|experts?)\b[^.]{0,30}\b(offload(?:ed)? to|on|in) (the )?(CPU|system RAM|RAM)\b|-cpu-moe|-n?cmoe\b|partial CPU offload|\bCPU[- ](resident )?MoE\b/i;
 /** Builds with changes of their own. People have the ordinary engine installed, so these would promise too much. Unsloth's copy of llama.cpp follows it closely; the others are the makers' own repositories, plus the public recipes TensorFold is run with. */
 const CHANGED =
-  /moe-cache@|\bfork\b|\bpatched\b|\d+ patches|local commits|rdna-boosts|rocmfpx|modchip|llamampere|\+ ?(open )?PRs?\b|turbo-|\baeon\b|ringside|overlay|paiton|radiance|redshift|tt-plugin/i;
+  /moe-cache@|\bfork\b|\bpatched\b|\d+ patches|local commits|rdna-boosts|rocmfpx|modchip|llamampere|\+ ?(open )?PRs?\b|turbo-|\baeon\b|ringside|overlay|paiton|radiance|redshift|tt-plugin|(?<!\bno (?:local )?)\bpatch(?:es|set)?\b|unpublished|unmerged|\bPR tree\b|local branch|custom build|-boosts\b|-dirty\b/i;
 const OWN: Record<string, RegExp> = {
   'llama.cpp': /github\.com\/(ggml-org|ggerganov|unslothai)\/llama\.cpp/i,
   vllm: /vllm-project\/vllm/i,
@@ -94,10 +100,28 @@ const OWN: Record<string, RegExp> = {
 /** vLLM and SGLang do not read EXL3 or other odd-bit files by themselves. */
 const foreign = (engine: string, q: string | null) =>
   (engine === 'vllm' || engine === 'sglang') && /exl3|escha|bpw/i.test(q ?? '');
-const changed = (r: RawRun) =>
+/** Builds that count as the ordinary engine for one model. Mistral 5 runs on vLLM only in Mistral's own build of it, and Hy4-flash ran on llama.cpp only with Tencent's own patch until it was merged on 25 November 2026. */
+const OFFICIAL: Record<string, RegExp> = {
+  'mistral-5-nano': /\(?\bMistral NemoChonk fork\b( [0-9a-f]{8})?\)?/i,
+  'mistral-5-flash': /\(?\bMistral NemoChonk fork\b( [0-9a-f]{8})?\)?/i,
+  'hy4-flash': /\bhy4-flash[\w-]*\.patch\b/i,
+};
+/** What a run says about its build, without the names of such a build. */
+const plainly = (text: string, id: string | undefined) =>
+  text.replace(OFFICIAL[id ?? ''] ?? /^\b$/, ' ');
+const changed = (r: RawRun, id: string | undefined) =>
   (r.repo && !OWN[r.engine]?.test(r.repo)) ||
   foreign(r.engine, r.q) ||
-  CHANGED.test(`${r.ver} ${r.flags} ${r.notes}`);
+  CHANGED.test(plainly(`${r.ver} ${r.flags} ${r.notes}`, id));
+/** The site files many drafted uploads as plain, although their own command or notes turn drafting on. */
+const DRAFTS =
+    /--speculative-(config|algo)|spec-type(=|\s)+(=\s*)?(?!none)\w|speculative (depth|decoding \()|\b(MTP(-\d)?|DFlash-?\d?|DSpark|EAGLE-?3?|n-gram[^,.]{0,6}) speculative decoding/i,
+  PLAIN =
+    /\b(no|without|not|non-?|disabled?|zero) ?(any )?(external |explicit )?(MTP|DFlash|DSpark|EAGLE|specul|draft|spec\b)|\b(spec|specul\w*|MTP|draft\w*|DSpark|DFlash\d?|EAGLE\w*)( decoding| heads?| drafting)*( was| is| were|:|=|-)? ?(off|disabled|none|false|not|unused|0\b)|num_speculative_tokens"?: ?0/i;
+const drafts = (r: RawRun) => {
+  const text = `${r.flags} ${r.notes}`;
+  return !!(r.spec || r.mtp) || (DRAFTS.test(text) && !PLAIN.test(text));
+};
 const gguf = (q: string | null) => /(^|[^A-Z])I?Q\d/i.test(q ?? '');
 /** The engine a run really used: people file the less common ones under "custom" or "vllm". Ollama and LM Studio run GGUF files on llama.cpp and MLX files on MLX. */
 const engineOf = (r: RawRun) =>
@@ -126,11 +150,6 @@ const NAMED: [RegExp, EngineId][] = [
   [/\bvllm\b/i, 'vllm'],
   [/sglang/i, 'sglang'],
 ];
-/** Mistral 5 runs on vLLM only in Mistral's own build of it, so for those two models that build is the ordinary one. */
-const OFFICIAL: Record<string, RegExp> = {
-  'mistral-5-nano': /\(?\bMistral NemoChonk fork\b( [0-9a-f]{8})?\)?/i,
-  'mistral-5-flash': /\(?\bMistral NemoChonk fork\b( [0-9a-f]{8})?\)?/i,
-};
 /** What the open tables add to the words above: engines built on llama.cpp or MLX, and unmerged or altered builds. */
 const ODD3: [RegExp, string][] = [
   [
@@ -160,11 +179,27 @@ const MAKERS: Record<string, string> = {
   incoai: 'Inco AI',
   avifenesh: 'the maker of the file',
 };
-/** Two Sparks joined by a cable arrive as one machine with 256 GB. */
-const sparks = (r: RawRun): RawRun =>
-  /gb10|spark/i.test(`${r.chip} ${r.gpu}`) && r.uma && r.uma > 128
-    ? { ...r, n: Math.round(r.uma / 128), uma: 128 }
-    : r;
+const NUMBER: Record<string, number> = { one: 1, two: 2, three: 3, four: 4 };
+/** How many cards or computers an upload used. Linked Sparks arrive as one machine with 256 or 512 GB, or as one with the count only in the notes; and a computer with three cards is listed in full even when the notes say it ran on one. */
+const counted = (r: RawRun): RawRun => {
+  const spark = /gb10|spark/i.test(`${r.chip} ${r.gpu}`),
+    said =
+      /\b(one|two|three|four|[1-8])(?: ?[x×])? (?:NVIDIA |AMD |Intel |Radeon |GeForce )*(?:R9700|RTX|RX|Arc|GTX|Tesla|DGX|GB10)/i.exec(
+        r.notes ?? '',
+      )?.[1],
+    n = said ? (NUMBER[said.toLowerCase()] ?? +said) : r.n;
+  if (spark && r.uma && r.uma > 128) return { ...r, n: Math.round(r.uma / 128), uma: 128 };
+  return (spark && r.n === 1) || n < r.n ? { ...r, n } : r;
+};
+
+/** Models released already compressed. People name that one file after its experts, its other half or both, so all of it becomes one version. */
+const RELEASED: Record<string, RegExp> = {
+  'deepseek-v4.1-flash': /^(?!.*NVFP4).*(FP8|MXFP4|FP4|release|original|native)/i,
+  'mistral-5-flash': /MXFP4|release|original|native/i,
+  'mistral-5-nano': /MXFP4|release|original|native/i,
+};
+/** Someone who changed an engine for one machine and published how. Anyone can do the same, but the ordinary engine will not match it. */
+export const RECIPE = 'the author of a public recipe';
 
 /** The machine a run used: one with shared memory, or a card. */
 type Found =
@@ -224,11 +259,16 @@ export function loadRuns(
     repo: '',
     ...o,
   });
+  const mid = (r: RawRun) =>
+    r.mid ?? RX.find(({ x }) => x.test(`${r.model} ${r.name ?? ''}`.toLowerCase()))?.m.id ?? '';
   const uploads = read<RawRun>('.cache/runs.json')
-    .map((r) => sparks({ ...r, engine: engineOf(r) }))
-    .filter((r) => !OWN[r.engine] || !changed(r) || no(`uploads: a changed build of ${r.engine}`))
+    .map((r) => counted({ ...r, engine: engineOf(r) }))
+    .filter(
+      (r) => !OWN[r.engine] || !changed(r, mid(r)) || no(`uploads: a changed build of ${r.engine}`),
+    )
     .map((r) => ({
       ...r,
+      spec: drafts(r),
       hw: r.cls === 'UNIFIED' ? chipOf(r.chip ?? r.gpu) : cardOf(hw.gpus, r)?.id,
       url: `https://www.localmaxxing.com/en/runs/${r.id}`,
     }));
@@ -248,6 +288,7 @@ export function loadRuns(
         tps: r.tps,
         spec: !!r.draft,
         off: !!r.off,
+        maker: r.recipe ? RECIPE : undefined,
         src: 'hand',
         url: r.url,
         at: r.at,
@@ -305,7 +346,7 @@ export function loadRuns(
         g = r.gpus[0],
         spark = g?.name === 'GB10';
       if (!m) return null;
-      if (r.gpus.length > 2) return no('Basalt list: 3+ cards');
+      if (r.gpus.length > MOST) return no(`Basalt list: more than ${MOST} cards`);
       if (r.gpus.some((x) => x.name !== g.name)) return no('Basalt list: two different cards');
       if (!r.decode_conv_tps || !(r.decode_conv_tps > 0)) return no('Basalt list: no chat speed');
       if (!bitsOf(bits(r.quant))) return no('Basalt list: version not stated');
@@ -413,7 +454,7 @@ export function loadRuns(
                   : null
                 : all.find((m) => m.llamaperf === f)?.id;
       if (!mid) return no('posts: another size or a changed network');
-      if (r.gpu_count > 2) return no('posts: 3+ cards');
+      if (r.gpu_count > MOST) return no(`posts: more than ${MOST} cards`);
       if (!(r.generation_tokens_per_second > 0)) return no('posts: no speed');
       if (!r.quant || !bitsOf(r.quant)) return no('posts: version not stated');
       if (r.run_kind === 'unknown') return no('posts: drafting or offloading not stated');
@@ -423,6 +464,7 @@ export function loadRuns(
       const text = words(r.url),
         odd = [...ODD, ...(engine === 'llama.cpp' ? [] : ODD2)].find(([x]) => x.test(text));
       if (odd) return no(`posts: ${odd[1]}`);
+      if (otherCount(text, r.gpu_count)) return no('posts: number of cards unclear');
       if (foreign(engine, r.quant)) return no('posts: a changed build of the engine');
       if (engine !== 'llama.cpp' && atPeak(text, r.generation_tokens_per_second))
         return no('posts: a peak, not an average');
@@ -455,7 +497,7 @@ export function loadRuns(
       if (OTHER.test(`${r.model} ${r.q}`))
         return no('open tables: another size or a changed network');
       const engine = NAMED.find(([x]) => x.test(r.engine))?.[1],
-        said = `${r.engine} ${r.note}`.replace(OFFICIAL[m.id] ?? /^\b$/, ' '),
+        said = plainly(`${r.engine} ${r.note}`, m.id),
         odd = [
           ...ODD3.slice(0, 1),
           ...ODD,
@@ -464,16 +506,24 @@ export function loadRuns(
         ].find(([x]) => x.test(said));
       if (odd) return no(`open tables: ${odd[1]}`);
       if (!engine) return no('open tables: another engine');
-      if (OFFICIAL[m.id] && engine === 'vllm' && /trunk/i.test(r.q) && !/\(stock\)/i.test(r.q))
+      if (
+        m.id.startsWith('mistral-5') &&
+        engine === 'vllm' &&
+        /trunk/i.test(r.q) &&
+        !/\(stock\)/i.test(r.q)
+      )
         return no('open tables: a changed build of the engine');
       const h = machineIn(hw, r.hw, r);
       if (!h) return no('open tables: card not listed, or two different ones');
-      if (h.n > 2) return no('open tables: 3+ cards');
+      if (h.n > MOST) return no(`open tables: more than ${MOST} cards`);
+      if (otherCount(said, h.n)) return no('open tables: number of cards unclear');
       if (!bitsOf(r.q)) return no('open tables: version not stated');
       if (foreign(engine, r.q)) return no('open tables: a changed build of the engine');
       if (r.prompt && r.prompt > 16384) return no('open tables: a very long prompt');
       if (engine === 'basalt' && !ids.includes(h.id))
         return no('open tables: Basalt on a card it does not support, so a changed build');
+      // One tester lists the speed on code and gives prose in the note. Drafting helps code most, so take the middle.
+      const prose = /measuredlocally/.test(r.user) && /\bprose ([\d.]+)/.exec(r.note)?.[1];
       return make(h.unified ? { u: h, uma: h.mem } : { g: { id: h.id, vram: h.mem } }, {
         engine,
         id: r.id,
@@ -481,7 +531,7 @@ export function loadRuns(
         mid: m.id,
         n: h.n,
         q: r.q,
-        tps: r.tps,
+        tps: prose ? (r.tps + +prose) / 2 : r.tps,
         prompt: r.prompt || 512,
         spec: r.spec ?? (engine === 'basalt' || engine === 'tensorfold'),
         maker: MAKERS[r.user],
@@ -504,8 +554,6 @@ export function loadRuns(
   for (const r of posts)
     if ([...seen.values()].some((s) => same(s, r))) no('posts: seen twice');
     else seen.set(r.id, r);
-  const mid = (r: RawRun) =>
-    r.mid ?? RX.find(({ x }) => x.test(`${r.model} ${r.name ?? ''}`.toLowerCase()))?.m.id ?? '';
   const runs = [
     ...uploads,
     ...seen.values(),
@@ -518,5 +566,7 @@ export function loadRuns(
     const s = r.engine === 'llama.cpp' && r.src !== 'hand' && since[mid(r)];
     return !s || r.at >= s || no('older than the llama.cpp build that fixed its speed');
   });
+  for (const r of runs)
+    if (['vllm', 'sglang'].includes(r.engine) && RELEASED[mid(r)]?.test(r.q ?? '')) r.q = 'Release';
   return { runs, left };
 }

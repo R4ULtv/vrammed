@@ -33,7 +33,7 @@ import {
   tok,
   usd,
 } from '../../lib/format.ts';
-import { MAIN, size } from '../../lib/run.ts';
+import { MAIN, size, tally, times } from '../../lib/run.ts';
 import type {
   Bench,
   Gpu,
@@ -81,19 +81,19 @@ const way = (m: Machine): Way[] => {
       o,
       quick,
       also: faster(others(quick, R.fuller(x, m, any, o))),
-      label: `${m.count === 2 ? '2 x ' : ''}${size(m.name, m.vram)}`,
+      label: times(m.count) + size(m.name, m.vram),
       usd: R.shop.find((s) => s.id === m.id && s.vram === m.vram && s.count === m.count)?.usd,
     },
   ];
 };
-// Single cards, or pairs when no single card holds it
+// Single cards, or as many as it takes when no single card holds it
 const onCards = (count: number) =>
     hw.gpus.filter((g) => !g.laptop && !g.old).flatMap((g) => way({ ...g, count, ram: 64 })),
-  single = onCards(1),
-  cards = single.length ? single : onCards(2);
+  least = [1, 2, 3, 4].find((n) => onCards(n).length) ?? 1,
+  cards = onCards(least);
 const shared = hw.unified
   .flatMap((u) =>
-    (u.pair ? [1, 2] : [1]).flatMap((count) => {
+    (u.link ? [1, 2, 3, 4] : [1]).flatMap((count) => {
       const gb = u.memory.at(-1)!;
       return way({ ...u, unified: true, count, vram: gb, bw: u.bwAt?.[gb] ?? u.bw });
     }),
@@ -112,6 +112,34 @@ const main = all.filter((c) => c.o.e === MAIN),
     )
     .sort((a, b) => b.o.tps - a.o.tps)[0],
   head = usual ?? known ?? main[0] ?? all[0];
+// More cards than it takes: only what someone ran or published, best engine first
+const more = [2, 3, 4]
+  .filter((n) => n > least)
+  .flatMap((count) =>
+    hw.gpus
+      .filter((g) => !g.laptop)
+      .flatMap((g) => {
+        const m = { ...g, count, ram: 64 },
+          [o, next] = R.perEngine(x, m, any)
+            .filter((o) => o.cards === count && speedProof(o) !== 'estimate')
+            .filter((o, i, l) => l.findIndex((q) => q.e === o.e) === i);
+        return o
+          ? [
+              {
+                m,
+                o,
+                quick: [],
+                also: next
+                  ? [{ brand: ofEngine(next.e), text: `On ${engine(next)}, ${tok(next)}` }]
+                  : [],
+                label: times(count) + size(g.name, g.vram),
+                usd: R.shop.find((s) => s.id === g.id && s.count === count)?.usd,
+              },
+            ]
+          : [];
+      }),
+  )
+  .sort((a, b) => b.o.tps - a.o.tps);
 const line = (c: Way) => ({
   name: c.label,
   brand: ofMachine(c.m),
@@ -130,12 +158,16 @@ const line = (c: Way) => ({
   side: c.usd ? usd(c.usd) : 'no price',
 });
 const where = (t: Setup | Bench) =>
-  `${(t.n ?? 1) > 1 ? '2 x ' : ''}${t.gpu === 'dgx-spark' ? 'DGX Spark' : hw.gpus.find((g) => g.id === t.gpu)?.name}`;
+  times(t.n) + [...hw.gpus, ...hw.unified].find((g) => g.id === t.gpu)!.name.replace('NVIDIA ', '');
 const tests: (Setup | Bench)[] = [
     ...(engines.setups[x.id] ?? []),
     ...engines.bench.filter((b) => b.model === x.id),
   ],
-  takes = tests.filter((t) => t.needs),
+  takes = tests.filter(
+    (t, i) =>
+      t.needs &&
+      tests.findIndex((q) => q.gpu === t.gpu && q.engine === t.engine && q.needs === t.needs) === i,
+  ),
   note = engines.table[x.id],
   kv = engines.kv[x.id],
   cheap = R.cheapest(x, GOOD);
@@ -267,15 +299,27 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     <>
       <h3 class="mt-8 mb-3 text-lg font-semibold">On another engine</h3>
       <p class="soft">
-        On these machines llama.cpp cannot hold it, or only a version that loses clearly more.
+        On these machines llama.cpp cannot hold it, or only a version that loses clearly more, or
+        nobody has run it there while someone did on this engine.
       </p>
       <Machines label="Speed on machines that need another engine" rows={elsewhere.map(line)} />
     </>
   )}
-  {single.length === 0 && (
+  {least > 1 || !cards.length ? (
     <p class="soft mt-3">
-      No single graphics card here holds it{cards.length > 0 && ', so cards are shown in pairs'}.
+      No single graphics card here holds it
+      {cards.length > 0 && `, so this shows ${tally(least)} of each`}.
     </p>
+  ) : null}
+  {more.length > 0 && (
+    <>
+      <h2>{least > 1 ? 'With more cards' : 'With two to four cards'}</h2>
+      <p class="soft">
+        Only setups someone ran or published, on the engine that did best. More cards hold bigger
+        versions, but are not always faster.
+      </p>
+      <Machines label="Speed with several cards" rows={more.map((c) => line({ ...c }))} />
+    </>
   )}
   {long && (
     <>
@@ -307,7 +351,10 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
       <ul class="plain">
         {takes.map((t) => (
           <li>
-            <b>{where(t)}.</b> {t.needs} <a href={t.url}>Full instructions</a>
+            <b>
+              {where(t)}, {engines.engines[t.engine].name}.
+            </b>{' '}
+            {t.needs} <a href={t.url}>Full instructions</a>
           </li>
         ))}
       </ul>
@@ -351,7 +398,7 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
                   {b.q ?? engines.packs[x.id]?.[0]?.q ?? 'version not given'},{' '}
                   {'spill' in b && b.spill
                     ? 'experts partly in RAM'
-                    : b.gpu === 'dgx-spark'
+                    : hw.unified.some((u) => u.id === b.gpu)
                       ? 'all in memory'
                       : 'all in VRAM'}
                   . <a href={b.url}>{b.by ?? engines.engines[b.engine].name}</a>

@@ -24,7 +24,8 @@ const ratios = measured.rows
     .sort((a, b) => a - b),
   json = ratios[ratios.length >> 1]?.toFixed(1);
 const llama = measured.rows.filter((r) => r.engine === 'llama.cpp' && !r.spill),
-  single = llama.filter((r) => r.url).length;
+  single = llama.filter((r) => r.url).length,
+  several = measured.rows.filter((r) => r.n > 2);
 const on = (n: string) => `${n} scores ${anchors.find((a) => a.name === n)?.value}`,
   names = (l: { name: string }[]) => new Intl.ListFormat('en').format(l.map((x) => x.name)),
   older = models.filter((x) => x.score?.older),
@@ -140,7 +141,9 @@ const TOC = [
         <li>
           <b>A published test on that card,</b> by the engine's maker or by whoever built the setup.
           Someone else's run always replaces it. The llama.cpp team tests every new build on two AMD
-          machines, and where nobody else has run a model on those, its figure is the one shown.
+          machines, and where nobody else has run a model on those, its figure is the one shown. The
+          same goes for people who changed an engine to get a model running and published how: you
+          can follow their steps, but the ordinary engine will not match their speed.
         </li>
         <li>
           <b>An estimate:</b> how fast the memory can deliver the model, times how much faster the
@@ -190,13 +193,14 @@ const TOC = [
       <p>
         llama.cpp comes first, because it is what most people run: Ollama and LM Studio are built on
         it. Its speed is the one shown whenever it reaches your target at about the same quality.
-        When it does not, vLLM and SGLang are next, then the less common engines.
+        When it does not, or when we could only guess its speed and someone ran the model on vLLM or
+        SGLang, those are next, then the less common engines.
       </p>
       <p>
         When another engine is at least 20% faster, its name and speed are next to it: one common
-        engine and one less common at most. A less common engine is named only when someone ran it
-        or published a test, never on a guess. Under "What I have", you can ask for the fastest
-        engine instead, or for a single one.
+        engine and one less common at most. A less common engine, or any engine on three or four
+        cards, is named only when someone ran it or published a test, never on a guess. Under "What
+        I have", you can ask for the fastest engine instead, or for a single one.
       </p>
       {['Common', 'Less common'].map((title) => (
         <>
@@ -263,8 +267,9 @@ const TOC = [
         </li>
         <li>
           <b>Changed engines are left out,</b> even when they are faster, because the ordinary one
-          is what people install. Strata is changed so often that little is left for it, and its
-          estimates are rough.
+          is what people install. Where nobody ran the ordinary one, a changed one counts as
+          Published, if its author shows how to build it. Strata is changed so often that little is
+          left for it, and its estimates are rough.
         </li>
         <li>
           <b>Basalt speeds are for chat.</b> Its runs come from one test that everyone shares, with
@@ -284,17 +289,25 @@ const TOC = [
           <b>Laptop cards</b> vary with their power limit. Expect the low end of the range.
         </li>
         <li>
-          <b>Two machines are not always faster.</b> Two linked DGX Sparks, or two cards on Basalt,
-          count as a pair only for models someone ran or published that way. Otherwise we count one
-          of the two.
+          <b>More cards are not always faster.</b> They hold bigger versions, but llama.cpp hands
+          each word from card to card, so its speed stays about the same. vLLM and SGLang have all
+          cards work at once. They split a model evenly, which few models allow for three, so with
+          three cards we count two of them. Linked DGX Sparks, and several cards on Basalt, count
+          together only for models someone ran or published that way.
+        </li>
+        <li>
+          <b>Three and four cards are rare.</b> {several.length} setups here have a real figure,
+          most of them from one person. Estimates for the others are off by{' '}
+          {pct(measured.error['several|true']!.typical)} with drafting and{' '}
+          {pct(measured.error['several|false']!.typical)} without, and can be half or double.
         </li>
         <li>
           <b>Most DGX Spark setups rest on one lab.</b> The same lab measured how closely its
           compressed versions follow the original, and we turned that into a quality loss.
         </li>
         <li>
-          <b>Mistral 5 Flash is new.</b> It came out in December 2026. Apart from one published
-          setup and a few runs on Mac Ultras, its speeds are estimates.
+          <b>Mistral 5 Flash is new.</b> It came out in December 2026. Real figures exist for two
+          and four linked DGX Sparks and for Mac Ultras. Everywhere else its speeds are estimates.
         </li>
         <li>
           <b>Long prompts slow every engine down.</b> Where someone measured by how much, the

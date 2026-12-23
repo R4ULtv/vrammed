@@ -12,22 +12,22 @@
  "osRam": 4,
  "speed": {
   "llama.cpp:nvidia": {
-   "eff": 0.86,
-   "dense": 0.0025,
+   "eff": 0.82,
+   "dense": 0.002,
    "moe": 0.0025,
-   "setups": 279
+   "setups": 280
   },
   "llama.cpp:amd": {
-   "eff": 0.88,
+   "eff": 0.86,
    "dense": 0.003,
    "moe": 0.0045,
-   "setups": 91
+   "setups": 99
   },
   "llama.cpp:apple": {
    "eff": 1,
    "dense": 0.0155,
    "moe": 0.005,
-   "setups": 53
+   "setups": 54
   },
   "llama.cpp:amd-apu": {
    "eff": 0.84,
@@ -45,19 +45,19 @@
    "eff": 0.74,
    "dense": 0.0035,
    "moe": 0.009,
-   "setups": 37
+   "setups": 38
   },
   "vllm:intel": {
-   "eff": 0.54,
-   "dense": 0.02,
-   "moe": 0,
-   "setups": 8
+   "eff": 0.52,
+   "dense": 0.0195,
+   "moe": 0.003,
+   "setups": 7
   },
   "vllm:nvidia-uma": {
    "eff": 0.84,
-   "dense": 0.002,
-   "moe": 0,
-   "setups": 22
+   "dense": 0.0005,
+   "moe": 0.0005,
+   "setups": 21
   },
   "llama.cpp:nvidia-uma": {
    "eff": 0.72,
@@ -72,52 +72,52 @@
    "setups": 0
   }
  },
- "ramEff": 0.82,
+ "ramEff": 0.83,
  "ssdEff": 0.5,
  "handoff": 0.0009,
  "error": {
   "llama.cpp:dense": {
-   "setups": 289,
+   "setups": 292,
    "people": 100,
    "bias": 1.01,
    "typical": 0.12,
-   "within25": 0.83,
+   "within25": 0.84,
    "range": [
-    0.76,
+    0.77,
     1.2
    ]
   },
   "llama.cpp:moe": {
-   "setups": 118,
-   "people": 58,
-   "bias": 0.97,
-   "typical": 0.27,
-   "within25": 0.47,
+   "setups": 125,
+   "people": 61,
+   "bias": 0.98,
+   "typical": 0.23,
+   "within25": 0.52,
    "range": [
-    0.62,
+    0.61,
     1.67
    ]
   },
   "llama.cpp:split": {
-   "setups": 29,
+   "setups": 25,
    "people": 9,
-   "bias": 1.11,
-   "typical": 0.25,
-   "within25": 0.49,
+   "bias": 0.97,
+   "typical": 0.21,
+   "within25": 0.56,
    "range": [
-    0.4,
-    1.39
+    0.69,
+    1.41
    ]
   },
   "unified": {
    "setups": 164,
-   "people": 60,
+   "people": 59,
    "bias": 1,
-   "typical": 0.09,
-   "within25": 0.76,
+   "typical": 0.1,
+   "within25": 0.75,
    "range": [
     0.56,
-    1.18
+    1.19
    ]
   },
   "vllm:dense": {
@@ -132,36 +132,36 @@
    ]
   },
   "vllm:moe": {
-   "setups": 19,
-   "people": 12,
-   "bias": 1.08,
-   "typical": 0.25,
-   "within25": 0.51,
+   "setups": 18,
+   "people": 11,
+   "bias": 1.11,
+   "typical": 0.21,
+   "within25": 0.55,
    "range": [
-    0.29,
-    1.45
+    0.33,
+    1.34
    ]
   },
-  "llama.cpp:two": {
-   "setups": 39,
-   "people": 22,
-   "bias": 1.05,
-   "typical": 0.15,
-   "within25": 0.7,
+  "llama.cpp:several": {
+   "setups": 49,
+   "people": 25,
+   "bias": 1.07,
+   "typical": 0.17,
+   "within25": 0.67,
    "range": [
-    0.74,
+    0.71,
     1.35
    ]
   }
  },
  "source": {
-  "runsRead": 9122,
-  "runsUsed": 977,
-  "setups": 632,
-  "people": 204,
-  "droppedTooFast": 29,
-  "fit": 1280,
-  "fitOf": 1311,
+  "runsRead": 9152,
+  "runsUsed": 991,
+  "setups": 637,
+  "people": 205,
+  "droppedTooFast": 25,
+  "fit": 1278,
+  "fitOf": 1322,
   "date": "2026-12-23",
   "method": "8-fold, held out by person, 6 splits"
  },
@@ -175,7 +175,7 @@
   ],
   "half": [
    0.98,
-   1.2
+   1.17
   ]
  }
 }

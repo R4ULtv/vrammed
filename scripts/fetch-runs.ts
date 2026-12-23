@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import type { HardwareFile, ModelsFile } from '../src/lib/types.ts';
 import { at, message, read, readOr } from './files.ts';
 import { OPEN, open as readTable } from './open-data.ts';
+import { MOST } from './sources.ts';
 import type {
   BasaltRun,
   CurationFile,
@@ -275,7 +276,7 @@ async function summaries(reports: Report[]) {
           !have[r.url] &&
           r.generation_tokens_per_second > 0 &&
           r.quant &&
-          r.gpu_count <= 2 &&
+          r.gpu_count <= MOST &&
           r.run_kind !== 'unknown',
       )
       .map((r) => r.url),
