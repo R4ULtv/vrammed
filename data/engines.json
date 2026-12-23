@@ -22,7 +22,7 @@
   "formats": { "mistral-5-nano": [8], "hy4-flash": [16, 8] },
   "long": {
     "qwen4-35b": [
-      {"engine":"llama.cpp","how":"llama.cpp on an RTX 5090, UD-IQ4_XS, context in 8-bit, drafting off","note":"With the context in 16-bit it keeps 159 tok/s at 128K, but takes almost twice the memory.","rows":[["Short chat",186],["32K",163],["128K",119],["240K",90]],"url":"https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/62"},
+      {"engine":"llama.cpp","how":"llama.cpp on an RTX 5090, UD-IQ4_XS, context in 8-bit, drafting off","note":"With the context in 16-bit it keeps ~160 tok/s at 128K, but takes almost twice the memory.","rows":[["Short chat",186],["32K",163],["128K",119],["240K",90]],"url":"https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/62"},
       {"engine":"basalt","how":"Basalt on an RTX 5090, drafting on","rows":[["Short chat",494],["128K",387],["500K",383],["1M",288]],"url":"https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md"}
     ],
     "qwen3.8-27b": [

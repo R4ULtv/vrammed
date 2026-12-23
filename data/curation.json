@@ -174,7 +174,7 @@
    "vllm": {
     "Release": "mistralai/NemoChonk-Nano-95B-A7B-Preview"
    },
-   "match": "nemochonk-nano",
+   "match": "nemochonk-nano|mistral-5-nano",
    "mlx": {
     "oQ4e": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
     "oQ3e": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ3e-mtp"

@@ -1,5 +1,5 @@
 // Turns every saved source of runs into one shape, for calibrate.mjs and measure.mjs. LocalMaxxing rows keep their own card and model names; the others arrive with our ids in `hw` and `mid`.
-import { bitsOf, tierOf } from '../src/lib/run.mjs';
+import { bitsOf, tierOf } from '../src/lib/run.mjs'; import { cardOf, chipOf, machineIn } from './machines.mjs';
 /** Names one source uses for a card we list under another name. */
 const ALIAS = { 'radeon-ai-pro-r9700': 'r9700', 'intel-arc-pro-b70': 'arc-pro-b70', 'intel-arc-pro-b60': 'arc-pro-b60', 'intel-arc-b580': 'arc-b580', 'rtx-pro-6000-blackwell': 'rtx-pro-6000', 'rtx-pro-6000-maxq': 'rtx-pro-6000', 'rtx-pro-5000-blackwell': 'rtx-pro-5000', 'rtx-pro-4500-blackwell': 'rtx-pro-4500', 'rtx-pro-4000-blackwell': 'rtx-pro-4000', v100: 'tesla-v100' };
 /** Same name, different network: pruned, merged or retrained at another size. */
@@ -21,6 +21,14 @@ const changed = r => r.repo && !OWN[r.engine]?.test(r.repo) || foreign(r.engine,
 const gguf = q => /(^|[^A-Z])I?Q\d/i.test(q ?? '');
 /** The engine a run really used: people file the less common ones under "custom" or "vllm". Ollama and LM Studio run GGUF files on llama.cpp and MLX files on MLX. */
 const engineOf = r => /basalt/i.test(`${r.ver} ${r.repo} ${r.flags}`) ? 'basalt' : r.engine === 'strata' || /strata/i.test(`${r.ver} ${r.repo}`) ? 'strata' : /tensorfold/i.test(`${r.ver} ${r.repo}`) ? 'tensorfold' : /^o?mlx/.test(r.engine) ? 'mlx' : ['ollama', 'lmstudio', 'lm studio'].includes(r.engine) ? /mlx/i.test(`${r.q} ${r.model}`) ? 'mlx' : gguf(r.q) ? 'llama.cpp' : r.engine : r.engine;
+/** The engine in the open tables is free text, such as "llama.cpp b13016 (Vulkan)" or "vLLM TP2, NVLink, 1 stream". */
+const NAMED = [[/\bbasalt\b/i, 'basalt'], [/\bstrata\b/i, 'strata'], [/tensorfold/i, 'tensorfold'], [/\bo?mlx\b/i, 'mlx'], [/llama\.cpp|llama-(server|bench)|lm studio|ollama/i, 'llama.cpp'], [/\bvllm\b/i, 'vllm'], [/sglang/i, 'sglang']];
+/** Mistral 5 runs on vLLM only in Mistral's own build of it, so for those two models that build is the ordinary one. */
+const OFFICIAL = { 'mistral-5-nano': /\(?\bMistral NemoChonk fork\b( [0-9a-f]{8})?\)?/i, 'mistral-5-flash': /\(?\bMistral NemoChonk fork\b( [0-9a-f]{8})?\)?/i };
+/** What the open tables add to the words above: engines built on llama.cpp or MLX, and unmerged or altered builds. */
+const ODD3 = [[/capy|seppia|qengine|ninfer|loculus|exllama|splash|\bmaya\b|xolotl|\bbnk\b|chonkengine|gufo|hipfire|infernix|moeshift|engramhalo|rapid-mlx|mtplx|muse-inference|qwen4_fast|glimmer-turbo|open-jet|dwarfstar/i, 'another engine'], [/\bPR ?#\d+|\bfork\b|\bpatch|\bbranch\b|\bimage\b(?=[^.]*patch)|\boverlay|\bcustom\b|\bpatched\b|ringside|tf1214p|sm_?\d+ (patch|port)/i, 'a changed build of the engine'], [/stream(ing|ed) experts|expert stream|two different|\+ ?(RTX|RX|Arc)/i, 'two different cards or experts streamed']];
+/** People who test what they make or sell. Their figures are shown as published by them, and only where nobody else ran it. */
+const MAKERS = { jundot: 'the maker of oMLX', ashhart: 'the maker of TensorFold', 'mia-ai.net': "Mia's AI Lab", 'miaai-lab': "Mia's AI Lab", 'machinelearning.apple.com': 'Apple', 'unsloth.ai': 'Unsloth', geekom: 'GEEKOM', angelslim: 'Tencent', visualinference: 'VisualInference', incoai: 'Inco AI', avifenesh: 'the maker of the file' };
 /** Two Sparks joined by a cable arrive as one machine with 256 GB. */
 const sparks = r => /gb10|spark/i.test(`${r.chip} ${r.gpu}`) && r.uma > 128 ? { ...r, n: Math.round(r.uma / 128), uma: 128 } : r;
 
@@ -29,8 +37,8 @@ export function loadRuns(rd, { hw, cur }) {
   const all = [...cur.models, ...cur.reference], since = Object.fromEntries(all.filter(m => m.since).map(m => [m.id, m.since])), RX = all.map(m => [m, new RegExp(m.match)]), read = f => { try { return rd(f); } catch { return []; } }, left = {}, no = k => { left[k] = (left[k] ?? 0) + 1; return null; };
   const find = slug => { const [, name, gb] = /^(.*?)(?:-(\d+)gb)?$/.exec(slug), base = ALIAS[name] ?? name, u = hw.unified.find(x => x.id === base); if (u) return { u, uma: +(gb ?? u.memory.at(-1)) }; const g = hw.gpus.find(x => (x.id === `${base}-${gb}` || x.id === base) && (!gb || Math.abs(x.vram - gb) <= 1)); return g && { g }; };
   const make = (at, h, o) => ({ hw: at, cls: h.u ? 'UNIFIED' : 'DISCRETE_GPU', vram: h.g?.vram ?? null, uma: h.u ? h.uma : null, n: 1, engine: 'llama.cpp', prompt: 512, out: 128, spec: false, off: false, status: 'APPROVED', flags: '', ver: '', repo: '', ...o });
-  const uploads = read('.cache/runs.json').map(r => sparks({ ...r, engine: engineOf(r) })).filter(r => !OWN[r.engine] || !changed(r) || no(`uploads: a changed build of ${r.engine}`)).map(r => ({ ...r, url: `https://www.localmaxxing.com/en/runs/${r.id}` }));
-  const byHand = rd('data/llamacpp.json'), skip = new Set(byHand.skip.map(s => s.url)), hand = byHand.rows.map((r, i) => { const h = find(r.mem ? `${r.gpu}-${r.mem}gb` : r.gpu); if (!h) throw new Error(`llamacpp.json row ${i}: no card ${r.gpu}`); return make(r.gpu, h, { id: `hand-${i}`, user: r.url, mid: r.model, n: r.n ?? 1, q: r.q, tps: r.tps, spec: !!r.draft, off: !!r.off, src: 'hand', url: r.url, at: r.at }); });
+  const uploads = read('.cache/runs.json').map(r => sparks({ ...r, engine: engineOf(r) })).filter(r => !OWN[r.engine] || !changed(r) || no(`uploads: a changed build of ${r.engine}`)).map(r => ({ ...r, hw: r.cls === 'UNIFIED' ? chipOf(r.chip ?? r.gpu) : cardOf(hw.gpus, r)?.id, url: `https://www.localmaxxing.com/en/runs/${r.id}` }));
+  const byHand = rd('data/by-hand.json'), skip = new Set(byHand.skip.map(s => s.url)), hand = byHand.rows.map((r, i) => { const h = find(r.mem ? `${r.gpu}-${r.mem}gb` : r.gpu); if (!h) throw new Error(`by-hand.json row ${i}: no card ${r.gpu}`); return make(r.gpu, h, { id: `hand-${i}`, user: r.person ? `hand ${r.person}` : r.url, mid: r.model, engine: r.engine ?? 'llama.cpp', prompt: r.prompt ?? 512, n: r.n ?? 1, q: r.q, tps: r.tps, spec: !!r.draft, off: !!r.off, src: 'hand', url: r.url, at: r.at }); });
   const CHIPS = { gfx1151: 'strix-halo-128gb', gfx1201: 'r9700' }; // the llama.cpp team's two test machines
   const team = read('.cache/ggml.json').map((r, i) => { const h = find(CHIPS[r.chip]); return make((h.u ?? h.g).id, h, { id: `ggml-${i}`, user: 'ggml-org', mid: r.model, q: r.q, tps: r.tps, src: 'ggml', url: 'https://huggingface.co/buckets/ggml-org/install.sh-benches-data', at: r.at }); });
   const speed = read('.cache/llmspeed.json').map(r => {
@@ -41,7 +49,7 @@ export function loadRuns(rd, { hw, cur }) {
   const bits = q => /^STQ_P1_N(\d+)$/.test(q) ? `${RegExp.$1 / 16} bpw` : /EXL3-([\d.]+)$/.test(q) ? `${RegExp.$1} bpw` : q;
   const club = read('.cache/basalt.json').map(r => {
     const m = cur.models.find(m => r.model.toLowerCase().startsWith(m.id)), g = r.gpus[0], spark = g?.name === 'GB10'; if (!m) return null; if (r.gpus.length > 2) return no('Basalt list: 3+ cards'); if (r.gpus.some(x => x.name !== g.name)) return no('Basalt list: two different cards'); if (!(r.decode_conv_tps > 0)) return no('Basalt list: no chat speed'); if (!bitsOf(bits(r.quant))) return no('Basalt list: version not stated');
-    return { ...make(undefined, spark ? { u: 1, uma: 128 } : { g: { vram: g.vram_gib } }, { id: r.path, user: `basalt ${r.submitter}`, mid: m.id, gpu: g.name, chip: spark ? 'GB10' : null, n: r.gpus.length, engine: 'basalt', q: bits(r.quant), tps: r.decode_conv_tps, spec: true, src: 'basalt', url: `https://github.com/jesdga95/basalt/blob/main/${r.path}`, at: r.date }), prose: r.decode_prose_tps, structured: r.decode_struct_tps };
+    return { ...make(spark ? 'dgx-spark' : cardOf(hw.gpus, { gpu: g.name, vram: g.vram_gib })?.id, spark ? { u: 1, uma: 128 } : { g: { vram: g.vram_gib } }, { id: r.path, user: `basalt ${r.submitter}`, mid: m.id, gpu: g.name, chip: spark ? 'GB10' : null, n: r.gpus.length, engine: 'basalt', q: bits(r.quant), tps: r.decode_conv_tps, spec: true, src: 'basalt', url: `https://github.com/jesdga95/basalt/blob/main/${r.path}`, at: r.date }), prose: r.decode_prose_tps, structured: r.decode_struct_tps };
   }).filter(Boolean);
   // oMLX's public list: the app runs one test, a prompt of 1,024 tokens, mostly code, and sends the result. On a novel instead, 18 matching setups ran at 1.02 times the speed, so both count. No names, so one kind of Mac counts as one person, however many runs it sent.
   const macs = read('.cache/omlx.json').map(r => {
@@ -59,10 +67,17 @@ export function loadRuns(rd, { hw, cur }) {
     return make(id, h, { engine, id: r.url, user: `post ${r.hardware_slug} ${r.reported_on}`, mid, n: r.gpu_count, q: r.quant, tps: r.generation_tokens_per_second, spec: r.run_kind === 'speculative' || engine === 'basalt' && r.run_kind !== 'plain', // Basalt drafts unless told not to
       off: r.run_kind === 'offloaded' || IN_RAM.test(text), src: 'posts', url: r.url, at: r.reported_on });
   }).filter(Boolean);
+  // Tables published under an open licence. The same people often upload elsewhere too; measure.mjs drops what turns out to be a copy.
+  const tables = read('.cache/open.json').map(r => {
+    const name = r.model.toLowerCase().replace(/[\s_]+/g, '-'), m = RX.find(([, x]) => x.test(name))?.[0]; if (!m) return null; if (OTHER.test(`${r.model} ${r.q}`)) return no('open tables: another size or a changed network');
+    const engine = NAMED.find(([x]) => x.test(r.engine))?.[1], said = `${r.engine} ${r.note}`.replace(OFFICIAL[m.id] ?? /^\b$/, ' '), odd = [...ODD3.slice(0, 1), ...ODD, ...ODD3.slice(1), ...(engine === 'llama.cpp' ? [] : ODD2)].find(([x]) => x.test(said)); if (odd) return no(`open tables: ${odd[1]}`); if (!engine) return no('open tables: another engine'); if (OFFICIAL[m.id] && engine === 'vllm' && /trunk/i.test(r.q) && !/\(stock\)/i.test(r.q)) return no('open tables: a changed build of the engine');
+    const h = machineIn(hw, r.hw, r); if (!h) return no('open tables: card not listed, or two different ones'); if (h.n > 2) return no('open tables: 3+ cards'); if (!bitsOf(r.q)) return no('open tables: version not stated'); if (foreign(engine, r.q)) return no('open tables: a changed build of the engine'); if (r.prompt > 16384) return no('open tables: a very long prompt'); if (engine === 'basalt' && !ids.includes(h.id)) return no('open tables: Basalt on a card it does not support, so a changed build');
+    return make(h.id, h.unified ? { u: 1, uma: h.mem } : { g: { vram: h.mem } }, { engine, id: r.id, user: `${r.src} ${r.user}`, mid: m.id, n: h.n, q: r.q, tps: r.tps, prompt: r.prompt || 512, spec: r.spec ?? (engine === 'basalt' || engine === 'tensorfold'), maker: MAKERS[r.user], off: !!r.off || IN_RAM.test(said) || /\b(offload|experts? (on|in) (the )?(cpu|ram)|cpu-moe|ram experts)/i.test(said), peak: r.peak ?? null, src: 'open', from: r.src, url: r.url, at: r.at ?? '2026-12-01' });
+  }).filter(Boolean);
   // One post can reach us twice. The hand-checked copy wins, then the first report.
   const key = r => [r.engine, r.mid, r.hw, r.n, r.spec, r.off, tierOf(r.q)].join('|'), seen = new Map(hand.map(r => [r.id, r])), same = (a, b) => key(a) === key(b) && Math.abs(a.tps / b.tps - 1) < 0.005;
   for (const r of posts) if ([...seen.values()].some(s => same(s, r))) no('posts: seen twice'); else seen.set(r.id, r);
   const mid = r => r.mid ?? RX.find(([, x]) => x.test(`${r.model} ${r.name ?? ''}`.toLowerCase()))?.[0].id;
-  const runs = [...uploads, ...seen.values(), ...team, ...speed, ...club, ...macs].filter(r => { const s = r.engine === 'llama.cpp' && r.src !== 'hand' && since[mid(r)]; return !s || r.at >= s || no('older than the llama.cpp build that fixed its speed'); });
+  const runs = [...uploads, ...seen.values(), ...team, ...speed, ...club, ...macs, ...tables].filter(r => { const s = r.engine === 'llama.cpp' && r.src !== 'hand' && since[mid(r)]; return !s || r.at >= s || no('older than the llama.cpp build that fixed its speed'); });
   return { runs, left };
 }

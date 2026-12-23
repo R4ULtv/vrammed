@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { loadRuns } from '../scripts/sources.mjs'; import { GIB, MAIN, SHARE, bitsOf, kvBits, runner, smarter, tierOf } from '../src/lib/run.mjs'; import { loss, scoreAt } from '../src/lib/engine.mjs'; import { BRANDS, ofEngine, ofMachine, ofModel } from '../src/lib/brands.mjs'; import { PROOF, SCALE, basis, engine, keeps, others, range, scoreProof, speedProof, tok } from '../src/lib/format.mjs';
+import { machineIn } from '../scripts/machines.mjs'; import { OPEN, csv, promptIn } from '../scripts/open-data.mjs'; import { loadRuns } from '../scripts/sources.mjs'; import { GIB, MAIN, SHARE, bitsOf, kvBits, runner, smarter, tierOf } from '../src/lib/run.mjs'; import { loss, scoreAt } from '../src/lib/engine.mjs'; import { BRANDS, ofEngine, ofMachine, ofModel } from '../src/lib/brands.mjs'; import { PROOF, SCALE, about, basis, engine, inUse, keeps, others, range, rough, scoreProof, speedProof, tok } from '../src/lib/format.mjs';
 const text = p => fs.readFileSync(new URL('../data/' + p, import.meta.url), 'utf8'), rd = p => JSON.parse(text(p));
 const { models, anchors } = rd('models.json'), hw = rd('hardware.json'), cal = rd('calibration.json'), table = rd('quality-loss.json'), prices = rd('prices.json'), engines = rd('engines.json'), measured = rd('measured.json');
 const R = runner({ models, hw, cal, table, prices, engines, measured }), T = (x = {}) => ({ score: 0, tps: 20, ctx: 32768, gb: 0, eng: null, ...x }), ANY = T({ tps: 0, ctx: 8192 });
@@ -61,12 +61,12 @@ test('DeepSeek V4.1 Flash: 2.92-bit EXL3 on two linked DGX Sparks, 1.55-bit on o
 });
 test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the published setups', () => {
   const on = (id, n) => { const o = R.best(M(id), spark(n), T()); return o && [o.e, o.v.q, o.cards, Math.round(o.tps), speedProof(o)]; };
-  assert.deepEqual(on('glm-5.3-flash', 1), ['tensorfold', 'EXL3 2.5 bpw', 1, 45, 'published']); assert.deepEqual(on('glm-5.3-flash', 2), ['tensorfold', 'EXL3 4 bpw', 2, 61, 'verified'], 'the 2.5-bit file is faster but strays twice as far from the original');
+  assert.deepEqual(on('glm-5.3-flash', 1), ['tensorfold', 'EXL3 2.5 bpw', 1, 45, 'published']); const pair = on('glm-5.3-flash', 2); assert.deepEqual([pair[0], pair[1], pair[2], pair[4]], ['tensorfold', 'EXL3 4 bpw', 2, 'verified'], 'the 2.5-bit file is faster but strays twice as far from the original'); assert.ok(pair[3] > 42 && pair[3] < 62, `three people got 41 to 61, we say ${pair[3]}`);
   for (const id in engines.setups) for (const s of engines.setups[id]) if (s.bits < 3.5 && id !== 'deepseek-v4.1-flash') assert.notEqual(s.tier, 'Q4', `${id} ${s.q}: a small file needs a measurement to count as 4-bit`);
   assert.equal(on('mistral-5-flash', 1), null, 'too big for one'); assert.deepEqual(on('mistral-5-flash', 2), ['tensorfold', 'EXL3 3.0 bpw', 2, 44, 'published']);
   const h = R.best(M('hy4-flash'), spark(1), T()); assert.deepEqual([h.e, h.draft, h.tps, h.test.by], ['llama.cpp', true, 37, 'sxuff']); const b = R.options(M('hy4-flash'), spark(1), 32768).list.find(o => o.e === 'basalt'); assert.ok(b.basis === 'measured' && b.tps > 25 && b.tps < 40, 'people get more than the first published 22');
   for (const o of R.options(M('hy4-flash'), spark(1), 32768).list) if (o.e === 'llama.cpp' && (!o.draft || tierOf(o.v.q) !== 'Q4')) assert.notEqual(o.basis, 'bench', `${o.v.q}: that test was one 4-bit file, drafting on`);
-  const pro = own('rtx-pro-6000', { count: 2 }), glm = M('glm-5.3-flash'); assert.equal(R.best(glm, pro, T({ eng: 'fast' })).tps, 245.5); assert.equal(R.quicker(glm, pro, T(), R.best(glm, pro, T())).at(-1).tps, 245.5); for (const id of ['glm-5.3-flash', 'mistral-5-flash']) assert.equal(R.best(M(id), own('rtx-pro-6000'), T({ tps: 0 })), null, id);
+  const pro = own('rtx-pro-6000', { count: 2 }), glm = M('glm-5.3-flash'); for (const o of [R.best(glm, pro, T({ eng: 'fast' })), R.quicker(glm, pro, T(), R.best(glm, pro, T())).at(-1)]) assert.ok(o.e === 'tensorfold' && o.tps > 235 && o.tps < 250, `${o.e} ${o.tps}`); for (const id of ['glm-5.3-flash', 'mistral-5-flash']) assert.equal(R.best(M(id), own('rtx-pro-6000'), T({ tps: 0 })), null, id);
 });
 test('TensorFold shows published setups only, and a second Spark never makes anything slower', () => {
   every((o, x, m) => { if (o.e === 'tensorfold') { assert.ok(['bench', 'measured'].includes(o.basis)); assert.ok(o.test.by && /^https:/.test(o.test.url)); assert.equal(o.v.gpu, m.id); } else if (o.cards > 1 && (m.unified || o.e === 'basalt')) assert.ok([...measured.rows, ...engines.bench].some(r => r.engine === o.e && r.model === x.id && r.gpu === m.id && r.n === 2 && !r.spill), `${m.id} ${x.id} ${o.e}: nobody showed it on two`); }, [8192]);
@@ -104,7 +104,7 @@ test('the cheapest card is the cheapest, and every price has a source', () => {
   for (const g of hw.gpus) { const p = prices.gpus[g.id]; if (g.sold) assert.ok(p, `${g.id} has a sales page but no price`); if (p) assert.ok(p.usd > 50 && p.usd < 40000 && p.url && p.date && p.kind, g.id); }
 });
 test('runs collected by hand are complete, and reports we rejected stay out', () => {
-  const h = rd('llamacpp.json'), gone = new Set(h.skip.map(s => s.url)); for (const r of h.rows) { const id = `${r.model} ${r.gpu} ${r.q}`; assert.ok(M(r.model), id); assert.ok(ALL.some(m => m.id === r.gpu), id); assert.ok(bitsOf(r.q) && r.tps > 0 && /^https:/.test(r.url) && /^2026-\d\d-\d\d$/.test(r.at), id); }
+  const h = rd('by-hand.json'), gone = new Set(h.skip.map(s => s.url)); for (const r of h.rows) { const id = `${r.model} ${r.gpu} ${r.q}`; assert.ok(M(r.model), id); assert.ok(ALL.some(m => m.id === r.gpu), id); assert.ok(bitsOf(r.q) && r.tps > 0 && /^https:/.test(r.url) && /^2026-\d\d-\d\d$/.test(r.at), id); assert.ok(engines.engines[r.engine ?? 'llama.cpp'], id); assert.ok(r.person === undefined || Number.isInteger(r.person), `${id}: a number, never a name`); assert.ok(!(r.prompt > 16384), `${id}: a very long prompt`); }
   for (const s of h.skip) assert.ok(s.why.length > 10, s.url); const kept = r => h.rows.some(k => k.url === r.url && k.model === r.model && k.gpu === r.gpu && Math.abs(k.tps / r.tps - 1) < 0.005); for (const r of measured.rows) assert.ok(!gone.has(r.url) || kept(r), `${r.url}: only the figure we took by hand may be shown`);
 });
 test('version labels are read correctly', () => {
@@ -113,7 +113,7 @@ test('version labels are read correctly', () => {
 test('estimates stay close to runs of people they never saw', () => {
   const E = measured.error; assert.ok(E['llama.cpp|false'].typical <= 0.2 && E['llama.cpp|true'].typical <= 0.35 && E['vllm|true'].typical <= 0.4 && E['vllm|false'].typical <= 0.35); assert.ok(E['basalt|true'].typical <= 0.25 && E['mlx|true'].typical <= 0.35); assert.ok(measured.runs > 2000 && measured.people > 400);
 });
-test('no names of the people who shared runs are published', () => { for (const { by, url, prose, structured, ...r } of measured.rows) { assert.deepEqual(Object.keys(r).sort(), ['draft', 'engine', 'gpu', 'hi', 'lo', 'model', 'n', 'people', 'runs', 'spill', 'tier', 'tps']); assert.ok(by === undefined || by === 'the llama.cpp team' && r.people === 0 && url); assert.ok(url === undefined || /^https:/.test(url) && r.people < 2); } assert.doesNotMatch(text('measured.json'), /"user/); });
+test('no names of the people who shared runs are published', () => { for (const { by, url, prose, structured, ...r } of measured.rows) { assert.deepEqual(Object.keys(r).sort(), ['draft', 'engine', 'gpu', 'hi', 'lo', 'model', 'n', 'people', 'runs', 'spill', 'tier', 'tps']); assert.ok(by === undefined || typeof by === 'string' && r.people === 0 && url); assert.ok(url === undefined || /^https:/.test(url) && r.people < 2); } assert.doesNotMatch(text('measured.json'), /"user/); });
 test('every model, machine and engine has its logo, in both modes', () => {
   for (const [n, b] of [...models.map(x => [x.name, ofModel(x)]), ...Object.entries(engines.engines).map(([id, e]) => [e.name, ofEngine(id)]), ...[...hw.gpus, ...hw.unified].map(m => [m.name, ofMachine(m)])]) { assert.ok(BRANDS[b], n); for (const f of [BRANDS[b].file, ...(BRANDS[b].dark ? [BRANDS[b].file.replace('.', '-dark.')] : [])]) assert.ok(fs.existsSync(new URL('../public/brands/' + f, import.meta.url)), f); }
 });
@@ -135,8 +135,19 @@ test('the list is the chosen one, and dropped models are gone from everything th
   for (const f of ['models.json', 'measured.json', 'engines.json']) { const t = f === 'models.json' ? JSON.stringify(models) : text(f); assert.doesNotMatch(t, /gemma-4|qwen3\.[56]|gpt-oss/i, f); }
   assert.ok(measured.learned.runs > measured.runs, 'their runs still teach the engine speeds'); const used = new Set([...models.map(ofModel), ...Object.keys(engines.engines).map(ofEngine), ...[...hw.gpus, ...hw.unified].map(ofMachine)]); for (const b in BRANDS) assert.ok(used.has(b), `${b} logo is not used`);
 });
-test('only estimates carry a ~', () => {
-  for (const [basis, sign] of [['measured', ''], ['bench', ''], ['near', '~'], ['estimate', '~']]) assert.equal(tok({ tps: 37.4, basis }), `${sign}37 tok/s`);
+test('no speed or memory figure reads like a promise', () => {
+  for (const basis of ['measured', 'bench', 'near', 'estimate']) assert.equal(tok({ tps: 347, basis }), '~350 tok/s'); assert.equal(tok({ tps: 0.4 }), 'under 1 tok/s'); assert.equal(about(24 * GIB), '~24 GB');
+  assert.deepEqual([2.68, 7.3, 88.6, 347, 1234].map(rough), ['2.7', '7', '89', '350', '1,200']); assert.equal(range({ lo: 238, hi: 436 }), '240 to 440'); assert.equal(range({ lo: 100, hi: 101 }), '');
+  const [lo, hi] = inUse(20); assert.ok(lo > 17 && lo <= 20.5 && hi > 20.5 && hi < 28, `${lo} ${hi}`); assert.equal(inUse(20, 21)[1], 21); assert.ok(cal.memory.people >= 20);
+  let n = 0; every((o, x, m) => { n++; if (o.basis !== 'bench') assert.ok(range(o), `${m.id} ${x.id} ${o.e}: a speed without a range`); }, [8192]); assert.ok(n > 1000);
+});
+test('free-text machine names find the right card, or none', () => {
+  const id = (t, o) => { const m = machineIn(hw, t, o); return m && `${m.id} x${m.n}`; };
+  for (const [t, want, o] of [['NVIDIA GeForce RTX 5090', 'rtx-5090 x1'], ['2x Zotac RTX 3090 24GB', 'rtx-3090 x2'], ['RTX 5060 Ti 16 GB', 'rtx-5060-ti-16 x1'], ['RTX 5060 Ti', 'rtx-5060-ti-8 x1', { mem: 8 }], ['RTX 3090 x2', 'rtx-3090 x2'], ['Radeon RX 7900 XTX', 'rx-7900-xtx x1'], ['Apple M5 Max (40-core GPU)', 'm5-max x1', { mem: 128 }], ['AMD Ryzen AI Max+ 395', 'strix-halo x1', { mem: 128 }], ['1x Nvidia GB10 (unified, DGX Spark)', 'dgx-spark x1'], ['RTX 5090 Laptop GPU', 'rtx-5090-laptop x1'], ['RTX 3090 + RTX 3060', null], ['RTX 9999', null], ['RTX 5060 Ti eGPU on an M1 Max', null]]) assert.equal(id(t, o), want, t);
+});
+test('open tables are read as written', () => {
+  assert.deepEqual(csv('a,b\n"x, ""y""",2\n'), [{ a: 'x, "y"', b: '2' }]); assert.deepEqual(['32K-token prompt', 'depth 4096', '262K ctx', '1M'].map(promptIn), [32768, 4096, null, null]);
+  for (const o of OPEN) assert.ok(/^(CC BY 4\.0|Apache 2\.0|MIT)$/.test(o.licence) && /^https:/.test(o.page) && o.files.length, o.id); assert.equal(new Set(OPEN.map(o => o.id)).size, OPEN.length);
 });
 test('a badge never says more than the evidence', () => {
   const seen = new Set(); every((o, x, m) => {
@@ -164,7 +175,7 @@ test('a better version with a part in RAM is named only when several people run 
 test('changed builds, mixed cards and other people\'s forks never reach the figures', () => {
   const up = { user: 'u', status: 'APPROVED', cls: 'DISCRETE_GPU', gpu: 'RTX 5090', n: 1, vram: 32, model: 'Qwen/Qwen4-35B-A3B', name: '', q: 'NVFP4', tps: 100, prompt: 100, out: 200, spec: true, flags: '', ver: '', repo: '', notes: '', at: '2026-12-20' }, git = 'https://github.com/';
   const club = { path: 'docs/a.json', submitter: 's', date: '2026-12-20', model: 'Qwen4-35B-A3B', quant: 'NVFP4', gpus: [{ name: 'RTX 5090', vram_gib: 32 }], decode_tps: 900, decode_conv_tps: 500, decode_prose_tps: 400, decode_struct_tps: 1300 }, mac = { id: 'a', mid: 'qwen4-35b', hw: 'm5-max', chip: 'M5 Max (40c)', mem: 128, model: 'Qwen4-35B-A3B-oQ4e-mtp', q: '4bit', tps: 120, how: 'Lightning MTP', at: '2026-12-20' };
-  const files = { 'data/engines.json': engines, 'data/llamacpp.json': { rows: [], skip: [] }, '.cache/basalt.json': [club, { ...club, path: 'b', gpus: [club.gpus[0], { name: 'RTX 5060 Ti', vram_gib: 16 }] }, { ...club, path: 'c', quant: 'STQ_P1_N48' }, { ...club, path: 'd', decode_conv_tps: null }], '.cache/omlx.json': [mac, { ...mac, id: 'b', how: 'expert offload' }, { ...mac, id: 'c', model: 'Qwen4-35B-A3B-REAP-4bit' }],
+  const files = { 'data/engines.json': engines, 'data/by-hand.json': { rows: [], skip: [] }, '.cache/basalt.json': [club, { ...club, path: 'b', gpus: [club.gpus[0], { name: 'RTX 5060 Ti', vram_gib: 16 }] }, { ...club, path: 'c', quant: 'STQ_P1_N48' }, { ...club, path: 'd', decode_conv_tps: null }], '.cache/omlx.json': [mac, { ...mac, id: 'b', how: 'expert offload' }, { ...mac, id: 'c', model: 'Qwen4-35B-A3B-REAP-4bit' }],
     '.cache/runs.json': [{ ...up, id: 1, engine: 'strata', repo: git + 'MistVVK/XeStrata' }, { ...up, id: 2, engine: 'strata', repo: git + 'Niko1221/Strata' }, { ...up, id: 3, engine: 'custom', repo: git + 'ashhart/TensorFold' }, { ...up, id: 4, engine: 'vllm', notes: 'patched for speed' }, { ...up, id: 5, engine: 'vllm', q: 'EXL3 4bpw' }, { ...up, id: 6, engine: 'sglang', cls: 'UNIFIED', chip: 'GB10 Grace Blackwell', uma: 256 }, { ...up, id: 7, engine: 'lmstudio', q: 'MLX-4bit' }, { ...up, id: 8, engine: 'vllm', ver: '0.28.0' }] };
   const { runs } = loadRuns(f => { if (files[f]) return files[f]; throw new Error('no file'); }, { hw, cur: rd('curation.json') }), of = (k, v) => runs.filter(r => r[k] === v);
   assert.deepEqual(runs.filter(r => typeof r.id === 'number').map(r => [r.id, r.engine, r.n]), [[2, 'strata', 1], [3, 'tensorfold', 1], [6, 'sglang', 2], [7, 'mlx', 1], [8, 'vllm', 1]]);

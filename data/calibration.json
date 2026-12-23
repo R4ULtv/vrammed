@@ -12,157 +12,170 @@
  "osRam": 4,
  "speed": {
   "llama.cpp:nvidia": {
-   "eff": 0.88,
-   "dense": 0.0035,
-   "moe": 0.0035,
-   "setups": 159
+   "eff": 0.86,
+   "dense": 0.0025,
+   "moe": 0.0025,
+   "setups": 279
   },
   "llama.cpp:amd": {
-   "eff": 0.92,
-   "dense": 0.0035,
+   "eff": 0.88,
+   "dense": 0.003,
    "moe": 0.0045,
-   "setups": 83
+   "setups": 91
   },
   "llama.cpp:apple": {
    "eff": 1,
    "dense": 0.0155,
-   "moe": 0.0055,
-   "setups": 42
+   "moe": 0.005,
+   "setups": 53
   },
   "llama.cpp:amd-apu": {
-   "eff": 0.86,
-   "dense": 0.003,
-   "moe": 0.0045,
-   "setups": 77
+   "eff": 0.84,
+   "dense": 0.0025,
+   "moe": 0.004,
+   "setups": 82
   },
   "vllm:nvidia": {
-   "eff": 0.98,
+   "eff": 0.96,
    "dense": 0.002,
    "moe": 0.002,
-   "setups": 21
+   "setups": 24
   },
   "llama.cpp:intel": {
-   "eff": 0.86,
-   "dense": 0.011,
-   "moe": 0.0095,
-   "setups": 30
+   "eff": 0.74,
+   "dense": 0.0035,
+   "moe": 0.009,
+   "setups": 37
   },
   "vllm:intel": {
-   "eff": 0.52,
-   "dense": 0.0195,
-   "moe": 0.003,
-   "setups": 7
+   "eff": 0.54,
+   "dense": 0.02,
+   "moe": 0,
+   "setups": 8
   },
   "vllm:nvidia-uma": {
-   "eff": 0.9,
-   "dense": 0.0155,
+   "eff": 0.84,
+   "dense": 0.002,
    "moe": 0,
-   "setups": 10
+   "setups": 22
   },
   "llama.cpp:nvidia-uma": {
-   "eff": 0.88,
-   "dense": 0.0035,
-   "moe": 0.0035,
-   "setups": 0
+   "eff": 0.72,
+   "dense": 0.0025,
+   "moe": 0.0085,
+   "setups": 7
   },
   "vllm:amd": {
-   "eff": 0.98,
+   "eff": 0.96,
    "dense": 0.002,
    "moe": 0.002,
    "setups": 0
   }
  },
- "ramEff": 0.85,
+ "ramEff": 0.82,
  "ssdEff": 0.5,
  "handoff": 0.0009,
  "error": {
   "llama.cpp:dense": {
-   "setups": 200,
-   "people": 79,
-   "bias": 1,
-   "typical": 0.11,
-   "within25": 0.81,
+   "setups": 289,
+   "people": 100,
+   "bias": 1.01,
+   "typical": 0.12,
+   "within25": 0.83,
    "range": [
-    0.73,
-    1.21
+    0.76,
+    1.2
    ]
   },
   "llama.cpp:moe": {
-   "setups": 72,
-   "people": 44,
-   "bias": 0.96,
-   "typical": 0.28,
-   "within25": 0.48,
+   "setups": 118,
+   "people": 58,
+   "bias": 0.97,
+   "typical": 0.27,
+   "within25": 0.47,
    "range": [
-    0.64,
-    1.6
+    0.62,
+    1.67
    ]
   },
   "llama.cpp:split": {
    "setups": 29,
    "people": 9,
-   "bias": 1.1,
-   "typical": 0.24,
-   "within25": 0.53,
+   "bias": 1.11,
+   "typical": 0.25,
+   "within25": 0.49,
    "range": [
     0.4,
-    1.4
+    1.39
    ]
   },
   "unified": {
-   "setups": 132,
-   "people": 39,
+   "setups": 164,
+   "people": 60,
    "bias": 1,
-   "typical": 0.08,
-   "within25": 0.78,
+   "typical": 0.09,
+   "within25": 0.76,
    "range": [
-    0.59,
+    0.56,
     1.18
    ]
   },
   "vllm:dense": {
-   "setups": 11,
-   "people": 8,
-   "bias": 0.99,
-   "typical": 0.14,
+   "setups": 13,
+   "people": 10,
+   "bias": 0.98,
+   "typical": 0.17,
    "within25": 0.76,
    "range": [
-    0.66,
-    1.2
+    0.68,
+    1.27
    ]
   },
   "vllm:moe": {
-   "setups": 17,
-   "people": 10,
-   "bias": 1.14,
-   "typical": 0.24,
-   "within25": 0.53,
+   "setups": 19,
+   "people": 12,
+   "bias": 1.08,
+   "typical": 0.25,
+   "within25": 0.51,
    "range": [
     0.29,
     1.45
    ]
   },
   "llama.cpp:two": {
-   "setups": 30,
-   "people": 18,
-   "bias": 1,
+   "setups": 39,
+   "people": 22,
+   "bias": 1.05,
    "typical": 0.15,
-   "within25": 0.69,
+   "within25": 0.7,
    "range": [
     0.74,
-    1.51
+    1.35
    ]
   }
  },
  "source": {
-  "runsRead": 8250,
-  "runsUsed": 775,
-  "setups": 461,
-  "people": 151,
+  "runsRead": 9122,
+  "runsUsed": 977,
+  "setups": 632,
+  "people": 204,
   "droppedTooFast": 29,
-  "fit": 1021,
-  "fitOf": 1045,
+  "fit": 1280,
+  "fitOf": 1311,
   "date": "2026-12-23",
   "method": "8-fold, held out by person, 6 splits"
+ },
+ "memory": {
+  "people": 25,
+  "runs": 135,
+  "typical": 1.02,
+  "range": [
+   0.96,
+   1.25
+  ],
+  "half": [
+   0.98,
+   1.2
+  ]
  }
 }

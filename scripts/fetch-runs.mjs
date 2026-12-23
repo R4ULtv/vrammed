@@ -1,6 +1,6 @@
 // Downloads every public run we can use into .cache/ (kept out of git: some sources state no reuse licence). About two minutes, all sources side by side; the first time about ten, to read each llamaperf report.
-// A source that does not answer keeps the copy already saved. Usage: node scripts/fetch-runs.mjs [localmaxxing] [llamaperf] [ggml] [llmspeed] [basalt] [omlx] [summaries] [engines]
-import fs from 'node:fs';
+// A source that does not answer keeps the copy already saved. Usage: node scripts/fetch-runs.mjs [localmaxxing] [llamaperf] [ggml] [llmspeed] [basalt] [omlx] [open] [summaries] [engines]
+import fs from 'node:fs'; import { OPEN, open as readTable } from './open-data.mjs';
 const root = new URL('../', import.meta.url), cur = JSON.parse(fs.readFileSync(new URL('data/curation.json', root), 'utf8')), models = [...cur.models, ...cur.reference], only = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms)), get = async (u, o) => { const r = await fetch(u, { signal: AbortSignal.timeout(20000), ...o }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
 fs.mkdirSync(new URL('.cache/', root), { recursive: true });
@@ -72,5 +72,12 @@ async function omlx() {
   if (jobs.length) throw new Error(`${jobs.length} pages missing, last answer: ${last}`); return save('omlx', [...out.values()]);
 }
 
-const all = { localmaxxing, llamaperf, ggml, llmspeed, basalt, omlx, ...(only.includes('engines') ? { engines: () => engines() } : {}), ...(only.includes('summaries') ? { summaries: () => summaries(JSON.parse(fs.readFileSync(new URL('.cache/llamaperf.json', root), 'utf8'))) } : {}) }, res = await Promise.allSettled(Object.entries(all).filter(([k]) => !only.length || only.includes(k)).map(async ([k, f]) => { try { console.log(k, await f()); } catch (e) { console.error(`${k} failed (${e.message}), kept the saved copy`); throw e; } }));
+/** Tables published under an open licence, listed in open-data.mjs. A publisher that does not answer, or suddenly has far fewer rows, keeps the rows already saved. */
+async function open() {
+  const f = new URL('.cache/open.json', root), old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [], failed = [];
+  const parts = await Promise.all(OPEN.map(async o => { const had = old.filter(r => r.src === o.id); try { const now = await readTable(o, get); if (now.length < had.length * 0.8) throw new Error(`only ${now.length} rows, ${had.length} before`); return now; } catch (e) { failed.push(`${o.id} (${e.message})`); return had; } }));
+  const said = save('open', parts.flat()); if (failed.length) throw new Error(`${said}, but not ${failed.join(', ')}`); return said;
+}
+
+const all = { localmaxxing, llamaperf, ggml, llmspeed, basalt, omlx, open, ...(only.includes('engines') ? { engines: () => engines() } : {}), ...(only.includes('summaries') ? { summaries: () => summaries(JSON.parse(fs.readFileSync(new URL('.cache/llamaperf.json', root), 'utf8'))) } : {}) }, res = await Promise.allSettled(Object.entries(all).filter(([k]) => !only.length || only.includes(k)).map(async ([k, f]) => { try { console.log(k, await f()); } catch (e) { console.error(`${k} failed (${e.message}), kept the saved copy`); throw e; } }));
 if (res.some(r => r.status === 'rejected')) process.exitCode = 1;

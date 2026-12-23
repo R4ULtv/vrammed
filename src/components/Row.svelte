@@ -2,7 +2,7 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import * as Collapsible from '$lib/components/ui/collapsible/index.js'; import { Badge } from '$lib/components/ui/badge/index.js';
   import Bars from './Bars.svelte'; import Brand from './Brand.svelte'; import Kinds from './Kinds.svelte'; import Lengths from './Lengths.svelte'; import MemoryBar from './MemoryBar.svelte'; import Metric from './Metric.svelte'; import Proof from './Proof.svelte'; import engines from '../../data/engines.json';
-  import { GIB, kvBits } from '../lib/run.mjs'; import { ofEngine, ofMachine, ofModel } from '../lib/brands.mjs'; import { K, SCALE, basis, engine, keeps, kinds, lengths, num, otherWay, others, pct, r0, range, preview, scoreNote, scoreProof, source, speedProof, title, tok, upTo, usd, vr } from '../lib/format.mjs';
+  import { GIB, kvBits } from '../lib/run.mjs'; import { ofEngine, ofMachine, ofModel } from '../lib/brands.mjs'; import { K, SCALE, basis, between, engine, inUse, keeps, kinds, lengths, otherWay, others, pct, r0, range, rough, preview, scoreNote, scoreProof, source, speedProof, title, tok, upTo, usd, vr } from '../lib/format.mjs';
   /** x: model, o: chosen option, m: machine, R: finder, fastest: the speed a full bar stands for. `best`: which figures are the best on the list. `price` shows what the card costs instead of assuming someone owns it. */
   let { x, o, m, R, want, fastest, best = {}, price = null } = $props();
   let open = $state(false);
@@ -12,7 +12,7 @@
   const slows = $derived(engines.long[x.id]?.find(l => l.engine === o.e)), stream = $derived(o.e === 'basalt' && !m.unified && engines.kv[x.id]?.engine === 'basalt');
   const longer = $derived(open && o.f ? lengths(x.ctx).map(ctx => { const f = R.fit(o.e, x, o.v, { ...m, count: o.cards }, ctx, o.draft), over = f.full > f.cap; return { ctx, kv: f.kv, need: f.full, over, note: !over ? 'fits' : f.no ? 'too big' : 'part in RAM' }; }) : []);
   const drafts = $derived(/drafting/.test(engine(o)) || ways.some(({ q, rest }) => [q, ...rest].some(a => /drafting/.test(engine(a)))));
-  const one = q => q.cards < (m.count ?? 1), box = g => vr(g).replace(' GB', ''), params = $derived(`${r0(x.params / 1e9)}B parameters`);
+  const one = q => q.cards < (m.count ?? 1), box = g => vr(g).replace(' GB', ''), used = $derived(o.f ? inUse(o.f.need, o.f.cap) : null), params = $derived(`${r0(x.params / 1e9)}B parameters`);
 </script>
 <li>
   <Collapsible.Root bind:open class="@container overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25">
@@ -23,11 +23,11 @@
         {#if preview(x)}<Badge variant="outline" class="mt-0.5">Preview</Badge>{/if}
       </span></span>
       <Metric label="Intelligence" best={best.smart} tone="score" value={o.score == null ? null : r0(o.score)} bar={o.score == null ? null : { value: o.score, ghost: x.score.value, max: SCALE }} proof={o.score == null ? null : scoreProof(o.loss)} note={scoreNote(x, o)} />
-      <Metric label="Speed" best={best.fast} value={num(o.tps)} unit="tok/s" bar={{ value: o.tps, max: fastest }} proof={speedProof(o)} note={basis(o)} />
+      <Metric label="Speed" best={best.fast} value={rough(o.tps)} approx unit="tok/s" bar={{ value: o.tps, lo: o.lo, hi: o.hi, max: fastest }} range={range(o) && `usually ${range(o)}`} proof={speedProof(o)} note={basis(o)} />
       {#if price}<Metric label="Price" value={usd(price)} note={m.unified ? m.count > 1 ? 'both computers' : 'whole computer' : m.count > 1 ? 'both cards' : 'card only'} />
-      {:else if o.f}<Metric label={m.unified ? 'Memory' : 'VRAM'} tone="memory" value={box(o.f.need)} unit="GB" bar={{ value: o.f.need, max: o.f.cap }} proof="calculated" note={`of ${vr(o.f.cap)} usable`} />
-      {:else}<Metric label="System RAM" tone="memory" value={o.ram > 2 ? box(o.ram) : 'Some'} unit={o.ram > 2 ? 'GB' : ''} bar={o.ram > 2 ? { value: o.ram, max: m.ram * GIB } : null} proof={o.ram > 2 ? 'calculated' : null} note={o.ram > 2 ? `of your ${m.ram} GB` : 'on top of VRAM'} />{/if}
-      {#if o.f}<Metric label="Context" tone="context" value={upTo(o.f.room, x.ctx)} bar={{ value: o.f.room, max: x.ctx }} proof="calculated" note={o.f.room >= x.ctx ? 'its maximum' : `its limit is ${K(x.ctx)}${stream ? ', rest from RAM' : ''}`} />
+      {:else if o.f}<Metric label={m.unified ? 'Memory' : 'VRAM'} tone="memory" value={box(o.f.need)} approx unit="GB" bar={{ value: o.f.need, hi: used[1], max: o.f.cap }} range={between(used[0] / GIB, used[1] / GIB) && `usually ${between(used[0] / GIB, used[1] / GIB)}`} proof="calculated" note={`of ${vr(o.f.cap)} usable`} />
+      {:else}<Metric label="System RAM" tone="memory" value={o.ram > 2 ? box(o.ram) : 'Some'} approx={o.ram > 2} unit={o.ram > 2 ? 'GB' : ''} bar={o.ram > 2 ? { value: o.ram, max: m.ram * GIB } : null} proof={o.ram > 2 ? 'calculated' : null} note={o.ram > 2 ? `of your ${m.ram} GB` : 'on top of VRAM'} />{/if}
+      {#if o.f}<Metric label="Context" tone="context" value={upTo(o.f.room, x.ctx)} approx={o.f.room < x.ctx} bar={{ value: o.f.room, max: x.ctx }} proof="calculated" note={o.f.room >= x.ctx ? 'its maximum' : `its limit is ${K(x.ctx)}${stream ? ', rest from RAM' : ''}`} />
       {:else}<Metric label="Context" value={K(x.ctx)} note="its maximum" />{/if}
       <ChevronDown class={['absolute top-5 right-4 size-4 text-muted-foreground transition-transform', open && 'rotate-180']} aria-hidden="true" />
     </Collapsible.Trigger>
@@ -37,10 +37,10 @@
           {#if o.v.needs ?? o.test?.needs}<p><b class="font-semibold">What it takes:</b> {o.v.needs ?? o.test.needs}</p>{/if}</div>
         <div class="grid gap-x-10 gap-y-8 *:min-w-0 @3xl:grid-cols-2">
           <section class="grid content-start gap-4"><h4 class="font-semibold">Speed on each engine</h4>
-            <p class="soft -mt-2 max-w-prose"><Proof kind={speedProof(o)} />{' '}{#if r0(o.lo) !== r0(o.hi)}Expect {range(o)} tok/s on {engine(o)}.{' '}{/if}{#if texts.length > 1}It depends on the text. {o.test.by ?? `${o.name}'s own test`} got (<a href={o.test.url}>source</a>):{:else if source(o)}Measured by {o.test?.by ?? 'one person'}{texts.length ? `, on ${texts[0][0].toLowerCase()}` : ''} (<a href={source(o)}>source</a>).{/if}</p>
+            <p class="soft -mt-2 max-w-prose"><Proof kind={speedProof(o)} />{' '}{#if range(o)}Most people get {range(o)} tok/s on {engine(o)}.{' '}{/if}{#if texts.length > 1}It depends on the text. {o.test.by ?? `${o.name}'s own test`} got (<a href={o.test.url}>source</a>):{:else if source(o)}Measured by {o.test?.by ?? 'one person'}{texts.length ? `, on ${texts[0][0].toLowerCase()}` : ''} (<a href={source(o)}>source</a>).{/if}</p>
             {#if texts.length > 1}<Kinds test={o.test} />{/if}
             {#each [['Common', true], ['Less common', false]] as [name, common]}{@const some = ways.filter(({ q }) => !!engines.engines[q.e].common === common)}{#if some.length}<div class="grid gap-3"><p class="text-sm font-medium text-muted-foreground">{name}</p>
-              <Bars label={`Speed of ${x.name} on ${name.toLowerCase()} engines`} max={Math.max(...ways.map(({ q }) => q.tps))} rows={some.map(({ q, rest }) => ({ brand: ofEngine(q.e), name: `${engine(q)}${one(q) ? ', on one' : ''}`, tag: shown(q) ? 'Shown above' : '', sub: `${q.v.q}, ${keeps(q)}`, proof: speedProof(q), by: basis(q), extra: rest.map(a => otherWay(a, q)).join('. '), value: q.tps, text: tok(q), on: shown(q) }))} /></div>{/if}{/each}
+              <Bars label={`Speed of ${x.name} on ${name.toLowerCase()} engines`} max={Math.max(...ways.map(({ q }) => q.hi))} rows={some.map(({ q, rest }) => ({ brand: ofEngine(q.e), name: `${engine(q)}${one(q) ? ', on one' : ''}`, tag: shown(q) ? 'Shown above' : '', sub: `${q.v.q}, ${keeps(q)}`, proof: speedProof(q), by: basis(q), extra: rest.map(a => otherWay(a, q)).join('. '), value: q.tps, lo: q.lo, hi: q.hi, range: range(q), text: tok(q), on: shown(q) }))} /></div>{/if}{/each}
             {#if top && top.kept > o.kept + 0.01}<p class="soft max-w-prose">Best quality that fits: {top.v.q} keeps {pct(top.kept)} and runs at {tok(top)} on {engine(top)}.</p>{/if}
           </section>
           <div class="grid content-start gap-8 *:min-w-0">
@@ -53,9 +53,9 @@
           <ul class="soft grid max-w-prose list-disc gap-1.5 pl-4">
             {#if !o.f}<li>The busiest experts stay in VRAM and the rest stream from RAM. Plan for {[16, 32, 48, 64, 96, 128].find(s => s >= o.ram / GIB + 4) ?? 192} GB of system RAM or more.</li>{/if}
             {#if drafts}<li>Drafting means a small helper guesses ahead. It is faster, and the text stays the same.</li>{/if}
-            {#if slows}<li>It slows down as the context fills: {slows.rows.map(([n, v]) => n === 'Short chat' ? `${v} tok/s in a short chat` : `${v} at ${n}`).join(', ')}. {slows.how} (<a href={slows.url}>source</a>).{slows.note ? ` ${slows.note}` : ''}</li>{/if}
+            {#if slows}<li>It slows down as the context fills: {slows.rows.map(([n, v]) => n === 'Short chat' ? `~${rough(v)} tok/s in a short chat` : `~${rough(v)} at ${n}`).join(', ')}. {slows.how} (<a href={slows.url}>source</a>).{slows.note ? ` ${slows.note}` : ''}</li>{/if}
             {#if o.f && note}<li>{note.text}</li>{/if}{#if o.f && kv}<li>{kv.text} <a href={kv.url}>Source</a></li>{/if}
-            <li>All speeds are for one user and a short prompt.</li>
+            <li>All speeds are for one user and a short prompt. Drivers, power limits and the text itself move them, so read each one as a range.</li>
           </ul></section>
           </div>
         </div>

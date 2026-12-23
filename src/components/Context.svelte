@@ -1,7 +1,7 @@
 <script>
   import cal from '../../data/calibration.json'; import engines from '../../data/engines.json';
   import Choice from './Choice.svelte'; import Lengths from './Lengths.svelte'; import Proof from './Proof.svelte'; import Segmented from './Segmented.svelte';
-  import { fitter } from '../lib/run.mjs'; import { K, lengths, vr } from '../lib/format.mjs';
+  import { fitter } from '../lib/run.mjs'; import { K, about, lengths } from '../lib/format.mjs';
   /** The memory a model needs at every context length, for any version. x: the model, start: the version shown first, cards: the VRAM sizes sold, for each kind of file. */
   let { x, start, cards } = $props();
   const fit = fitter({ cal, engines }), packs = engines.packs[x.id] ?? [], FULL = K(x.ctx);
@@ -19,7 +19,7 @@
     <Choice id="c-file" label="Version" class="w-full sm:w-72" groups={[['Files for llama.cpp and Strata', x.quants.map(q => [`file ${q.q}`, `${q.q}, ${q.gb.toFixed(q.gb < 10 ? 1 : 0)} GB`])], ...(packs.length ? [['Basalt', packs.map(q => [`basalt ${q.q}`, `Basalt ${q.q}, ${q.gb.toFixed(0)} GB`])]] : [])]} value={pick} onchange={p => pick = p} />
     <div class="grid gap-1.5"><span class="text-sm font-medium" id="c-bits">Context stored in</span><Segmented labelledby="c-bits" options={can.map(b => [b, `${b}-bit`])} value={bits} onchange={b => wish = b} /></div>
   </div>
-  <p class="text-lg" aria-live="polite">With all {FULL} of context it needs <b class="font-semibold whitespace-nowrap">{vr(last.need)}</b> of VRAM, <b class="font-semibold whitespace-nowrap">{vr(last.kv)}</b> of that for the context. <span class="text-muted-foreground">Every 100K tokens add <span class="whitespace-nowrap">{vr(step)}</span>.</span></p>
+  <p class="text-lg" aria-live="polite">With all {FULL} of context it needs <b class="font-semibold whitespace-nowrap">{about(last.need)}</b> of VRAM, <b class="font-semibold whitespace-nowrap">{about(last.kv)}</b> of that for the context. <span class="text-muted-foreground">Every 100K tokens add <span class="whitespace-nowrap">{about(step)}</span>.</span></p>
   <Lengths {rows} label={`VRAM for ${x.name} at each context length`} />
   <p class="soft"><Proof kind="calculated" />&ensp;{HINT[bits]}{' '}{#if flag}Start {basalt ? 'Basalt' : 'llama.cpp'} with <code class="rounded-sm bg-muted px-1 py-0.5 text-xs whitespace-nowrap text-foreground">{flag}</code>.{:else}llama.cpp does this unless told otherwise.{/if}{basalt ? '' : ' Drafting adds about 1 GB.'}</p>
 </div>
