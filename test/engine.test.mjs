@@ -1,0 +1,51 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { place, speed, loss, kept, scoreAt } from '../src/lib/engine.mjs';
+const rd = p => JSON.parse(fs.readFileSync(new URL('../data/' + p, import.meta.url), 'utf8'));
+const { models } = rd('models.json'), hw = rd('hardware.json'), cal = rd('calibration.json'), table = rd('quality-loss.json');
+const M = id => models.find(m => m.id === id), G = (id, x = {}) => ({ ...hw.gpus.find(g => g.id === id), count: 1, ram: 64, ramBw: 90, ssdBw: 0, ...x }), O = (x = {}) => ({ engine: 'llama.cpp', ctx: 16384, ...x }), Q = (m, q) => m.quants.find(v => v.q === q);
+
+test('every model on every machine gives sane numbers', () => {
+  for (const g of hw.gpus) for (const engine of ['llama.cpp', 'vllm']) for (const m of models) for (const v of engine === 'vllm' ? m.vllm : m.quants) {
+    const h = G(g.id), o = O({ engine }), p = place(m, v, h, o, cal); if (!p) continue; const tps = speed(m, v, p, h, o, cal);
+    assert.ok(tps > 0.1 && tps < 1500, `${g.id} ${m.id} ${v.q} ${tps}`); assert.ok(p.gpu <= p.cap + 1e-6, 'over VRAM');
+  }
+});
+test('bytes are conserved between GPU, RAM and SSD', () => {
+  for (const m of models) for (const v of m.quants) { const p = place(m, v, G('rtx-4070', { ram: 128 }), O(), cal); if (p) assert.ok(Math.abs(p.gpu + p.ram + p.ssd - (v.gb + p.kv + cal.overhead.base)) < 0.02, `${m.id} ${v.q}`); }
+});
+test('known fits', () => {
+  const m = M('qwen3.8-27b');
+  assert.equal(place(m, Q(m, 'UD-Q4_K_M'), G('rtx-3090'), O(), cal).mode, 'gpu');
+  assert.equal(place(m, Q(m, 'Q8_0'), G('rtx-3090'), O(), cal).mode, 'split');
+  assert.equal(place(m, Q(m, 'Q8_0'), G('rtx-3090', { ram: 0 }), O(), cal), null);
+  assert.equal(place(m, m.vllm.find(v => v.q === 'FP8'), G('rtx-3090'), O({ engine: 'vllm' }), cal), null, 'vLLM never spills to RAM');
+});
+test('more context, less memory left; offloading is never faster', () => {
+  const m = M('qwen4-35b'), v = Q(m, 'UD-Q4_K_M'), a = G('rtx-3090'), b = G('rtx-4070', { bw: a.bw }), s = g => { const p = place(m, v, g, O(), cal); return speed(m, v, p, g, O(), cal); };
+  assert.ok(place(m, v, a, O({ ctx: 131072 }), cal).kv > place(m, v, a, O(), cal).kv); assert.ok(s(a) > s(b));
+});
+test('SSD is only used for experts, and is slow', () => {
+  const m = M('qwen3.8-flash-next'), v = Q(m, 'UD-Q3_K_XL'), g = G('rtx-5090', { ram: 32 });
+  assert.equal(place(m, v, g, O(), cal), null); const h = { ...g, ssdBw: 6.5 }, p = place(m, v, h, O(), cal); assert.ok(p === null || p.mode === 'ssd');
+  if (p) assert.ok(speed(m, v, p, h, O(), cal) < 15);
+});
+test('compression never raises the score, and smaller models lose more', () => {
+  for (const s of table.sizes) { const t = Object.values(s.tiers); for (let i = 1; i < t.length; i++) assert.ok(t[i][1] >= t[i - 1][1]); for (const [l, m, h] of t) assert.ok(l <= m && m <= h); }
+  for (const q of ['Q8', 'Q4', 'Q2']) assert.ok(table.sizes[0].tiers[q][1] >= table.sizes[2].tiers[q][1]);
+  const n = M('mistral-5-flash'); assert.deepEqual(n.quants.map(v => loss(n, v, table).basis === 'native'), [true, false, false, false, false], 'only the version as released'); assert.equal(kept(0, 0.12), 1);
+  const d = M('deepseek-v4.1-flash'); assert.equal(loss(d, d.quants.find(v => v.q === 'UD-Q4_K_XL'), table).basis, 'native', 'released at this size'); assert.ok(loss(d, { q: 'UD-IQ1_M' }, table).mid > loss(d, { q: 'UD-Q2_K_XL' }, table).mid);
+});
+test('scores come straight from the downloaded index, and older ones say so', () => {
+  const S = rd('scores.json'), { index } = rd('models.json'); assert.equal(index, S.version); assert.equal(M('qwen4-35b').score.value, S.models['qwen4-35b'].index);
+  for (const m of models) { const s = S.models[m.id]; if (s) { assert.equal(m.score.value, s.index, m.id); assert.equal(m.score.version, S.version); assert.ok(!m.score.older); } else if (m.score) assert.ok(m.score.older && m.score.version !== S.version, m.id); }
+});
+test('an index of 24 falls to 22, 19 and 16 as losses grow', () => {
+  assert.deepEqual([0, 1, 2.5, 4].map(p => Math.round(scoreAt(24, p, table.slope))), [24, 22, 19, 16]); for (const s of [4, 24, 38]) for (const p of [0.5, 5, 14]) { const v = scoreAt(s, p, table.slope); assert.ok(v > 0 && v < s); }
+});
+// The bare formula, before the site corrects it per model and engine. Mixture-of-experts models differ most from it: 24% to 29% depending on how people are grouped. What visitors see is checked in target.test.mjs.
+test('accuracy on unseen people does not regress', () => {
+  assert.ok(cal.error['llama.cpp:dense'].typical <= 0.15); assert.ok(cal.error['llama.cpp:moe'].typical <= 0.3); assert.ok(cal.error['llama.cpp:split'].typical <= 0.3);
+});
+test('curated entries are complete', () => {
+  for (const m of models) { assert.ok(m.why && m.best && m.quants.length); if (m.score) { assert.ok(m.score.value > 0 && m.score.value < 100 && m.score.name && /^\d\.\d$/.test(m.score.version), m.id); assert.match(m.score.url, /^https:\/\/artificialanalysis\.ai\//); for (const o of m.score.other ?? []) assert.ok(o.index <= m.score.value, `${m.id}: listed under a weaker setting`); } }
+});

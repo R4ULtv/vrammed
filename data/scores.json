@@ -1,0 +1,127 @@
+{
+ "source": "https://artificialanalysis.ai",
+ "version": "5.1",
+ "read": "2026-12-23",
+ "models": {
+  "inkling-2-mini": {
+   "name": "Inkling 2 Mini",
+   "slug": "inkling-2-mini",
+   "released": "2026-11-20",
+   "index": 19,
+   "other": []
+  },
+  "muse-glimmer-1.5": {
+   "name": "Muse Glimmer 1.5 (Xhigh)",
+   "slug": "muse-glimmer-1-5",
+   "released": "2026-12-18",
+   "index": 31,
+   "other": []
+  },
+  "qwen4-35b": {
+   "name": "Qwen4 35B A3B (Xhigh)",
+   "slug": "qwen4-35b-a3b",
+   "released": "2026-12-04",
+   "index": 24,
+   "other": [
+    {
+     "name": "Qwen4 35B A3B (Non-reasoning)",
+     "index": 14
+    }
+   ]
+  },
+  "mistral-5-nano": {
+   "name": "Mistral 5 Nano (Max)",
+   "slug": "mistral-5-0-nano",
+   "released": "2026-12-17",
+   "index": 33,
+   "other": []
+  },
+  "hy4-flash": {
+   "name": "Tencent Hy4 Flash",
+   "slug": "tencent-hy4-flash",
+   "released": "2026-11-16",
+   "index": 22,
+   "other": []
+  },
+  "glm-5.3-flash": {
+   "name": "GLM-5.3-Flash (Max)",
+   "slug": "glm-5-3-flash",
+   "released": "2026-08-26",
+   "index": 26,
+   "other": []
+  },
+  "mistral-5-flash": {
+   "name": "Mistral 5 Flash (Max)",
+   "slug": "mistral-5-0-flash",
+   "released": "2026-12-17",
+   "index": 37,
+   "other": []
+  },
+  "deepseek-v4.1-flash": {
+   "name": "DeepSeek V4.1 Flash 1214 (Max)",
+   "slug": "deepseek-v4-1-flash",
+   "released": "2026-12-14",
+   "index": 38,
+   "other": [
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (High)",
+     "index": 36
+    }
+   ]
+  }
+ },
+ "anchors": [
+  {
+   "name": "Command A+",
+   "value": 6
+  },
+  {
+   "name": "GPT-6 Luna (Low)",
+   "value": 9
+  },
+  {
+   "name": "Nemotron 3.5 Super VL",
+   "value": 13
+  },
+  {
+   "name": "GPT-6 Luna (Medium)",
+   "value": 16
+  },
+  {
+   "name": "GPT-6 Luna (High)",
+   "value": 19
+  },
+  {
+   "name": "Claude Haiku 5.5 (Medium)",
+   "value": 22
+  },
+  {
+   "name": "GPT-6 Luna (Max)",
+   "value": 24
+  },
+  {
+   "name": "Claude Haiku 5.5 (High)",
+   "value": 26
+  },
+  {
+   "name": "Claude Sonnet 5.5 (Medium)",
+   "value": 28
+  },
+  {
+   "name": "Claude Haiku 5.5 (Xhigh)",
+   "value": 31
+  },
+  {
+   "name": "Claude Haiku 5.5 (Max)",
+   "value": 34
+  },
+  {
+   "name": "Muse Ember 1.1 (Max)",
+   "value": 37
+  },
+  {
+   "name": "Qwen4 Max",
+   "value": 39
+  }
+ ]
+}

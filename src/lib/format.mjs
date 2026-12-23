@@ -1,0 +1,44 @@
+import { GIB } from './run.mjs';
+export const r0 = x => Math.round(x);
+export const gb = x => (x < 10 ? x.toFixed(1) : r0(x)) + ' GB';
+/** VRAM and RAM in the GB printed on the box (1.074 billion bytes), so a 24 GB card holds 24 GB. */
+export const vr = x => gb(x / GIB);
+export const pct = x => r0(x * 100) + '%';
+export const K = x => x >= 1e6 ? '1M' : r0(x / 1024) + 'K';
+/** A context length rounded down to what someone would type: 859K becomes 850K. `max` is the model's own limit. */
+export const upTo = (n, max) => { if (n >= max) return K(max); const k = n / 1024; return (k >= 100 ? Math.floor(k / 10) * 10 : Math.floor(k)) + 'K'; };
+/** The context lengths worth showing for a model, at most six, up to its own limit. */
+export const lengths = max => [8, 16, 32, 64, 128, 256, 512, 1024].map(k => k * 1024).filter(c => c <= max).slice(-6);
+/** A model's name without the "(preview)", which is shown as a tag instead. */
+export const title = x => x.name.replace(/ \(preview\)$/, ''), preview = x => title(x) !== x.name;
+export const num = x => (x >= 1000 ? Math.round(x / 10) * 10 : r0(x)).toLocaleString('en-US');
+export const usd = n => n == null ? 'no price' : '$' + n.toLocaleString('en-US');
+export const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** Estimates carry a ~, here and in Metric.svelte. */
+export const tok = o => `${o.tps < 1 ? 'under 1' : (speedProof(o) === 'estimate' ? '~' : '') + num(o.tps)} tok/s`;
+export const range = o => `${num(o.lo)} to ${num(o.hi)}`;
+export const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const engine = o => o.name + (o.draft && !['basalt', 'tensorfold'].includes(o.e) ? ' with drafting' : '');
+/** Other ways to run a model, named next to the one shown. */
+export const others = (quick, full) => [...quick.map(q => ({ q, text: `Faster: ${q.name}, ${tok(q)}${q.f ? '' : ', part in RAM'}` })), ...(full && !quick.some(q => q.e === full.e && !q.f) ? [{ q: full, text: `Smarter: ${full.name}, ${full.v.q}, ${tok(full)}, part in RAM` }] : [])];
+/** How far a figure can be trusted, firmest first. Every figure that is not a plain fact carries one of these. */
+export const PROOF = {
+  verified: { name: 'Verified', short: 'someone ran it', long: 'Measured by people who ran it on this hardware, or scored by Artificial Analysis' },
+  published: { name: 'Published', short: 'the maker\'s test', long: 'Measured by whoever made the engine or the setup' },
+  calculated: { name: 'Calculated', short: 'from the model\'s files', long: 'Worked out from the size and layout of the model\'s own files' },
+  estimate: { name: 'Estimate', short: 'our best guess', long: 'Nobody has measured this, so it is our best guess' },
+};
+export const speedProof = o => o.basis === 'measured' ? 'verified' : o.basis === 'bench' ? 'published' : 'estimate';
+/** Only the version the lab released has a real score. Every compressed one is our conversion. */
+export const scoreProof = l => l.basis === 'native' ? 'verified' : 'estimate';
+/** What stands behind a speed, to follow its badge. */
+export const basis = o => o.basis === 'measured' ? `by ${o.people === 1 ? '1 person' : o.people + ' people'}` : o.basis === 'near' ? 'from another version' : o.basis === 'bench' ? `by ${o.test.by ?? o.name}` : `likely ${range(o)}`;
+export const keeps = o => o.loss.mid ? `keeps ${o.loss.basis === 'estimated' ? 'about ' : ''}${pct(o.kept)}` : 'full quality';
+/** Where one person's figure can be read: their post, report or test. */
+export const source = o => o.test?.url ?? o.url ?? null;
+/** Published figures for one user, by kind of text. */
+export const kinds = t => [['Prose', t.prose], ['Chat', t.chat], ['Code', t.code], ['Structured, like JSON', t.structured]].filter(([, v]) => v).map(([n, v]) => [n, num(v)]);
+/** What a full intelligence bar stands for: just above the best model here, and the same everywhere on the site. */
+export const SCALE = 40;
+/** The line under a score: what the uncompressed model gets, or how much is kept when there is no score. */
+export const scoreNote = (x, o) => !x.score ? keeps(o) : (o.loss.mid ? `full model ${x.score.value}` : 'full quality') + (x.score.older ? `, v${x.score.version}` : '');

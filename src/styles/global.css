@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+
+/* Follows the visitor's system setting. No theme switch, so no script is needed for it. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+	color-scheme: light dark;
+	--background: oklch(0.976 0 0);
+	--foreground: oklch(0.19 0 0);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.19 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.19 0 0);
+	--primary: oklch(0.19 0 0);
+	--primary-foreground: oklch(0.985 0 0);
+	--secondary: oklch(0.93 0 0);
+	--secondary-foreground: oklch(0.19 0 0);
+	--muted: oklch(0.945 0 0);
+	--muted-foreground: oklch(0.5 0 0);
+	--accent: oklch(0.945 0 0);
+	--accent-foreground: oklch(0.19 0 0);
+	--destructive: oklch(0.577 0.245 27.325);
+	--border: oklch(0.9 0 0);
+	--input: oklch(0.87 0 0);
+	--ring: #ea580c;
+	--radius: 0.625rem;
+	/* The orange of the wall in the logo. Nothing else is coloured except data */
+	--brand: #ff5a1f;
+	/* One colour per measure, on bars and on the matching slider. Checked for colour blindness in both modes */
+	--score: #5b3fe0;
+	--speed: #ea580c;
+	--memory: oklch(0.42 0 0);
+	--track: oklch(0.92 0 0);
+	--weights: var(--memory);
+	--context: #0a88c4;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--background: oklch(0.145 0 0);
+		--foreground: oklch(0.97 0 0);
+		--card: oklch(0.2 0 0);
+		--card-foreground: oklch(0.97 0 0);
+		--popover: oklch(0.225 0 0);
+		--popover-foreground: oklch(0.97 0 0);
+		--primary: oklch(0.97 0 0);
+		--primary-foreground: oklch(0.17 0 0);
+		--secondary: oklch(0.3 0 0);
+		--secondary-foreground: oklch(0.97 0 0);
+		--muted: oklch(0.27 0 0);
+		--muted-foreground: oklch(0.72 0 0);
+		--accent: oklch(0.27 0 0);
+		--accent-foreground: oklch(0.97 0 0);
+		--destructive: oklch(0.704 0.191 22.216);
+		--border: oklch(1 0 0 / 10%);
+		--input: oklch(1 0 0 / 15%);
+		--ring: #f0702a;
+		--score: #8b7af5;
+		--speed: #f0702a;
+		--memory: oklch(0.74 0 0);
+		--track: oklch(0.31 0 0);
+		--context: #27a5cc;
+	}
+}
+
+@theme inline {
+	--font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+	--color-brand: var(--brand);
+	--color-score: var(--score);
+	--color-speed: var(--speed);
+	--color-memory: var(--memory);
+	--color-track: var(--track);
+	--color-weights: var(--weights);
+	--color-context: var(--context);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+	* { @apply border-border outline-ring/50; }
+	html { @apply font-sans; }
+	html { @apply scroll-pt-6; }
+	body { @apply flex min-h-dvh flex-col bg-background text-foreground tabular-nums; }
+	p, li, dd { @apply text-pretty; }
+	h1 { @apply text-3xl font-semibold tracking-tight text-balance sm:text-4xl; }
+	h2 { @apply text-lg font-semibold tracking-tight; }
+	a { @apply text-foreground underline decoration-foreground/35 decoration-1 underline-offset-3 transition-colors hover:decoration-brand; }
+	:focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+}
+
+/* Pages fade into each other, and nothing moves for people who asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+	html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+/* The static pages. The picker is built from shadcn-svelte components; these only need a few text styles. */
+@layer components {
+  /* The bar of an estimate: stripes, so a guess never looks as solid as a measurement */
+  .guess { mask-image: repeating-linear-gradient(-45deg, #000 0 3px, rgb(0 0 0 / 0.45) 3px 6px); }
+	.wrap { @apply mx-auto w-full max-w-7xl px-5; }
+	.soft { @apply text-sm text-muted-foreground; }
+	.intro { @apply py-8 sm:pt-10; } .intro p { @apply mt-3 max-w-prose text-lg text-muted-foreground; } .intro .crumb { @apply mt-0 mb-2 text-sm; }
+	main > h2, .prose h2 { @apply mt-12 mb-2 text-xl; } main > .soft { @apply mb-3 max-w-3xl; }
+	.prose p, .prose ul { @apply mt-3 max-w-prose; } .prose ul, .plain { @apply list-disc pl-5; } .prose li, .plain li { @apply my-1.5 max-w-prose; }
+}

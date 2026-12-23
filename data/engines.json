@@ -1,0 +1,93 @@
+{
+  "updated": "2026-12-23",
+  "engines": {
+    "llama.cpp": { "name": "llama.cpp", "common": true, "url": "https://github.com/ggml-org/llama.cpp", "vendors": ["nvidia", "amd", "intel", "apple", "amd-apu", "nvidia-uma"], "about": "Runs on everything and has the widest choice of versions. Ollama and LM Studio are built on it." },
+    "vllm": { "name": "vLLM", "common": true, "url": "https://github.com/vllm-project/vllm", "vendors": ["nvidia", "amd", "intel", "nvidia-uma"], "about": "Linux server engine. Best when several people or agents share the card." },
+    "sglang": { "name": "SGLang", "common": true, "url": "https://github.com/sgl-project/sglang", "vendors": ["nvidia", "nvidia-uma"], "about": "Linux server engine, similar to vLLM." },
+    "mlx": { "name": "MLX", "url": "https://github.com/ml-explore/mlx-lm", "vendors": ["apple"], "about": "Apple's own engine, for Macs only. oMLX, mlx-serve and LM Studio run on it." },
+    "basalt": { "name": "Basalt", "url": "https://github.com/jesdga95/basalt", "runs": "https://github.com/jesdga95/basalt/tree/main/docs/community/runs", "ids": ["rtx-5090", "rtx-5080", "rtx-5070-ti", "rtx-5070", "rtx-5060-ti-16", "rtx-5060-ti-8", "rtx-5060", "rtx-5090-laptop", "rtx-5080-laptop", "rtx-5070-ti-laptop", "rtx-pro-6000", "rtx-pro-5000", "rtx-pro-4500", "rtx-pro-4000", "dgx-spark"], "about": "RTX 50, RTX PRO Blackwell and DGX Spark only. Linux and Windows. Own file format. Drafts by default. Its users send in their speeds from one shared test, so it is the best measured of the less common engines." },
+    "strata": { "name": "Strata", "url": "https://github.com/Niko1221/Strata", "vendors": ["nvidia", "amd", "intel", "apple", "amd-apu", "nvidia-uma"], "about": "NVIDIA, AMD, Intel Arc and Apple. Reads GGUF files. Keeps the busiest experts in VRAM and the rest in RAM." },
+    "tensorfold": { "name": "TensorFold", "url": "https://github.com/ashhart/TensorFold", "ids": ["dgx-spark", "rtx-pro-6000"], "about": "Apple, NVIDIA and AMD. Reads MLX, NVFP4 and EXL3 files. We list it only where someone published a complete setup with its speed, which is mostly DGX Spark, alone or in pairs." }
+  },
+  "packs": {
+    "qwen4-35b": [ { "q": "NVFP4", "bits": 4.5, "gb": 34.4, "vram": 21.5 }, { "q": "MXFP8", "bits": 8.5, "gb": 61.9, "vram": 38.5 }, { "q": "STQ 4.0-bit", "tier": "Q4", "bits": 4, "gb": 32.5, "vram": 19.65 }, { "q": "STQ 3.0-bit", "tier": "Q3", "bits": 3, "gb": 28.5, "vram": 15.4 }, { "q": "STQ 2.75-bit", "tier": "Q2", "bits": 2.75, "gb": 27.5, "vram": 14.46 }, { "q": "STQ 2.5-bit", "tier": "Q2", "bits": 2.5, "gb": 26.5, "vram": 13.5 }, { "q": "STQ 2.0-bit", "tier": "Q2", "bits": 2, "gb": 24.5, "vram": 11.65 } ],
+    "qwen3.8-27b": [ { "q": "NVFP4", "bits": 4.5, "gb": 19.8, "vram": 16.0, "work": 4.4 } ],
+    "inkling-2-mini": [ { "q": "Release", "bits": 4.5, "gb": 18.4, "vram": 16.3 } ],
+    "muse-glimmer-1.5": [ { "q": "NVFP4", "bits": 4.5, "gb": 19.3, "vram": 16.4 }, { "q": "STQ 3.5-bit", "tier": "Q3", "bits": 3.6, "gb": 16.4, "vram": 13.7 }, { "q": "STQ 3.0-bit", "tier": "Q3", "bits": 3.1, "gb": 14.9, "vram": 12.25 }, { "q": "STQ 2.5-bit", "tier": "Q2", "bits": 2.6, "gb": 13.3, "vram": 10.8 }, { "q": "STQ 2.0-bit", "tier": "Q2", "bits": 2.1, "gb": 11.7, "vram": 9.3 } ],
+    "mistral-5-nano": [ { "q": "Release", "bits": 4.5, "gb": 59.2, "vram": 52.1 } ],
+    "hy4-flash": [ { "q": "NVFP4", "bits": 4.5, "gb": 158.7, "vram": 85.4 } ],
+    "qwen3.8-flash-next": [ { "q": "NVFP4", "bits": 4.5, "gb": 131.7, "vram": 74.9, "work": 2 }, { "q": "UD-IQ3_XXS", "bits": 3.3, "gb": 87.6, "vram": 54, "work": 2 } ]
+  },
+  "context": { "qwen4-35b": 13000, "qwen3.8-27b": 33792, "inkling-2-mini": 20541, "muse-glimmer-1.5": 7066, "mistral-5-nano": 6554, "hy4-flash": 8600 },
+  "formats": { "mistral-5-nano": [8], "hy4-flash": [16, 8] },
+  "long": {
+    "qwen4-35b": [
+      {"engine":"llama.cpp","how":"llama.cpp on an RTX 5090, UD-IQ4_XS, context in 8-bit, drafting off","note":"With the context in 16-bit it keeps 159 tok/s at 128K, but takes almost twice the memory.","rows":[["Short chat",186],["32K",163],["128K",119],["240K",90]],"url":"https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/62"},
+      {"engine":"basalt","how":"Basalt on an RTX 5090, drafting on","rows":[["Short chat",494],["128K",387],["500K",383],["1M",288]],"url":"https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md"}
+    ],
+    "qwen3.8-27b": [
+      {"engine":"llama.cpp","how":"llama.cpp on an RTX 3090, a Q4_K_M fine-tune of the same size, context in 4-bit, drafting off","rows":[["Short chat",44],["8K",42],["32K",37],["256K",17]],"url":"https://www.localmaxxing.com/en/runs/cmw179bz90ajyoa01k39k8dmf"},
+      {"engine":"basalt","how":"Basalt on an RTX 5090, drafting off","rows":[["Short chat",90],["250K",45]],"url":"https://github.com/jesdga95/basalt/blob/main/docs/models/qwen38-27b.md"}
+    ],
+    "inkling-2-mini": [
+      {"engine":"basalt","how":"Basalt on an RTX 5090, drafting off","rows":[["Short chat",264],["131K",173],["400K",108]],"url":"https://github.com/jesdga95/basalt/blob/main/docs/models/inkling2.md"}
+    ],
+    "glm-5.3-flash": [
+      {"engine":"llama.cpp","how":"llama.cpp on an RTX PRO 6000, IQ2_XXS, context in 8-bit, drafting off","note":"This file fills the card to the last GB, so the rest of the page does not count it as fitting.","rows":[["Short chat",70],["8K",53],["32K",32],["128K",12]],"url":"https://llamaperf.com/report/493eb62d-9054-4e6d-81c8-cfb9cc0bc0d1"}
+    ]
+  },
+  "bench": [
+    { "engine": "vllm", "model": "qwen3.8-flash-next", "gpu": "dgx-spark", "draft": true, "tier": "Q4", "q": "NVFP4", "chat": 48.7, "prose": 48.7, "structured": 65.2, "by": "Mia's AI Lab", "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark" },
+    { "engine": "vllm", "model": "qwen3.8-flash-next", "gpu": "dgx-spark", "n": 2, "draft": true, "tier": "Q4", "q": "NVFP4", "chat": 59.2, "prose": 59.2, "structured": 76, "needs": "Two Sparks joined by a 200 Gb/s cable.", "by": "Mia's AI Lab", "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Dual-DGX-Sparks" },
+    { "engine": "sglang", "model": "qwen3.8-27b", "gpu": "dgx-spark", "draft": true, "tier": "Q4", "q": "NVFP4", "chat": 28.9, "prose": 25.4, "structured": 50.9, "by": "Mia's AI Lab", "url": "https://github.com/MiaAI-Lab/Qwen3.8-27B-SGLang-DGX-Spark" },
+    { "engine": "basalt", "model": "qwen4-35b", "gpu": "rtx-5090", "chat": 445, "structured": 1080, "prose": 369, "plain": 313, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md" },
+    { "engine": "basalt", "model": "qwen3.8-27b", "gpu": "rtx-5090", "chat": 262, "structured": 776, "prose": 194, "plain": 90, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/qwen38-27b.md" },
+    { "engine": "basalt", "model": "inkling-2-mini", "gpu": "rtx-5090", "chat": 347, "structured": 628, "prose": 296, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/inkling2.md" },
+    { "engine": "basalt", "model": "muse-glimmer-1.5", "gpu": "rtx-5090", "chat": 292, "structured": 999, "prose": 199, "plain": 91, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/museglimmer.md" },
+    { "engine": "basalt", "model": "mistral-5-nano", "gpu": "rtx-5090", "spill": true, "chat": 401, "structured": 1770, "prose": 372, "plain": 269, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/mistral5.md" },
+    { "engine": "basalt", "model": "mistral-5-nano", "gpu": "rtx-5060-ti-16", "spill": true, "chat": 115, "structured": 503, "prose": 109, "plain": 87, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/mistral5.md" },
+    { "engine": "basalt", "model": "inkling-2-mini", "gpu": "rtx-5060-ti-16", "spill": true, "chat": 59, "structured": 118, "prose": 53, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/inkling2.md" },
+    { "engine": "basalt", "model": "qwen3.8-flash-next", "gpu": "rtx-5090", "spill": true, "chat": 188, "structured": 354, "prose": 180, "url": "https://senn-tech.com/en/blog/basalt-inference-engine-rtx-5090-numbers" },
+    { "engine": "basalt", "model": "hy4-flash", "gpu": "dgx-spark", "chat": 22, "low": 20, "high": 25, "by": "andreasknopke", "url": "https://github.com/andreasknopke/hy4-flash-on-spark" },
+    { "engine": "llama.cpp", "model": "hy4-flash", "gpu": "dgx-spark", "draft": true, "tier": "Q4", "q": "SPARK 4-bit", "chat": 37, "low": 34, "high": 40, "needs": "Tencent's own 4-bit file for the Spark, its patch for llama.cpp, drafting on, and about 180 GB of free SSD.", "by": "sxuff", "url": "https://github.com/sxuff/Hy4-Flash-Spark-recipe" }
+  ],
+  "setups": {
+    "qwen4-35b": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "FP8", "tier": "Q8", "bits": 8.5, "gb": 60.2, "vram": 40, "kv": 15176, "prose": 79.4, "low": 55, "code": 86.1, "url": "https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "rtx-pro-6000", "n": 1, "q": "FP8", "tier": "Q8", "bits": 8.5, "gb": 60.2, "vram": 40, "work": 5, "kv": 15176, "prose": 210.3, "url": "https://github.com/MiaAI-Lab/Qwen4-35B-RTX-PRO-6000", "by": "Mia's AI Lab"}
+    ],
+    "mistral-5-flash": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "EXL3 3.0 bpw", "tier": "Q3", "est": true, "bits": 3.06, "gb": 173, "vram": 161, "prose": 43.6, "low": 41.2, "code": 41.2, "structured": 60, "needs": "Two Sparks joined by a 200 Gb/s cable, and the model on both disks. The published speed also needs a drafting file its author does not share; without it the public files still run, more slowly.", "url": "https://github.com/Alexbob0/mistral-5-flash-nemochonk-422b-2x-spark", "by": "Alexbob0"}
+    ],
+    "glm-5.3-flash": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "EXL3 2.5 bpw", "tier": "Q3", "est": true, "bits": 2.5, "gb": 101.7, "vram": 100.3, "work": 16, "kv": 6963, "prose": 44.7, "needs": "A Spark that does nothing else, and about 165 GB of free SSD. The drafting helper it uses is licensed for non-commercial use only; there is a switch to run without it.", "url": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "EXL3 2.5 bpw", "tier": "Q3", "est": true, "bits": 2.5, "gb": 101.7, "vram": 109.7, "kv": 6963, "prose": 57.7, "url": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "EXL3 4 bpw", "tier": "Q4", "bits": 4, "gb": 176, "vram": 166.6, "kv": 6963, "prose": 47.8, "low": 38.4, "code": 56.6, "needs": "Two Sparks joined by a 200 Gb/s cable, with about 220 GB free on each.", "url": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "rtx-pro-6000", "n": 2, "q": "EXL3 4 bpw", "tier": "Q4", "bits": 4, "gb": 176, "vram": 164, "kv": 6963, "prose": 245.5, "needs": "Linux, and both cards together. Measured with each card limited to 400 W.", "url": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-2x-RTX-PRO-6000-TensorFold", "by": "Mia's AI Lab"}
+    ],
+    "deepseek-v4.1-flash": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "EXL3 2.92 bpw", "tier": "Q4", "est": true, "bits": 2.92, "gb": 415.5, "vram": 198, "prose": 64.5, "low": 57, "code": 90, "structured": 131.6, "needs": "Two Sparks joined by a 200 Gb/s cable, with about 645 GB free on the first SSD and 320 GB on the second.", "url": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "EXL3 1.55 bpw", "tier": "Q3", "est": true, "bits": 1.55, "gb": 319.4, "vram": 107.6, "prose": 34, "needs": "A Spark that does nothing else: no desktop, no other programs, the spark-attic memory tool, and about 645 GB of free SSD. Its makers scored it at 76.3% on four benchmarks, against 77.2% for the two-Spark version.", "url": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark", "by": "Mia's AI Lab"}
+    ],
+    "qwen3.8-flash-next": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "NVFP4", "bits": 4.5, "gb": 103, "vram": 81, "prose": 55.6, "code": 110.5, "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "NVFP4", "bits": 4.5, "gb": 133, "vram": 124, "prose": 67.4, "needs": "Two Sparks joined by a 200 Gb/s cable.", "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "rtx-pro-6000", "n": 1, "q": "NVFP4", "bits": 4.5, "gb": 103, "vram": 81, "prose": 271.4, "low": 213.4, "needs": "Measured with the card limited to 400 W. At 300 W it reached 213 tok/s.", "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-RTX-PRO-6000-TernsorFold", "by": "Mia's AI Lab"}
+    ],
+    "muse-glimmer-1.5": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "NVFP4", "bits": 4.5, "gb": 19.3, "vram": 18, "prose": 52.9, "url": "https://github.com/MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark", "by": "Mia's AI Lab"}
+    ],
+    "qwen3.8-27b": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "MLX 4-bit", "tier": "Q4", "bits": 4.5, "gb": 18.6, "vram": 19, "prose": 58.3, "code": 136.9, "url": "https://github.com/MiaAI-Lab/Qwen3.8-27B-DGX-Spark-TensorFold", "by": "Mia's AI Lab"}
+    ],
+    "inkling-2-mini": [
+      {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "Release", "bits": 4.5, "gb": 19.8, "vram": 19.9, "prose": 69, "url": "https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold", "by": "Mia's AI Lab"},
+      {"engine": "tensorfold", "gpu": "rtx-pro-6000", "n": 1, "q": "Release", "bits": 4.5, "gb": 19.8, "vram": 19.9, "prose": 226.7, "low": 196, "code": 330, "url": "https://github.com/MiaAI-Lab/Inkling-2-Mini-RTX-PRO-6000-TensorFold", "by": "Mia's AI Lab"}
+    ]
+  },
+  "table": { "qwen4-35b": { "vllm": 20.48, "text": "A lookup table of 11.5 to 22 GB, read a few rows at a time. It can stay on the SSD or in RAM, and the engines here do that by default or with one flag." }, "qwen3.8-flash-next": { "vllm": 51.2, "text": "A lookup table of about 29 GB that can stay on the SSD or in RAM." }, "deepseek-v4.1-flash": { "vllm": 0, "text": "A lookup table (the makers call it Engram) of 110 to 200 GB that stays on the SSD and is read a few rows at a time." }, "hy4-flash": { "vllm": 0, "text": "A lookup table (Tencent calls it Engram) of 36 to 70 GB that stays on the SSD and is read a few rows at a time." } },
+  "kv": {
+    "qwen4-35b": { "engine": "basalt", "keep": 0.92, "text": "The context can stream from RAM too. Basalt measured 7 to 9% slower at 128K to 500K tokens.", "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md" },
+    "qwen3.8-27b": { "text": "Keep the context in VRAM. With 32K tokens of it in RAM, Basalt measured 45 tok/s falling to 15.", "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/qwen38-27b.md" }
+  }
+}

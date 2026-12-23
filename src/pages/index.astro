@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro'; import Picker from '../components/Picker.svelte'; import { measured, models } from '../lib/data.mjs';
+---
+<Base title="Vrammed: what your hardware can really run" description="Pick your graphics card or computer. See which hand-picked AI models fit fully in its VRAM, how fast each engine runs them, and how much quality each version keeps.">
+  <div class="intro"><h1>What your hardware can really run</h1><p>{models.length} hand-picked models, fully in VRAM, at the speed people really get. llama.cpp comes first, and faster engines are named next to it. Based on {measured.runs.toLocaleString('en-US')} real runs from about {Math.round(measured.people / 10) * 10} people.</p></div>
+  <Picker client:load />
+</Base>

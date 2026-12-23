@@ -1,0 +1,12 @@
+{
+  "note": "Prices GPU Sold does not cover. Check each link by hand and update usd and date.",
+  "gpus": {
+    "arc-pro-b65": { "usd": 1450, "kind": "new", "source": "GPUPrix", "url": "https://gpuprix.com/us/gpus/arc-pro-b65", "date": "2026-12-22" },
+    "rtx-pro-5000": { "usd": 7550, "kind": "asking", "source": "VRAMGlass", "url": "https://vramglass.com/gpu/rtx-pro-5000-blackwell-48g", "date": "2026-12-22" }
+  },
+  "unified": {
+    "m5-ultra:96": { "usd": 5499, "kind": "new", "source": "MacRumors", "url": "https://www.macrumors.com/guide/2025-vs-2026-mac-studio/", "date": "2026-12-22" },
+    "strix-halo:64": { "usd": 2200, "kind": "new", "source": "ComputingForGeeks", "url": "https://computingforgeeks.com/ryzen-ai-max-395-mini-pc-comparison/", "date": "2026-10-22" },
+    "strix-halo:128": { "usd": 3650, "kind": "new", "source": "ComputingForGeeks", "url": "https://computingforgeeks.com/ryzen-ai-max-395-mini-pc-comparison/", "date": "2026-10-22" }
+  }
+}

@@ -1,0 +1,491 @@
+{
+ "updated": "2026-12-23",
+ "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
+ "anchors": [
+  "Command A+",
+  "GPT-6 Luna (Low)",
+  "Nemotron 3.5 Super VL",
+  "GPT-6 Luna (Medium)",
+  "GPT-6 Luna (High)",
+  "Claude Haiku 5.5 (Medium)",
+  "GPT-6 Luna (Max)",
+  "Claude Haiku 5.5 (High)",
+  "Claude Sonnet 5.5 (Medium, Default Fallback)",
+  "Claude Haiku 5.5 (Xhigh)",
+  "Claude Haiku 5.5 (Max)",
+  "Muse Ember 1.1 (Max)",
+  "Qwen4 Max"
+ ],
+ "models": [
+  {
+   "id": "inkling-2-mini",
+   "llamaperf": "inkling-2-mini",
+   "ggml": "Inkling-2-Mini",
+   "since": "2026-11-24",
+   "name": "Inkling 2 Mini",
+   "maker": "Thinking Machines",
+   "gguf": "unsloth/Inkling-2-Mini-GGUF",
+   "aa": "Inkling 2 Mini",
+   "epoch": "Inkling 2 Mini",
+   "best": "Smart for its size",
+   "why": "Runs its middle layers three times per token, so it scores far above its size.",
+   "quants": [
+    "UD-Q8_K_XL",
+    "UD-Q4_K_XL",
+    "UD-Q4_K_M",
+    "UD-Q3_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "Release": "thinkingmachines/Inkling-2-Mini"
+   },
+   "match": "inkling-2-mini",
+   "mlx": {
+    "8-bit": "lmstudio-community/Inkling-2-Mini-MLX-8bit",
+    "oQ4e": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+    "oQ3e": "mlx-community/Inkling-2-Mini-oQ3e-mtp"
+   },
+   "omlx": "Inkling-2-Mini"
+  },
+  {
+   "id": "qwen3.8-27b",
+   "llamaperf": "qwen3-8",
+   "ggml": "Qwen3.8-27B",
+   "name": "Qwen3.8 27B",
+   "maker": "Alibaba",
+   "gguf": "unsloth/Qwen3.8-27B-GGUF",
+   "aa": null,
+   "older": {
+    "value": 20,
+    "name": "Qwen3.8 27B (Xhigh)",
+    "url": "https://artificialanalysis.ai/models/qwen3-8-27b",
+    "version": "5.0"
+   },
+   "epoch": "Qwen 3.8 27B",
+   "best": "All-rounder",
+   "why": "The most tested model of its size, with files for every card.",
+   "quants": [
+    "Q8_0",
+    "UD-Q6_K",
+    "UD-Q5_K_M",
+    "UD-Q4_K_M",
+    "UD-Q3_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "FP8": "Qwen/Qwen3.8-27B-FP8",
+    "NVFP4": "nvidia/Qwen3.8-27B-NVFP4",
+    "INT4": "RedHatAI/Qwen3.8-27B-INT4"
+   },
+   "match": "qwen3\\.8-27b",
+   "mlx": {
+    "oQ8": "mlx-community/Qwen3.8-27B-oQ8-mtp",
+    "oQ6": "mlx-community/Qwen3.8-27B-oQ6",
+    "oQ4e": "Jundot/Qwen3.8-27B-oQ4e-mtp",
+    "4-bit": "mlx-community/Qwen3.8-27B-4bit"
+   },
+   "omlx": "Qwen3.8-27B"
+  },
+  {
+   "id": "muse-glimmer-1.5",
+   "llamaperf": "muse",
+   "name": "Muse Glimmer 1.5 30B",
+   "maker": "Meta",
+   "gguf": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+   "aa": "Muse Glimmer 1.5 (Xhigh)",
+   "epoch": "Muse Glimmer 1.5",
+   "best": "Smart and compact, brand new",
+   "why": "Highest score here that fits fully on a 24 GB card. Released in December 2026, so few people have measured it yet.",
+   "quants": [
+    "Q8_0",
+    "UD-Q6_K_XL",
+    "UD-Q5_K_M",
+    "UD-Q4_K_XL",
+    "UD-Q3_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "INT4": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+    "NVFP4": "meta-models/Muse-Glimmer-1.5-30B-NVFP4"
+   },
+   "match": "muse-glimmer(-1\\.5)?-30b",
+   "mlx": {
+    "oQ4e": "mlx-community/Muse-Glimmer-1.5-30B-oQ4e",
+    "4-bit": "mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit"
+   },
+   "omlx": "Muse-Glimmer"
+  },
+  {
+   "id": "qwen4-35b",
+   "llamaperf": "qwen4",
+   "ggml": "Qwen4-35B-A3B",
+   "name": "Qwen4 35B A3B",
+   "maker": "Alibaba",
+   "gguf": "unsloth/Qwen4-35B-A3B-GGUF",
+   "aa": "Qwen4 35B A3B (Xhigh)",
+   "epoch": "Qwen4-35B-A3B",
+   "best": "Fast and smart",
+   "why": "Bigger than its name: 56B parameters in total, but 20B of them are a lookup table that can stay on the SSD.",
+   "quants": [
+    "Q8_0",
+    "UD-Q6_K",
+    "UD-Q5_K_M",
+    "UD-Q4_K_M",
+    "UD-Q3_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "FP8": "Qwen/Qwen4-35B-A3B-FP8",
+    "NVFP4": "RadixArk/Qwen4-35B-A3B-NVFP4"
+   },
+   "match": "qwen4-35b-a3b",
+   "mlx": {
+    "oQ8e": "mlx-community/Qwen4-35B-A3B-oQ8e-mtp",
+    "oQ6e": "mlx-community/Qwen4-35B-A3B-oQ6e-mtp",
+    "oQ4e": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
+    "oQ3e": "mlx-community/Qwen4-35B-A3B-oQ3e-mtp"
+   },
+   "omlx": "Qwen4-35B"
+  },
+  {
+   "id": "mistral-5-nano",
+   "llamaperf": "mistral-5-nano",
+   "name": "Mistral 5 Nano (preview)",
+   "maker": "Mistral AI",
+   "gguf": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+   "aa": "Mistral 5 Nano (Max)",
+   "epoch": "Mistral 5 Nano Preview",
+   "best": "Top score on one card",
+   "why": "Published as NemoChonk Nano 95B. The highest score here that fits on a single card. The licence restricts very large companies and model hosting businesses.",
+   "quants": [
+    "UD-Q8_K_XL",
+    "UD-Q4_K_XL",
+    "UD-Q3_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "Release": "mistralai/NemoChonk-Nano-95B-A7B-Preview"
+   },
+   "match": "nemochonk-nano",
+   "mlx": {
+    "oQ4e": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+    "oQ3e": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ3e-mtp"
+   },
+   "omlx": "NemoChonk-Nano"
+  },
+  {
+   "id": "qwen3.8-flash-next",
+   "llamaperf": "qwen3-8",
+   "name": "Qwen3.8 Flash Next",
+   "maker": "Alibaba",
+   "gguf": "unsloth/Qwen3.8-Flash-Next-GGUF",
+   "aa": null,
+   "older": {
+    "value": 28,
+    "name": "Qwen3.8-Flash-Next",
+    "url": "https://artificialanalysis.ai/models/comparisons/inkling-2-mini-vs-qwen3-8-flash-next",
+    "version": "5.0"
+   },
+   "epoch": null,
+   "best": "Big, with part of it in RAM",
+   "why": "A very large model that people already run at good speed with part of it in RAM.",
+   "quants": [
+    "UD-Q4_K_XL",
+    "UD-Q3_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "FP8": "Qwen/Qwen3.8-Flash-Next-FP8",
+    "NVFP4": "nvidia/Qwen3.8-Flash-Next-NVFP4"
+   },
+   "match": "qwen3\\.8-flash-next",
+   "mlx": {
+    "oQ8e": "mlx-community/Qwen3.8-Flash-Next-oQ8e-mtp",
+    "oQ6e": "mlx-community/Qwen3.8-Flash-Next-oQ6e-mtp",
+    "oQ4": "mlx-community/Qwen3.8-Flash-Next-oQ4-mtp"
+   },
+   "omlx": "Qwen3.8-Flash-Next"
+  },
+  {
+   "id": "hy4-flash",
+   "llamaperf": "hy4-flash",
+   "name": "Hy4-flash",
+   "maker": "Tencent",
+   "gguf": "bartowski/Hy4-flash-GGUF",
+   "aa": "Tencent Hy4 Flash",
+   "epoch": null,
+   "best": "Big, with cheap long context",
+   "why": "A large mixture of experts from Tencent. Over a quarter of it is a lookup table that stays on the SSD, and most of its layers look back only 512 tokens, so long context costs little.",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "IQ4_XS",
+    "Q3_K_M",
+    "IQ3_XXS",
+    "IQ2_M",
+    "IQ2_XXS"
+   ],
+   "vllm": {},
+   "match": "hy4-flash",
+   "mlx": {
+    "oQ4h": "Jundot/Hy4-flash-oQ4h-mtp",
+    "4-bit": "nace-ai/Hy4-flash-MLX-4bit"
+   },
+   "omlx": "Hy4-flash"
+  },
+  {
+   "id": "glm-5.3-flash",
+   "llamaperf": "glm-5-3",
+   "name": "GLM-5.3-Flash",
+   "maker": "Z.ai",
+   "gguf": "unsloth/GLM-5.3-Flash-GGUF",
+   "aa": "GLM-5.3-Flash (Max)",
+   "epoch": "GLM-5.3-Flash",
+   "best": "For a DGX Spark or two",
+   "why": "Too big for any single graphics card here, but people have tuned it well for one or two DGX Sparks and for a pair of RTX PRO 6000 cards.",
+   "quants": [
+    "UD-Q4_K_XL",
+    "UD-IQ4_XS",
+    "UD-Q3_K_XL",
+    "UD-IQ3_XXS",
+    "UD-Q2_K_XL",
+    "UD-IQ2_XXS"
+   ],
+   "vllm": {
+    "NVFP4": "nvidia/GLM-5.3-Flash-NVFP4"
+   },
+   "match": "glm-5\\.3-flash",
+   "mlx": {
+    "oQ6e": "Jundot/GLM-5.3-Flash-oQ6e-mtp",
+    "oQ4e": "Jundot/GLM-5.3-Flash-oQ4e-mtp",
+    "oQ3.5e": "Jundot/GLM-5.3-Flash-oQ3.5e-mtp",
+    "oQ2e": "Jundot/GLM-5.3-Flash-oQ2e-mtp"
+   },
+   "omlx": "GLM-5.3-Flash"
+  },
+  {
+   "id": "mistral-5-flash",
+   "name": "Mistral 5 Flash (preview)",
+   "maker": "Mistral AI",
+   "gguf": "Xylolabs/NemoChonk-Flash-422B-A24B-Preview-GGUF",
+   "aa": "Mistral 5 Flash (Max)",
+   "epoch": "Mistral 5 Flash Preview",
+   "best": "Near the top, for two Sparks",
+   "why": "Published as NemoChonk Flash 422B, the largest model here. It takes two DGX Sparks or a Mac with a lot of memory. The licence restricts very large companies and model hosting businesses.",
+   "quants": [
+    "MXFP4_MOE",
+    "Q3_K_XL",
+    "IQ3_XXS",
+    "IQ2_XS",
+    "IQ2_XXS"
+   ],
+   "nativeQuant": [
+    "MXFP4_MOE"
+   ],
+   "vllm": {},
+   "match": "nemochonk-flash|mistral-5-flash",
+   "mlx": {
+    "oQ4e": "mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp"
+   },
+   "omlx": "NemoChonk-Flash"
+  },
+  {
+   "id": "deepseek-v4.1-flash",
+   "llamaperf": "deepseek-v4-1-flash",
+   "name": "DeepSeek V4.1 Flash",
+   "maker": "DeepSeek",
+   "gguf": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+   "aa": "DeepSeek V4.1 Flash 1214 (Max)",
+   "epoch": "DeepSeek V4.1 Flash 1017",
+   "best": "Top score here",
+   "why": "The smartest model here, and it runs on one or two DGX Sparks. A quarter of it is a lookup table that stays on the SSD.",
+   "quants": [
+    "UD-Q4_K_XL",
+    "UD-Q3_K_XL",
+    "UD-IQ3_XXS",
+    "UD-Q2_K_XL",
+    "UD-IQ2_XXS",
+    "UD-IQ1_M",
+    "UD-IQ1_S"
+   ],
+   "nativeQuant": [
+    "UD-Q4_K_XL"
+   ],
+   "vllm": {},
+   "match": "deepseek-v4\\.1-flash",
+   "mlx": {
+    "oQ4e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ4e-mtp",
+    "oQ2.5e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ2.5e-mtp",
+    "oQ2e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ2e-mtp"
+   },
+   "omlx": "DeepSeek-V4.1-Flash"
+  }
+ ],
+ "reference": [
+  {
+   "id": "gemma-4-e4b",
+   "ggml": "gemma-4-E4B-it",
+   "name": "Gemma 4 E4B",
+   "maker": "Google",
+   "gguf": "unsloth/gemma-4-E4B-it-GGUF",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "Q3_K_M"
+   ],
+   "vllm": {},
+   "match": "gemma-4-e4b"
+  },
+  {
+   "id": "qwen3.5-9b",
+   "name": "Qwen3.5 9B",
+   "maker": "Alibaba",
+   "gguf": "unsloth/Qwen3.5-9B-GGUF",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "Q3_K_M",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "BF16": "Qwen/Qwen3.5-9B"
+   },
+   "match": "qwen3\\.5-9b"
+  },
+  {
+   "id": "gemma-4-12b",
+   "ggml": "gemma-4-12B-it",
+   "name": "Gemma 4 12B",
+   "maker": "Google",
+   "gguf": "unsloth/gemma-4-12b-it-GGUF",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "Q3_K_M",
+    "IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "BF16": "google/gemma-4-12B-it"
+   },
+   "match": "gemma-4-12b"
+  },
+  {
+   "id": "gpt-oss-20b",
+   "ggml": "gpt-oss-20b",
+   "name": "gpt-oss 20B",
+   "maker": "OpenAI",
+   "gguf": "unsloth/gpt-oss-20b-GGUF",
+   "quants": [
+    "F16"
+   ],
+   "nativeQuant": true,
+   "vllm": {
+    "Release": "openai/gpt-oss-20b"
+   },
+   "match": "gpt-oss-20b"
+  },
+  {
+   "id": "gemma-4-26b",
+   "ggml": "gemma-4-26B-A4B-it",
+   "name": "Gemma 4 26B A4B",
+   "maker": "Google",
+   "gguf": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "quants": [
+    "Q8_0",
+    "UD-Q6_K",
+    "UD-Q5_K_M",
+    "UD-Q4_K_M",
+    "UD-Q3_K_M",
+    "UD-Q2_K_XL",
+    "UD-IQ4_XS"
+   ],
+   "vllm": {
+    "NVFP4": "RedHatAI/gemma-4-26B-A4B-it-NVFP4"
+   },
+   "match": "gemma-4-26b"
+  },
+  {
+   "id": "gemma-4-31b",
+   "name": "Gemma 4 31B",
+   "maker": "Google",
+   "gguf": "unsloth/gemma-4-31B-it-GGUF",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "Q3_K_M",
+    "UD-Q2_K_XL",
+    "IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "NVFP4": "nvidia/Gemma-4-31B-IT-NVFP4"
+   },
+   "match": "gemma-4-31b"
+  },
+  {
+   "id": "qwen3.6-35b",
+   "ggml": "Qwen3.6-35B-A3B",
+   "name": "Qwen3.6 35B A3B",
+   "maker": "Alibaba",
+   "gguf": "unsloth/Qwen3.6-35B-A3B-GGUF",
+   "quants": [
+    "Q8_0",
+    "UD-Q6_K",
+    "UD-Q5_K_M",
+    "UD-Q4_K_M",
+    "UD-Q3_K_M",
+    "UD-Q2_K_XL",
+    "UD-IQ4_XS",
+    "UD-IQ3_XXS"
+   ],
+   "vllm": {
+    "FP8": "Qwen/Qwen3.6-35B-A3B-FP8",
+    "NVFP4": "nvidia/Qwen3.6-35B-A3B-NVFP4"
+   },
+   "match": "qwen3\\.6-35b-a3b"
+  }
+ ],
+ "leftOut": [
+  {
+   "name": "Gemma 4",
+   "reason": "Far behind newer models of its size: the 31B version scores 4 on the previous index, where Qwen3.8 27B scores 20."
+  },
+  {
+   "name": "Qwen3.5 and Qwen3.6",
+   "reason": "Replaced by Qwen3.8 and Qwen4."
+  },
+  {
+   "name": "gpt-oss",
+   "reason": "From 2025, and well below the models here."
+  },
+  {
+   "name": "Inkling 2 Small",
+   "reason": "354 GB at 4-bit."
+  },
+  {
+   "name": "Ornith 1.5",
+   "reason": "Very popular, but neither Artificial Analysis nor Epoch AI has scored it."
+  }
+ ]
+}

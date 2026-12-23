@@ -1,0 +1,17 @@
+{
+  "unit": "Points lost on the Epoch Capabilities Index, the scale the losses were measured on: [low, middle, high, basis]. scoreAt() in src/lib/engine.mjs turns them into Artificial Analysis points",
+  "slope": 0.12,
+  "method": "Artificial Analysis points: logit(score / 100) drops by slope x points lost, so a score of 24 becomes 22 after losing 1 point and 16 after losing 4. A measured drop on a benchmark becomes index points with (logit(full) - logit(quant)) / slope, using the slope Epoch publishes for that benchmark. Averages over several benchmarks use 0.08. Cells marked estimated are filled in by judgement from the nearest measured cells.",
+  "sizes": [
+    { "name": "small", "maxB": 8, "tiers": { "Q8": [0, 1, 2, "measured"], "Q6": [0.5, 1, 2.5, "measured"], "Q5": [0.5, 1.5, 3, "measured"], "Q4": [2, 4, 6, "measured"], "Q3": [5, 8, 14, "estimated"], "Q2": [8, 14, 22, "estimated"] } },
+    { "name": "medium", "maxB": 15, "tiers": { "Q8": [0, 0.2, 1, "measured"], "Q6": [0, 0.5, 1.5, "measured"], "Q5": [0, 0.8, 2, "measured"], "Q4": [0.2, 1.5, 3, "measured"], "Q3": [1.5, 4, 7.5, "measured"], "Q2": [5, 9, 16, "estimated"] } },
+    { "name": "large", "maxB": 100000, "tiers": { "Q8": [0, 0, 0.5, "measured"], "Q6": [0, 0.2, 1, "measured"], "Q5": [0, 0.4, 1.5, "measured"], "Q4": [0, 1, 2.5, "measured"], "Q3": [1, 2.5, 5, "estimated"], "Q2": [2, 4, 8, "estimated"], "Q1": [4, 8, 14, "estimated"] } }
+  ],
+  "evidence": [
+    { "what": "Epoch scored Muse Glimmer 1.5 at 156.3 and its INT4 version at 154.7", "url": "https://epoch.ai/benchmarks" },
+    { "what": "Epoch scored Gemma 4 31B at 145.9 and its 4-bit QAT version at 145.4", "url": "https://epoch.ai/benchmarks" },
+    { "what": "K2-Horizon paper, Table 44: 0.9B to 36B models at six quants, averaged over seven benchmarks", "url": "https://arxiv.org/abs/2611.21003" },
+    { "what": "Llama 3.1 8B at 13 llama.cpp quants on five benchmarks", "url": "https://arxiv.org/abs/2601.14277" },
+    { "what": "Unsloth: Gemma 3 27B MMLU from Q8 down to 1-bit", "url": "https://unsloth.ai/docs/basics/unsloth-dynamic-v3.0-gguf" }
+  ]
+}
