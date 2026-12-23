@@ -315,7 +315,19 @@ export interface MeasuredFile {
   error: Partial<Record<string, Misses>>;
   rows: Run[];
 }
-export type LossRow = [low: number, mid: number, high: number, basis: 'measured' | 'estimated'];
+/** Points lost. `tested`: on this very model. `measured`: on models like it. */
+export type LossRow = [
+  low: number,
+  mid: number,
+  high: number,
+  basis: 'tested' | 'measured' | 'estimated',
+];
+export type Tiers = Partial<Record<Tier, LossRow>>;
+export interface TestedLoss {
+  /** The versions someone tested. */
+  files: string[];
+  tiers: Tiers;
+}
 export interface LossFile {
   unit: string;
   slope: number;
@@ -327,6 +339,18 @@ export interface LossFile {
   }[];
   evidence: { what: string; url: string }[];
 }
+/** data/quality-tests.json, from benchmarks run on the compressed files themselves. */
+export interface QualityFile {
+  page: string;
+  read: string;
+  /** How fast those benchmarks move with ability, by Epoch. */
+  slope: number;
+  /** Mixtures of experts that nobody tested. */
+  moe: Tiers;
+  models: Partial<Record<string, TestedLoss>>;
+}
+/** Everything known about the cost of compression. */
+export type LossTable = Pick<LossFile, 'slope' | 'sizes'> & { tests: QualityFile };
 
 // ---- data/by-hand.json ----
 
@@ -414,7 +438,7 @@ export interface Loss {
   low: number;
   mid: number;
   high: number;
-  basis: 'native' | 'measured' | 'estimated';
+  basis: 'native' | LossRow[3];
 }
 /** What a speed rests on: people's runs, runs of another version, a maker's test, or our maths. */
 export type Basis = 'measured' | 'near' | 'bench' | 'estimate';

@@ -7,6 +7,7 @@ import Proof from '../components/Proof.svelte';
 import Base from '../layouts/Base.astro';
 import { ofEngine } from '../lib/brands.ts';
 import { anchors, cal, engines, index, measured, models, prices, table } from '../lib/data.ts';
+import { kept } from '../lib/engine.ts';
 import { PROOF, SCALE, day, pct } from '../lib/format.ts';
 import type { EngineId, ProofKind } from '../lib/types.ts';
 
@@ -28,6 +29,7 @@ const llama = measured.rows.filter((r) => r.engine === 'llama.cpp' && !r.spill),
   several = measured.rows.filter((r) => r.n > 2);
 const on = (n: string) => `${n} scores ${anchors.find((a) => a.name === n)?.value}`,
   names = (l: { name: string }[]) => new Intl.ListFormat('en').format(l.map((x) => x.name)),
+  tested = models.filter((x) => table.tests.models[x.id]),
   older = models.filter((x) => x.score?.older),
   none = models.filter((x) => !x.score);
 const TOC = [
@@ -247,11 +249,24 @@ const TOC = [
         score is for the full model at its highest thinking setting. Compressing it costs points,
         and that part is our estimate: we take published benchmark drops and assume every task gets
         harder by the same amount. "Keeps 94%" means the compressed version solves 94 hard tasks for
-        every 100 the full model solves, on tasks the full model gets right half the time. Below
-        4-bit few people have measured the loss, so those scores are rougher. The TensorFold
-        versions of DeepSeek and GLM are placed by how closely their maker measured them to follow
-        the original. Mistral 5 Flash and the Hyperflare files have no such figure, so their size
-        decides.
+        every 100 the full model solves, on tasks the full model gets right half the time.
+      </p>
+      <p>
+        For {names(tested)}, someone tested the compressed files themselves: Hugging Face's{' '}
+        <a href={table.tests.page}>Local LLM Leaderboard</a> has them work through coding tasks as
+        agents. We compare each file with the full model on the same tasks (or with its 4-bit
+        version, where nobody tested the full one), and mix the result with what we expected before,
+        because one test is easily a few points off and these are all of one kind. Other mixtures of
+        experts get the average of those. Ordinary models do not, as compression seems to hit them
+        harder.
+      </p>
+      <p>
+        Put together, a 2-bit mixture of experts keeps about{' '}
+        {pct(kept(table.tests.moe.Q2![1], table.slope))} of the hard tasks. That is still thin
+        evidence, so the site suggests a version under 4-bit only where no better one fits your
+        machine or your target. The TensorFold versions of DeepSeek and GLM are placed by how
+        closely their maker measured them to follow the original. Mistral 5 Flash and the Hyperflare
+        files have no such figure, so their size decides.
       </p>
       <ul>
         {table.evidence.map((e) => (
@@ -267,9 +282,9 @@ const TOC = [
       </p>
       <h2 id="prices">Prices</h2>
       <p>
-        A machine is never suggested for a version that loses more than 3 in 10 hard tasks. Prices
-        are for the card alone, or the whole computer for shared-memory machines. Most are the
-        median of completed US eBay sales, shipping included, from{' '}
+        A machine is never suggested for a version that loses more than 15% of the hard tasks.
+        Prices are for the card alone, or the whole computer for shared-memory machines. Most are
+        the median of completed US eBay sales, shipping included, from{' '}
         <a href="https://gpusold.com/how">GPU Sold</a>, last read on {day(prices.updated)}. Sales
         tax is not included, and prices outside the US differ.
       </p>
@@ -300,6 +315,10 @@ const TOC = [
         <li>
           <b>Low-bit Basalt packs</b> (under 4 bits) have published quality tests, but not on our
           scale. We count them like other files of the same size.
+        </li>
+        <li>
+          <b>Compression is tested on code only.</b> The tests we use for quality are all agents at
+          work on programming tasks, one attempt each. Knowledge or languages may suffer more.
         </li>
         <li>
           <b>Laptop cards</b> vary with their power limit. Expect the low end of the range.
@@ -339,10 +358,12 @@ const TOC = [
       <h2 id="sources">Sources</h2>
       <p>
         Scores: <a href="https://artificialanalysis.ai">Artificial Analysis</a>. Quality lost to
-        compression: <a href="https://epoch.ai/benchmarks">Epoch AI</a>, CC BY 4.0, and the papers
-        above. Speeds: runs shared on <a href="https://www.localmaxxing.com">LocalMaxxing</a>;
-        public posts collected by <a href="https://llamaperf.com">llamaperf</a>, and{' '}
-        {byHand.rows.length} we read ourselves on Hugging Face, GitHub and NVIDIA's forum; the{' '}
+        compression: <a href="https://epoch.ai/benchmarks">Epoch AI</a>, CC BY 4.0, the{' '}
+        <a href={table.tests.page}>Local LLM Leaderboard</a> by OpenEvals, read on{' '}
+        {day(table.tests.read)}, and the papers above. Speeds: runs shared on{' '}
+        <a href="https://www.localmaxxing.com">LocalMaxxing</a>; public posts collected by{' '}
+        <a href="https://llamaperf.com">llamaperf</a>, and {byHand.rows.length} we read ourselves on
+        Hugging Face, GitHub and NVIDIA's forum; the{' '}
         <a href="https://huggingface.co/buckets/ggml-org/install.sh-benches-data">
           llama.cpp team's own tests
         </a>

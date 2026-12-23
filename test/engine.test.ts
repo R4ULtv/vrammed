@@ -7,6 +7,7 @@ import type {
   CalibrationFile,
   HardwareFile,
   LossFile,
+  QualityFile,
   Machine,
   Model,
   ModelsFile,
@@ -16,7 +17,10 @@ import { found, need } from './helpers.ts';
 const { models, index } = read<ModelsFile>('data/models.json'),
   hw = read<HardwareFile>('data/hardware.json'),
   cal = read<CalibrationFile>('data/calibration.json'),
-  table = read<LossFile>('data/quality-loss.json');
+  table = {
+    ...read<LossFile>('data/quality-loss.json'),
+    tests: read<QualityFile>('data/quality-tests.json'),
+  };
 const M = (id: string) => found(models, id),
   G = (id: string, x: Partial<Machine> = {}): Machine => ({
     ...found(hw.gpus, id),
@@ -110,6 +114,34 @@ test('compression never raises the score, and smaller models lose more', () => {
   const d = M('deepseek-v4.1-flash');
   assert.strictEqual(loss(d, Q(d, 'UD-Q4_K_XL'), table).basis, 'native', 'released at this size');
   assert.ok(loss(d, { q: 'UD-IQ1_M' }, table).mid > loss(d, { q: 'UD-Q2_K_XL' }, table).mid);
+});
+test('a model someone tested loses what its tests say, the others what models like it lose', () => {
+  const { moe, models: tested } = table.tests,
+    large = table.sizes.at(-1)!.tiers,
+    order = ['Q8', 'Q6', 'Q5', 'Q4', 'Q3', 'Q2', 'Q1'] as const;
+  for (const t of [moe, ...Object.values(tested).map((x) => need(x).tiers)])
+    order.reduce((last, q) => {
+      const [low, mid, high] = need(t[q], q);
+      assert.ok(low <= mid && mid <= high && mid >= last, `${q}: ${low} ${mid} ${high}`);
+      return mid;
+    }, 0);
+  for (const id in tested) {
+    const x = need(tested[id]);
+    assert.ok(x.files.length > 1, id);
+    assert.ok(
+      Object.values(x.tiers).some((r) => r?.[3] === 'tested'),
+      id,
+    );
+  }
+  const of = (id: string, q: string) => loss(M(id), { q }, table);
+  assert.strictEqual(of('qwen4-35b', 'UD-Q2_K_XL').basis, 'tested');
+  assert.ok(of('qwen4-35b', 'UD-IQ1_S').mid > 2 * of('qwen4-35b', 'UD-Q2_K_XL').mid);
+  // Nobody tested these two: a mixture of experts, and an ordinary model, which the tests of mixtures say nothing about
+  assert.strictEqual(of('hy4-flash', 'IQ2_M').mid, need(moe.Q2)[1]);
+  assert.strictEqual(of('qwen3.8-27b', 'UD-Q2_K_XL').mid, need(large.Q2)[1]);
+  // One kind of test only moves what we expected so far
+  for (const q of ['Q3', 'Q2', 'Q1'] as const)
+    assert.ok(need(moe[q])[1] < need(large[q])[1] && need(moe[q])[2] > 1, q);
 });
 test('scores come straight from the downloaded index, and older ones say so', () => {
   const S = read<ScoresFile>('data/scores.json');

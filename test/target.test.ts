@@ -29,7 +29,9 @@ import {
   MAIN,
   SETUPS,
   SHARE,
+  alike,
   bitsOf,
+  good,
   kvBits,
   runner,
   smarter,
@@ -45,6 +47,7 @@ import type {
   KvBits,
   LimitKey,
   LossFile,
+  QualityFile,
   Machine,
   MeasuredFile,
   Model,
@@ -59,7 +62,10 @@ const text = (p: string) => fs.readFileSync(at(`data/${p}`), 'utf8');
 const { models, anchors } = read<ModelsFile>('data/models.json'),
   hw = read<HardwareFile>('data/hardware.json'),
   cal = read<CalibrationFile>('data/calibration.json'),
-  table = read<LossFile>('data/quality-loss.json'),
+  table = {
+    ...read<LossFile>('data/quality-loss.json'),
+    tests: read<QualityFile>('data/quality-tests.json'),
+  },
   prices = read<PricesFile>('data/prices.json'),
   engines = read<EnginesFile>('data/engines.json'),
   measured = read<MeasuredFile>('data/measured.json'),
@@ -249,14 +255,14 @@ test('llama.cpp comes first wherever it does the job, then the other common engi
             !ok.some(
               (q) =>
                 q.e === MAIN &&
-                (q.kept >= 0.9 || q.kept >= o.kept - 0.05) &&
+                alike(q, o) &&
                 !(q.basis === 'estimate' && common(o.e) && speedProof(o) !== 'estimate'),
             ),
             `${id}: llama.cpp could do it`,
           );
           if (!common(o.e))
             assert.ok(
-              !ok.some((q) => common(q.e) && (q.kept >= 0.9 || q.kept >= o.kept - 0.05)),
+              !ok.some((q) => common(q.e) && alike(q, o)),
               `${id}: a common engine could do it`,
             );
         }
@@ -270,10 +276,7 @@ test('llama.cpp comes first wherever it does the job, then the other common engi
           );
           if (!q.f) assert.ok((q.people ?? 0) >= 3, id);
           assert.ok(
-            q.e !== o.e &&
-              q.tps > o.tps * 1.2 &&
-              q.tps >= t.tps &&
-              (q.kept >= 0.9 || q.kept >= o.kept - 0.05),
+            q.e !== o.e && q.tps > o.tps * 1.2 && q.tps >= t.tps && alike(q, o),
             `${id}: ${q.e} ${q.tps} against ${o.tps}`,
           );
         }
@@ -354,7 +357,14 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
     const o = R.best(M(id), spark(n), t);
     return o && ([o.e, o.v.q, o.cards, Math.round(o.tps), speedProof(o)] as const);
   };
-  assert.deepEqual(on('glm-5.3-flash', 1), ['tensorfold', 'EXL3 2.5 bpw', 1, 45, 'published']);
+  assert.deepEqual(on('glm-5.3-flash', 1), ['llama.cpp', 'UD-Q2_K_XL', 1, 29, 'published']);
+  const flash = M('glm-5.3-flash'),
+    alone = need(R.best(flash, spark(1), T()));
+  assert.deepEqual(
+    R.quicker(flash, spark(1), T(), alone).map((q) => [q.e, q.v.q, Math.round(q.tps)]),
+    [['tensorfold', 'EXL3 2.5 bpw', 45]],
+    'about as good and faster, so it is named next to it',
+  );
   assert.deepEqual(
     need(on('glm-5.3-flash', 2)).filter((_, i) => i !== 3),
     ['vllm', 'NVFP4', 2, 'verified'],
@@ -466,7 +476,7 @@ test('a guess only beats a real run when it is clearly faster', () => {
         const o = R.best(x, m, { ...ANY, eng });
         if (!o || speedProof(o) !== 'estimate') continue;
         for (const q of R.options(x, m, ANY.ctx).list)
-          if (speedProof(q) !== 'estimate' && q.kept >= 0.9 && (eng || q.e === o.e))
+          if (speedProof(q) !== 'estimate' && good(q) && (eng || q.e === o.e))
             assert.ok(o.lo >= q.tps, `${m.id} ${x.id}: guess ${o.lo}, real ${q.tps} on ${q.e}`);
       }
 });
@@ -603,7 +613,7 @@ test('the cheapest card is the cheapest, and every price has a source', () => {
         if (m.usd < c.m.usd) {
           const o = R.best(x, m, T());
           assert.ok(
-            !o || o.kept < 0.7 || (m.count > 2 && speedProof(o) === 'estimate'),
+            !o || o.kept < 0.85 || (m.count > 2 && speedProof(o) === 'estimate'),
             `${x.id} ${m.label}`,
           );
         }
@@ -954,7 +964,12 @@ test('a better version with a part in RAM is named only when several people run 
       if (!a) continue;
       n++;
       assert.ok(
-        o.kept < 0.9 && a.kept > o.kept + 0.05 && (a.people ?? 0) >= 3 && !a.f && a.tps >= 20,
+        !good(o) &&
+          a.kept > o.kept &&
+          (good(a) || a.kept > o.kept + 0.05) &&
+          (a.people ?? 0) >= 3 &&
+          !a.f &&
+          a.tps >= 20,
         `${m.id} ${x.id}`,
       );
       for (const l of others(R.quicker(x, m, T(), o), a))

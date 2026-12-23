@@ -1,6 +1,6 @@
 // What runs on a machine, on which engine, and how fast. Pure functions, no I/O.
 // Rule: the model itself stays in VRAM. Only parts that cost little speed may leave it: lookup tables, and the context where that was measured.
-import { kept, loss, scoreAt, speed } from './engine.ts';
+import { kept, loss, scoreAt, speed, tier } from './engine.ts';
 import type {
   Bench,
   Calibration,
@@ -14,7 +14,7 @@ import type {
   KvBits,
   LimitKey,
   Limits,
-  LossFile,
+  LossTable,
   Machine,
   MeasuredFile,
   Miss,
@@ -46,6 +46,13 @@ const WORK: Record<KvBits, number> = { 16: 1024, 8: 2048, 4: 2048 };
 
 /** The engine most people use. It is shown wherever it reaches the target at about the same quality. After it come the other common ones (`common` in engines.json), then the rest. Faster ones are named next to it. */
 export const MAIN: EngineId = 'llama.cpp';
+
+/** Good enough to let speed decide: 4-bit or more, and at least 9 in 10 of the full model's hard tasks. Mixtures of experts do well below 4-bit too, but the tests that say so are few and all of one kind, so a smaller version is only for where these do not fit. */
+export const good = (o: Pick<Option, 'kept' | 'v'>) =>
+  o.kept >= 0.9 && !/^Q[123]$/.test(('tier' in o.v && o.v.tier) || tier(o.v.q));
+/** As good as another option: good enough by itself, or about level where neither is. */
+export const alike = (a: Pick<Option, 'kept' | 'v'>, b: Pick<Option, 'kept' | 'v'>) =>
+  good(a) || (!good(b) && a.kept >= b.kept - 0.05);
 
 /** Engines whose files are prepared for one kind of card at a time. They are listed only where someone published a complete setup, and never estimated. */
 export const SETUPS: EngineId[] = ['tensorfold', 'hyperflare'];
@@ -212,7 +219,7 @@ export function runner({
   models: Model[];
   hw: HardwareFile;
   cal: Calibration;
-  table: LossFile;
+  table: LossTable;
   prices: PricesFile;
   engines: EnginesFile;
   measured: MeasuredFile;
@@ -466,8 +473,8 @@ export function runner({
       return b && (!a || sure(b) > a.tps) ? b : a;
     }, null);
   const pick = <O extends Option>(ok: O[]): O | null => {
-    const good = ok.filter((o) => o.kept >= 0.9);
-    if (good.length) return firmest(good);
+    const fine = ok.filter(good);
+    if (fine.length) return firmest(fine);
     const top = Math.max(...ok.map((o) => o.kept));
     return firmest(ok.filter((o) => o.kept === top));
   };
@@ -485,12 +492,12 @@ export function runner({
         common,
       ]) {
         const a = pick(g);
-        if (a && (a.kept >= 0.9 || a.kept >= b.kept - 0.05)) return a;
+        if (a && alike(a, b)) return a;
       }
     }
     return b;
   };
-  /** The option to show: reaches the target and keeps at least 9 in 10 of the full model's hard tasks; else the one that keeps most. `eng` is an engine, 'common' or 'fast' for whichever is fastest, or nothing for the main one first. */
+  /** The option to show: reaches the target with a `good` version; else the one that keeps most. `eng` is an engine, 'common' or 'fast' for whichever is fastest, or nothing for the main one first. */
   function best(x: Model, m: Machine, t: Target): InVram | null {
     if (x.ctx < t.ctx) return null;
     return mainFirst(
@@ -507,9 +514,7 @@ export function runner({
     const all: Option[] = o.f
         ? [...options(x, m, t.ctx).list, ...often(x, m, t)]
         : outside(x, m, t),
-      ok = all.filter(
-        (q) => q.e !== o.e && meets(x, q, t) && (q.kept >= 0.9 || q.kept >= o.kept - 0.05),
-      ),
+      ok = all.filter((q) => q.e !== o.e && meets(x, q, t) && alike(q, o)),
       best = (l: Option[]) => {
         const a = pick(l);
         return a && sure(a) > o.tps * 1.2 ? a : null;
@@ -520,10 +525,10 @@ export function runner({
       b = best(ok.filter((q) => RARE.includes(q.e) && q.basis !== 'estimate'));
     return [a, b && (!a || b.tps > a.tps * 0.9) ? b : null].filter((q) => q !== null);
   };
-  /** A version that keeps clearly more of the model, which several people run on this card with a part of it in RAM. */
+  /** Where no good version fits: a good one, or one that keeps clearly more, which several people run on this card with a part of it in RAM. */
   const fuller = (x: Model, m: Machine, t: Target, o: Option): InRam | null => {
-    const a = o.f && o.kept < 0.9 ? pick(often(x, m, t).filter((q) => meets(x, q, t))) : null;
-    return a && a.kept > o.kept + 0.05 ? a : null;
+    const a = o.f && !good(o) ? pick(often(x, m, t).filter((q) => meets(x, q, t))) : null;
+    return a && (good(a) || a.kept > o.kept + 0.05) ? a : null;
   };
   /** The best version on each engine, drafting on and off, whatever the speed target. Real figures first, then estimates. */
   const perEngine = (x: Model, m: Machine, t: Target): InVram[] => {
@@ -660,11 +665,11 @@ export function runner({
   ]
     .filter((m) => m.usd > 0)
     .sort((a, b) => a.usd - b.usd);
-  /** Skips versions so compressed that they lose over 3 in 10 hard tasks: nobody should buy a machine for those. Nor should anyone buy three or four on a guess, so for those the speed must be real. */
+  /** Skips versions so compressed that they lose over 15% of the hard tasks, which every 1-bit one does: nobody should buy a machine for those. Nor should anyone buy three or four on a guess, so for those the speed must be real. */
   const cheapest = (x: Model, t: Target): { m: Offer; o: InVram } | null => {
     for (const m of shop) {
       const o = best(x, m, t);
-      if (o && o.kept >= 0.7 && (m.count < 3 || real(o))) return { m, o };
+      if (o && o.kept >= 0.85 && (m.count < 3 || real(o))) return { m, o };
     }
     return null;
   };

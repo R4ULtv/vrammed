@@ -4,13 +4,15 @@ import hw from '../../data/hardware.json';
 import measured from '../../data/measured.json';
 import modelData from '../../data/models.json';
 import prices from '../../data/prices.json';
-import table from '../../data/quality-loss.json';
+import lossTable from '../../data/quality-loss.json';
+import tests from '../../data/quality-tests.json';
 import { vr } from './format.ts';
 import { runner } from './run.ts';
 import type { Limits, Model, Quant } from './types.ts';
 
 export const { models, anchors, index, rule, leftOut, updated } = modelData;
-export { hw, cal, table, prices, engines, measured };
+export const table = { ...lossTable, tests };
+export { hw, cal, prices, engines, measured };
 export const R = runner({ models, hw, cal, table, prices, engines, measured });
 /** The target behind the static pages: a pleasant speed with room for a long document. */
 export const GOOD: Limits = { score: 0, tps: 20, ctx: 32768, gb: 0 };

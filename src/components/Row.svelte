@@ -4,6 +4,7 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
   import engines from '../../data/engines.json';
+  import tests from '../../data/quality-tests.json';
   import { ofEngine, ofMachine, ofModel } from '../lib/brands.ts';
   import {
     K,
@@ -295,6 +296,8 @@
               x.score?.older
             }
               {' '}Its score is from the previous version of the index, {x.score.version}.
+            {/if}{#if o.loss.basis === 'tested'}
+              {' '}Its compressed versions were <a href={tests.page}>tested on coding tasks</a>.
             {/if}
             <a href={`/models/${x.id}/`}>All about {x.name}</a>
           </p>

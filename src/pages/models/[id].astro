@@ -35,7 +35,7 @@ import {
   tok,
   usd,
 } from '../../lib/format.ts';
-import { MAIN, size, tally, times } from '../../lib/run.ts';
+import { MAIN, good, size, tally, times } from '../../lib/run.ts';
 import type {
   Bench,
   Gpu,
@@ -168,8 +168,9 @@ const tests: (Setup | Bench)[] = [
   note = engines.table[x.id],
   kv = engines.kv[x.id],
   cheap = R.cheapest(x, GOOD);
-// The smallest file that keeps at least 9 in 10 hard tasks, and the VRAM sizes sold
-const start = (versions.filter((v) => v.kept >= 0.9).at(-1) ?? versions[0]!).v,
+// The smallest good file, and the VRAM sizes sold
+const tested = table.tests.models[x.id],
+  start = (versions.filter(good).at(-1) ?? versions[0]!).v,
   vram = (f: (g: Gpu) => boolean) =>
     [...new Set(hw.gpus.filter((g) => !g.laptop && !g.old && f(g)).map((g) => g.vram))].sort(
       (a, b) => a - b,
@@ -303,7 +304,7 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     {main.length
       ? ', on llama.cpp'
       : '. llama.cpp cannot hold it on any of these, so this is another engine'}
-    . Versions that keep at least 90% of the full model's hard tasks come first.
+    . Versions of at least 4-bit that keep 90% of the full model's hard tasks come first.
     {cheap && ` The cheapest that reaches 20 tok/s is ${cheap.m.label}, ${usd(cheap.m.usd)}.`}
   </p>
   <div class="mb-4">
@@ -429,7 +430,18 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   )}
   <h2 id="versions">Versions to download</h2>
   <p class="soft">
-    GGUF files, which llama.cpp and Strata read. VRAM is counted with 32K of context.
+    GGUF files, which llama.cpp and Strata read. VRAM is counted with 32K of context.{' '}
+    {tested ? (
+      <>
+        What each one loses comes from <a href={table.tests.page}>tests on coding tasks</a> of{' '}
+        {tested.files.length} versions of this model, together with what similar models lose.
+      </>
+    ) : (
+      <>
+        Nobody we know of has tested this model compressed, so what each one loses comes from{' '}
+        {x.moe ? 'tests of other mixtures of experts' : 'other models of its kind'}.
+      </>
+    )}
   </p>
   <div class="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">
     <Bars
@@ -441,15 +453,17 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
         const s = x.score && scoreAt(x.score.value, l.mid, table.slope);
         return {
           name: v.q,
-          tag: v === start && versions.length > 1 ? 'Smallest that keeps 90%' : '',
+          tag: v === start && versions.length > 1 ? 'Smallest at 4-bit' : '',
           sub: `${l.basis === 'native' ? 'full quality' : `keeps ${pct(kept)}`}, ${gb(v.gb)} download`,
           proof: scoreProof(l),
           by:
             l.basis === 'native'
               ? 'as released'
-              : l.basis === 'measured'
-                ? 'from similar models'
-                : 'few tests this small',
+              : l.basis === 'tested'
+                ? 'this level was tested'
+                : l.basis === 'measured'
+                  ? 'from similar models'
+                  : 'few tests this small',
           value: s ?? kept,
           text: s
             ? `scores ${scoreProof(l) === 'estimate' ? '~' : ''}${r0(s)}`

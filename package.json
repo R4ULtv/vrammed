@@ -17,6 +17,7 @@
     "data": "node scripts/build-data.ts",
     "scores": "node scripts/fetch-scores.ts",
     "prices": "node scripts/fetch-prices.ts",
+    "quality": "node scripts/quality.ts",
     "runs": "node scripts/fetch-runs.ts",
     "calibrate": "node scripts/calibrate.ts && node scripts/measure.ts"
   },

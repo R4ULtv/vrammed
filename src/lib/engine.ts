@@ -1,5 +1,14 @@
 // Pure functions, no I/O. All sizes in GB (1e9 bytes), bandwidth in GB/s.
-import type { Calibration, Loss, LossFile, Machine, ModelFile, Network, Tier } from './types.ts';
+import type {
+  Calibration,
+  Loss,
+  LossTable,
+  Machine,
+  Model,
+  ModelFile,
+  Network,
+  Tier,
+} from './types.ts';
 const GIB = 1.073741824;
 export const tier = (q: string): Tier =>
   /^(BF16|F16|Release)$/.test(q)
@@ -109,11 +118,11 @@ export function speed(
   return 1 / t;
 }
 
-/** Points lost to compression, on the scale the losses were measured on: { low, mid, high, basis }. */
+/** Points lost to compression, on the scale the losses were measured on: { low, mid, high, basis }. Tests of this very model first, then what mixtures of experts usually lose, then the general table. */
 export function loss(
-  model: Pick<Network, 'params' | 'nativeQuant'>,
+  model: Pick<Model, 'id' | 'params' | 'moe' | 'nativeQuant'>,
   v: { q: string },
-  table: LossFile,
+  table: LossTable,
 ): Loss {
   const native = model.nativeQuant;
   if (Array.isArray(native) ? native.includes(v.q) : native)
@@ -121,7 +130,10 @@ export function loss(
   const t = tier(v.q);
   if (t === 'full') return { low: 0, mid: 0, high: 0, basis: 'native' };
   const size = table.sizes.find((s) => model.params / 1e9 < s.maxB)!,
-    [low, mid, high, basis] = size.tiers[t] ?? size.tiers.Q2;
+    tested =
+      table.tests.models[model.id]?.tiers[t] ??
+      (model.moe && size === table.sizes.at(-1) ? table.tests.moe[t] : undefined),
+    [low, mid, high, basis] = tested ?? size.tiers[t] ?? size.tiers.Q2;
   return { low, mid, high, basis };
 }
 
