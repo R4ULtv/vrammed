@@ -1,0 +1,21 @@
+# The interface
+
+What each component does, and the rules the pages follow.
+
+The shadcn-svelte components are in `src/lib/components/ui`, and `components.json` holds their settings. Add one with `pnpm dlx shadcn-svelte@latest add <name>`. Colours and the font are at the top of `src/styles/global.css`; dark mode follows the visitor's system setting. `slider.svelte` has one local change, a name and value for screen readers, so do not overwrite it.
+
+- `Picker.svelte` holds the hardware and filter panels. `Machine.svelte` includes the searchable hardware menu. On phones the sliders start folded with a one-line summary. The sort menu sits next to the results. `src/lib/ranking.ts` defines the ordering and badges for the setups shown. Reset clears the filters and keeps the selected order.
+- `Row.svelte` shows one model. Its name opens the model page. Run details expands the engine and memory breakdown, with notes under the shorter column.
+- `Excluded.svelte` shows a model that is not on the list, and why. "From" is the price of the cheapest machine that holds the model, whatever its speed, with that speed next to it.
+- `Machines.astro`: the list of machines on a model's page, on a card, with the slower ones folded. The published tests below it have one card for each machine and engine, with what the setup takes.
+- Every speed and every VRAM figure has a `~` and a range under it, whatever its badge (`tok`, `about`, `range` and `inUse` in `src/lib/format.ts`), so that no figure reads like a promise. Speeds are rounded to two digits. The bar is solid up to the low end, pale up to the high end, with a line at the middle value.
+- `Metric.svelte`: one big figure with its bar, used on every page. The badge comes right under the bar, so badges line up across the columns of a card. `Bars.svelte`: a list of named bars, used instead of tables (`short` for names of a few letters). It and `Lengths.svelte` follow the width they get, not the screen's. `Kinds.svelte`: a published speed for each kind of text. `Lengths.svelte`: memory at each context length. `Context.svelte`: the same for any version, on the model pages.
+- `Proof.svelte`: the badge that says how far to trust a figure, and `Legend.svelte` explains them. There are four: Verified, Published, Calculated and Estimate, defined in `PROOF` in `src/lib/format.ts`. Estimates also get a striped bar. Calculated figures show only the icon, next to their note (`quiet`), so the badges that need judging stand out. Every new figure needs one of them, unless it is a plain fact such as a price.
+- `Logo.astro`: the wordmark, letters squeezed against an orange wall. Its outlines come from the font Anybody (SIL Open Font License). `public/favicon.svg` is the icon, a V against the same wall, and `public/apple-touch-icon.png` is that icon for phones. `public/og.png` is the wordmark as a 1200 x 630 share picture; make it again if the logo changes.
+- The home page's address is `/` for the defaults (one RTX 5090), else `?` and only what someone changed, as in `/?gpu=rtx-3090&tps=30`. `src/lib/address.ts` reads and writes it. A link shows the same to everyone; only the bare address opens on the visitor's own machine from last time.
+- The page explains its own bars and badges in "Reading the bars" on "How it works" (`/how-it-works/#reading`). Keep that text there, not above the results.
+- Pages fade into each other with a CSS view transition, and all motion stops for visitors who asked for less of it.
+- The interface is black, white and grey on purpose. Only data and the wall in the logo (`--brand`) have colour.
+- `Brand.svelte`: a logo. The files are in `public/brands`, and `src/lib/brands.ts` says which model maker, hardware vendor or engine gets which. MLX uses Apple's logo, because its own is a word too wide to read at this size, and Hyperflare uses NVIDIA's, because it has none. A new maker needs a file and one entry there; `pnpm test` tells you if one is missing.
+- Colours mean the same everywhere: `--score` for intelligence, `--speed` for speed, `--memory` for VRAM and size, `--context` for context. Intelligence bars run to `SCALE` in `src/lib/format.ts`; raise it when a model scores above 45.
+- The security policy in `astro.config.ts` allows style attributes, which sliders and menus need. The build prints a warning about that. It is expected.
