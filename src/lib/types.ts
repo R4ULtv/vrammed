@@ -494,6 +494,16 @@ export interface Limits {
 }
 export type LimitKey = keyof Limits;
 export type EngineChoice = EngineId | 'common' | 'fast';
+/** What someone has, as picked in the form. `gpu` is an id, 'custom' or 'none'; `mem` counts for shared memory, `vram` and `bw` for a card typed in by hand. */
+export interface Have {
+  gpu: string;
+  n: number;
+  mem: number;
+  vram: number;
+  bw: number;
+  ram: number;
+  eng: EngineChoice | 'any';
+}
 export interface Target extends Limits {
   eng?: EngineChoice | null;
 }

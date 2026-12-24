@@ -1,18 +1,3 @@
-<script lang="ts" module>
-  import type { EngineChoice, EngineId, Gpu, Unified } from '../lib/types.ts';
-
-  /** What someone has, as picked in the form. `gpu` is an id, 'custom' or 'none'; `mem` counts for shared memory, `vram` and `bw` for a card typed in by hand. */
-  export interface Have {
-    gpu: string;
-    n: number;
-    mem: number;
-    vram: number;
-    bw: number;
-    ram: number;
-    eng: EngineChoice | 'any';
-  }
-</script>
-
 <script lang="ts">
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
@@ -22,6 +7,7 @@
   import { ofEngine, ofMachine } from '../lib/brands.ts';
   import { RAM } from '../lib/format.ts';
   import { size } from '../lib/run.ts';
+  import type { EngineId, Gpu, Have, Unified } from '../lib/types.ts';
   import Choice, { type Group, type Item } from './Choice.svelte';
   import HardwareSearch from './HardwareSearch.svelte';
 

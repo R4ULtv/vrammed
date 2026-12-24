@@ -9,12 +9,14 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { onMount } from 'svelte';
 
+  import { START, read, write } from '../lib/address.ts';
   import { ofMachine } from '../lib/brands.ts';
-  import { GOOD, R, anchors, engines, hw, models } from '../lib/data.ts';
+  import { GOOD, R, anchors, hw, models } from '../lib/data.ts';
   import { K, about, many, r0, vr } from '../lib/format.ts';
   import { isSort, leaders, orders, rankNames, type Sort } from '../lib/ranking.ts';
   import { size, times } from '../lib/run.ts';
   import type {
+    Have,
     InRam,
     InVram,
     LimitKey,
@@ -26,7 +28,7 @@
   import Brand from './Brand.svelte';
   import Excluded from './Excluded.svelte';
   import Legend from './Legend.svelte';
-  import Machine, { type Have } from './Machine.svelte';
+  import Machine from './Machine.svelte';
   import RankIcon from './RankIcon.svelte';
   import Row from './Row.svelte';
 
@@ -88,16 +90,8 @@
   const _props: object = $props();
 
   // Two separate things: the machine someone has, and what they want from it.
-  let have = $state<Have>({
-    gpu: 'rtx-5090',
-    n: 1,
-    mem: 64,
-    vram: 24,
-    bw: 900,
-    ram: 64,
-    eng: 'any',
-  });
-  const want = $state<Limits>({ ...GOOD });
+  let have = $state<Have>({ ...START });
+  let want = $state<Limits>({ ...GOOD });
   let sort = $state<Sort>('smart'),
     ready = $state(false),
     tune = $state(false);
@@ -105,7 +99,7 @@
   const reset = () => {
     Object.assign(want, GOOD);
   };
-  // Keep the configuration in the URL fragment when moving between result groups.
+  // Goes to a group of results without leaving a # in the address.
   function jumpTo(group: 'results' | 'spill' | 'excluded' | 'want-h') {
     if (group === 'want-h') tune = true;
     const heading = document.getElementById(group);
@@ -214,46 +208,25 @@
   const lead = $derived(leaders(matches.map((e) => e.o))),
     fastest = $derived(Math.max(...[...fits, ...spill].map((e) => e.o.hi)));
 
-  /** Takes over the values of a saved machine or of a link. Anything unknown is left out, and what makes no sense is put right after it. */
-  const load = (list: [string, unknown][]) => {
-    for (const [k, v] of list) {
-      if (v === '' || v == null) continue;
-      if (k === 'gpu') have.gpu = String(v);
-      else if (k === 'eng') have.eng = String(v) as Have['eng'];
-      else if (k === 'n' || k === 'mem' || k === 'vram' || k === 'bw' || k === 'ram') {
-        if (Number.isFinite(+v)) have[k] = +v;
-      }
-    }
-  };
   onMount(() => {
+    let saved = {};
     try {
-      load(Object.entries(JSON.parse(localStorage.getItem('machine') ?? '{}')));
+      saved = JSON.parse(localStorage.getItem('machine') ?? '{}');
     } catch {
       /* private mode */
     }
-    const q = [...new URLSearchParams(location.hash.slice(1))];
-    load(q);
-    for (const [k, v] of q) {
-      const limit = LIMITS.find((l) => l === k);
-      if (limit && STOPS[limit].includes(+v)) want[limit] = +v;
-      if (k === 'sort' && isSort(v)) sort = v;
-    }
-    const u = hw.unified.find((x) => x.id === have.gpu);
-    if (u) {
-      if (!u.memory.includes(have.mem)) have.mem = u.memory.at(-1)!;
-    } else if (!['custom', 'none'].includes(have.gpu) && !hw.gpus.some((g) => g.id === have.gpu))
-      have.gpu = 'rtx-5090';
-    if (!['any', 'common', 'fast'].includes(have.eng) && !(have.eng in engines.engines))
-      have.eng = 'any';
-    if (![1, 2, 3, 4].includes(have.n)) have.n = 1;
+    // Addresses used to have a # where the ? is now
+    const q = new URLSearchParams(location.search || location.hash.slice(1));
+    ({ have, want, sort } = read(q, saved, STOPS));
     ready = true;
   });
   $effect(() => {
     if (!ready) return;
-    const q = new URLSearchParams(
-      Object.entries({ ...have, ...want, sort: sorted }).map(([k, v]) => [k, String(v)]),
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname + write({ have, want, sort: sorted }),
     );
-    history.replaceState(history.state, '', '#' + q);
     try {
       localStorage.setItem('machine', JSON.stringify(have));
     } catch {
