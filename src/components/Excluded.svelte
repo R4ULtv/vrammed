@@ -1,15 +1,19 @@
 <script lang="ts">
   import { ofMachine, ofModel } from '../lib/brands.ts';
   import { R, engines } from '../lib/data.ts';
-  import { K, RAM, about, gb, r0, rough, tok, usd, vr } from '../lib/format.ts';
+  import { K, RAM, about, gb, r0, rough, speedProof, tok, usd, vr } from '../lib/format.ts';
   import { GIB } from '../lib/run.ts';
   import type { Machine, Miss, Model, Target } from '../lib/types.ts';
   import Brand from './Brand.svelte';
   import ModelLink from './ModelLink.svelte';
+  import Proof from './Proof.svelte';
 
   let { x, m, want }: { x: Model; m: Machine | null; want: Target } = $props();
   const miss: Miss = $derived(m ? R.miss(x, m, want) : { what: 'price' });
-  const buy = $derived(miss.what === 'memory' ? R.cheapest(x, { ...want, eng: null }) : null);
+  // The cheapest machine that holds the model, whatever its speed
+  const buy = $derived(
+    miss.what === 'memory' ? R.cheapest(x, { ...want, eng: null, tps: 0 }) : null,
+  );
   const extra = $derived.by(() => {
     if (miss.what !== 'memory' || !m?.ram || m.unified) return null;
     for (const ram of RAM) {
@@ -70,12 +74,14 @@
   {#if buy}
     <div class="grid content-start gap-0.5 @max-2xl:pl-9">
       <p class="flex flex-wrap items-baseline gap-x-2">
-        <span class="soft">Cheapest fit</span>
-        <span class="font-semibold">{usd(buy.m.usd)}</span>
+        <span><span class="soft">From</span> <b class="font-semibold">{usd(buy.m.usd)}</b></span>
+        <span class="soft inline-flex items-center gap-1.5">
+          <Proof kind={speedProof(buy.o)} quiet />{tok(buy.o)}
+        </span>
       </p>
       <p class="soft flex items-start gap-1.5">
         <Brand name={ofMachine(buy.m)} class="h-5 w-4.5" />
-        {buy.m.label}{want.eng ? ` on ${buy.o.name}` : ''}
+        {buy.m.label}
       </p>
     </div>
   {/if}
