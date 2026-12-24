@@ -277,7 +277,7 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     )}
     .{' '}
     {x.score?.older
-      ? 'That is the previous version of the index. The current one does not list this model, and gave the two models we could compare one point less.'
+      ? 'That is the previous version of the index. The current one does not list this model.'
       : x.score?.other?.length
         ? `Tested as ${x.score.name}. Other settings score lower: ${x.score.other
             .map((o) => `${/\(([^)]*)\)$/.exec(o.name)?.[1] ?? o.name} ${o.index}`)
