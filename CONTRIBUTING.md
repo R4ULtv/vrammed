@@ -15,7 +15,7 @@ Post your run somewhere public, or put it in the issue. It counts only if it say
 
 ## Report a wrong figure
 
-Include the link to the page. The address holds the settings you changed, as in `/?gpu=rtx-3090&tps=30`, so others see the same thing. Add what you expected, and a source if you have one.
+Include the link to the page. The address holds the settings you changed, as in `/?n=2&tps=30` for two RTX 5090 at 30 tok/s or more, so others see the same thing. Add what you expected, and a source if you have one.
 
 ## Suggest a model
 

@@ -21,7 +21,8 @@
     "quality": "node scripts/quality.ts",
     "runs": "node scripts/fetch-runs.ts",
     "calibrate": "node scripts/calibrate.ts && node scripts/measure.ts",
-    "image": "node scripts/image.ts"
+    "image": "node scripts/image.ts",
+    "assets": "node scripts/assets.ts"
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
