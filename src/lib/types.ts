@@ -72,8 +72,6 @@ export interface Model extends Network {
   llamaperf?: string;
   ggml?: string;
   since?: string;
-  /** Another model with the same network and other weights. Its runs without drafting say how fast this one is until people ran this one. */
-  like?: string;
   score: Score | null;
   epoch: number | null;
   quants: Quant[];
@@ -84,30 +82,19 @@ export interface Named {
   name: string;
   value: number;
 }
-/** A model people will look for that nobody can run at home yet. */
+/** A model that is not ready for the list: its weights are not out, or nobody has tested it yet. */
 export interface Waiting {
   id: string;
   name: string;
   maker: string;
-  best: string;
   url: string;
-  /** Billions. */
-  params: number;
-  ctx: number;
-  score: Score;
-  /** Its smallest version so far, with its size in GB. */
-  q: string;
-  file: string;
-  gb: number;
-  /** What has to happen first. */
+  score: Score | null;
+  /** What has to happen before it can join the list. */
   needs: string;
-  /** What could hold it then. */
-  outlook: string;
 }
 export interface ModelsFile {
   updated: string;
   rule: string;
-  leftOut: { name: string; reason: string }[];
   waiting: Waiting[];
   index: string;
   anchors: Named[];
@@ -470,8 +457,6 @@ export interface Pace {
   lo: number;
   hi: number;
   basis: Basis;
-  /** The model that was run instead, when it was not this one. */
-  like?: string;
   people?: number;
   runs?: number;
   test?: Published;

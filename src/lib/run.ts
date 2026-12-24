@@ -363,17 +363,12 @@ export function runner({
         test: setup,
       };
     }
-    // A model with the same network reads the same bytes, so its runs count until this one has its own. Not with drafting: each model has its own drafter.
-    const twin = draft ? undefined : models.find((y) => y.id === x.like),
-      mine = near.get(k),
-      o = mine ?? (twin && near.get([twin.id, m.id, n, e, draft].join('|')));
+    const o = near.get(k);
     if (o) {
-      const like = mine ? undefined : twin,
-        gain = base(x, b, m) / base(like ?? x, bitsOf(o.tier) ?? 4.8, m);
+      const gain = base(x, b, m) / base(x, bitsOf(o.tier) ?? 4.8, m);
       return {
         ...around(o.tps * (e === 'basalt' ? Math.min(1, gain) : gain), M.spread),
         basis: 'near',
-        like: like?.name,
         people: o.people,
         runs: o.runs,
         test,
@@ -411,15 +406,7 @@ export function runner({
     return {
       ...around(
         base(x, b, m) *
-          Math.exp(
-            predict(M.factors, {
-              engine: e,
-              draft,
-              model: twin && !has.has(`${e}|${x.id}|${draft}`) ? twin.id : x.id,
-              moe: !!x.moe,
-              n,
-            }),
-          ),
+          Math.exp(predict(M.factors, { engine: e, draft, model: x.id, moe: !!x.moe, n })),
         err.range,
       ),
       basis: 'estimate',

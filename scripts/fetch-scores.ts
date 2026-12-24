@@ -91,7 +91,7 @@ for (const [id, m] of Object.entries(models))
     m.other.map((o) => `| ${o.name} ${o.index}`).join(' '),
   );
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const now = cur.models
+const now = [...cur.models, ...cur.waiting]
   .filter((m) => !m.aa)
   .flatMap((m) =>
     scored

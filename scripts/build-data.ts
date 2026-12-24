@@ -270,10 +270,9 @@ const models = full.filter((m): m is FullModel & Pick<Model, 'best' | 'why'> => 
   file: ModelsFile = {
     updated: cur.updated,
     rule: cur.rule,
-    leftOut: cur.leftOut,
-    waiting: cur.waiting.map(({ aa: _aa, ...m }) => {
+    waiting: cur.waiting.map(({ aa: name, ...m }) => {
       const s = score(m.id);
-      if (!s) throw new Error(`${m.id}: no score yet, run \`pnpm run scores\` first`);
+      if (name && !s) throw new Error(`${m.id}: no score yet, run \`pnpm run scores\` first`);
       return { ...m, score: s };
     }),
     index: aa.version,

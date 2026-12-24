@@ -246,21 +246,6 @@
    "omlx": "Hy4-flash"
   },
   {
-   "id": "hy4.1-flash",
-   "name": "Hy4.1-flash",
-   "maker": "Tencent",
-   "gguf": "Xylolabs/Hy4.1-flash-GGUF",
-   "aa": null,
-   "epoch": null,
-   "best": "The newer Hy4-flash",
-   "why": "Out since 24 December 2026. It has the same size and layout as Hy4-flash and was trained further: Tencent reports gains in office documents, web pages and using a computer. It needs llama.cpp b13681 or later.",
-   "quants": ["Q4_K_M", "IQ4_XS", "Q3_K_M", "IQ3_XXS", "IQ2_M"],
-   "vllm": { "INT4": "tencent/Hy4.1-flash-INT4", "NVFP4": "RadixArk/Hy4.1-flash-NVFP4" },
-   "match": "hy-?4\\.1[- ]flash",
-   "like": "hy4-flash",
-   "omlx": "Hy4.1-flash"
-  },
-  {
    "id": "glm-5.3-flash",
    "llamaperf": "glm-5-3",
    "name": "GLM-5.3-Flash",
@@ -480,27 +465,38 @@
    "match": "qwen3\\.6-35b-a3b"
   }
  ],
- "leftOut": [
+ "waiting": [
   {
-   "name": "Gemma 4",
-   "reason": "Far behind newer models of its size: the 31B version scores 4 on the previous index, where Qwen3.8 27B scores 20."
+   "id": "kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "maker": "Moonshot AI",
+   "aa": "Kimi K3.2 Flash (Max)",
+   "url": "https://www.kimi.com/blog/kimi-k3-2-flash",
+   "needs": "The weights. Its size is unknown."
   },
   {
-   "name": "Qwen3.5 and Qwen3.6",
-   "reason": "Replaced by Qwen3.8 and Qwen4."
+   "id": "minimax-m4",
+   "name": "MiniMax-M4",
+   "maker": "MiniMax",
+   "aa": "MiniMax-M4 (Max)",
+   "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+   "needs": "The weights. With 2.74 trillion parameters, it is far too big for a graphics card."
   },
   {
-   "name": "gpt-oss",
-   "reason": "From 2025, and well below the models here."
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "maker": "Z.ai",
+   "aa": "GLM-5.4 (Max)",
+   "url": "https://huggingface.co/zai-org/GLM-5.4",
+   "needs": "Support in llama.cpp and the first speed tests. At 4-bit it takes ~430 GB."
   },
   {
-   "name": "Inkling 2 Small",
-   "reason": "354 GB at 4-bit."
-  },
-  {
-   "name": "Ornith 1.5",
-   "reason": "Very popular, but neither Artificial Analysis nor Epoch AI has scored it."
+   "id": "hy4.1-flash",
+   "name": "Hy4.1-flash",
+   "maker": "Tencent",
+   "aa": null,
+   "url": "https://huggingface.co/tencent/Hy4.1-flash",
+   "needs": "A score and the first speed tests. It is the same size as Hy4-flash."
   }
- ],
- "waiting": []
+ ]
 }

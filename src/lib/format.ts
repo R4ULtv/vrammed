@@ -96,9 +96,7 @@ export const basis = (o: Option) =>
   o.basis === 'measured'
     ? `by ${o.people === 1 ? '1 person' : o.people + ' people'}`
     : o.basis === 'near'
-      ? o.like
-        ? `from runs of ${o.like}`
-        : 'from another version'
+      ? 'from another version'
       : o.basis === 'bench'
         ? `by ${o.test?.by ?? o.name}`
         : 'from similar setups';
@@ -118,8 +116,8 @@ export const kinds = (t: Published): [name: string, speed: string][] =>
       ['Structured, like JSON', t.structured],
     ] as const
   ).flatMap(([n, v]) => (v ? [[n, `~${rough(v)}`]] : []));
-/** What a full intelligence bar stands for: just above the best model here, and the same everywhere on the site. */
-export const SCALE = 40;
+/** What a full intelligence bar stands for: just above the best score here, and the same everywhere on the site. */
+export const SCALE = 45;
 /** The same engine in another way, such as without drafting: said in one line under the way shown. */
 export const otherWay = (q: Option, shown: Option) =>
   `${tok(q)} ${[q.draft !== shown.draft && (q.draft ? 'with drafting' : 'without drafting'), q.cards !== shown.cards && `on ${tally(q.cards)}`].filter(Boolean).join(', ')}, ${basis(q)}`;

@@ -1,7 +1,7 @@
 {
  "source": "https://artificialanalysis.ai",
  "version": "5.1",
- "read": "2026-12-23",
+ "read": "2026-12-24",
  "models": {
   "inkling-2-mini": {
    "name": "Inkling 2 Mini",
@@ -33,7 +33,7 @@
    "name": "Mistral 5 Nano (Max)",
    "slug": "mistral-5-0-nano",
    "released": "2026-12-17",
-   "index": 33,
+   "index": 34,
    "other": []
   },
   "hy4-flash": {
@@ -61,11 +61,42 @@
    "name": "DeepSeek V4.1 Flash 1214 (Max)",
    "slug": "deepseek-v4-1-flash",
    "released": "2026-12-14",
-   "index": 38,
+   "index": 40,
    "other": [
     {
      "name": "DeepSeek V4.1 Flash 1214 (High)",
-     "index": 36
+     "index": 37
+    }
+   ]
+  },
+  "kimi-k3.2-flash": {
+   "name": "Kimi K3.2 Flash (Max)",
+   "slug": "kimi-k3-2-flash",
+   "released": "2026-12-21",
+   "index": 44,
+   "other": []
+  },
+  "minimax-m4": {
+   "name": "MiniMax-M4 (Max)",
+   "slug": "minimax-m4",
+   "released": "2026-12-03",
+   "index": 43,
+   "other": [
+    {
+     "name": "MiniMax-M4 (Low)",
+     "index": 38
+    }
+   ]
+  },
+  "glm-5.4": {
+   "name": "GLM-5.4 (Max)",
+   "slug": "glm-5-4",
+   "released": "2026-12-02",
+   "index": 37,
+   "other": [
+    {
+     "name": "GLM-5.4 (Low)",
+     "index": 27
     }
    ]
   }

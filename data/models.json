@@ -1,29 +1,68 @@
 {
  "updated": "2026-12-24",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
- "leftOut": [
+ "waiting": [
   {
-   "name": "Gemma 4",
-   "reason": "Far behind newer models of its size: the 31B version scores 4 on the previous index, where Qwen3.8 27B scores 20."
+   "id": "kimi-k3.2-flash",
+   "name": "Kimi K3.2 Flash",
+   "maker": "Moonshot AI",
+   "url": "https://www.kimi.com/blog/kimi-k3-2-flash",
+   "needs": "The weights. Its size is unknown.",
+   "score": {
+    "value": 44,
+    "version": "5.1",
+    "name": "Kimi K3.2 Flash (Max)",
+    "url": "https://artificialanalysis.ai/models/kimi-k3-2-flash",
+    "other": []
+   }
   },
   {
-   "name": "Qwen3.5 and Qwen3.6",
-   "reason": "Replaced by Qwen3.8 and Qwen4."
+   "id": "minimax-m4",
+   "name": "MiniMax-M4",
+   "maker": "MiniMax",
+   "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+   "needs": "The weights. With 2.74 trillion parameters, it is far too big for a graphics card.",
+   "score": {
+    "value": 43,
+    "version": "5.1",
+    "name": "MiniMax-M4 (Max)",
+    "url": "https://artificialanalysis.ai/models/minimax-m4",
+    "other": [
+     {
+      "name": "MiniMax-M4 (Low)",
+      "index": 38
+     }
+    ]
+   }
   },
   {
-   "name": "gpt-oss",
-   "reason": "From 2025, and well below the models here."
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "maker": "Z.ai",
+   "url": "https://huggingface.co/zai-org/GLM-5.4",
+   "needs": "Support in llama.cpp and the first speed tests. At 4-bit it takes ~430 GB.",
+   "score": {
+    "value": 37,
+    "version": "5.1",
+    "name": "GLM-5.4 (Max)",
+    "url": "https://artificialanalysis.ai/models/glm-5-4",
+    "other": [
+     {
+      "name": "GLM-5.4 (Low)",
+      "index": 27
+     }
+    ]
+   }
   },
   {
-   "name": "Inkling 2 Small",
-   "reason": "354 GB at 4-bit."
-  },
-  {
-   "name": "Ornith 1.5",
-   "reason": "Very popular, but neither Artificial Analysis nor Epoch AI has scored it."
+   "id": "hy4.1-flash",
+   "name": "Hy4.1-flash",
+   "maker": "Tencent",
+   "url": "https://huggingface.co/tencent/Hy4.1-flash",
+   "needs": "A score and the first speed tests. It is the same size as Hy4-flash.",
+   "score": null
   }
  ],
- "waiting": [],
  "index": "5.1",
  "anchors": [
   {
@@ -697,7 +736,7 @@
    "kvTok": 10240,
    "kvFixed": 0,
    "score": {
-    "value": 33,
+    "value": 34,
     "version": "5.1",
     "name": "Mistral 5 Nano (Max)",
     "url": "https://artificialanalysis.ai/models/mistral-5-0-nano",
@@ -1058,92 +1097,6 @@
    ]
   },
   {
-   "id": "hy4.1-flash",
-   "name": "Hy4.1-flash",
-   "maker": "Tencent",
-   "best": "The newer Hy4-flash",
-   "why": "Out since 24 December 2026. It has the same size and layout as Hy4-flash and was trained further: Tencent reports gains in office documents, web pages and using a computer. It needs llama.cpp b13681 or later.",
-   "like": "hy4-flash",
-   "omlx": "Hy4.1-flash",
-   "gguf": "Xylolabs/Hy4.1-flash-GGUF",
-   "params": 218938353741,
-   "ctx": 1048576,
-   "moe": true,
-   "layers": 42,
-   "kvTok": 29184,
-   "kvFixed": 0.037,
-   "score": null,
-   "epoch": null,
-   "quants": [
-    {
-     "q": "Q4_K_M",
-     "gb": 133.453,
-     "bits": 5.029,
-     "exps": 89.804,
-     "cpuOnly": 36.035,
-     "readOther": 7.609,
-     "readExps": 2.806
-    },
-    {
-     "q": "IQ4_XS",
-     "gb": 122.582,
-     "bits": 4.47,
-     "exps": 78.933,
-     "cpuOnly": 36.035,
-     "readOther": 7.609,
-     "readExps": 2.467
-    },
-    {
-     "q": "Q3_K_M",
-     "gb": 114.22,
-     "bits": 4.04,
-     "exps": 70.571,
-     "cpuOnly": 36.035,
-     "readOther": 7.609,
-     "readExps": 2.205
-    },
-    {
-     "q": "IQ3_XXS",
-     "gb": 100.527,
-     "bits": 3.336,
-     "exps": 56.878,
-     "cpuOnly": 36.035,
-     "readOther": 7.609,
-     "readExps": 1.777
-    },
-    {
-     "q": "IQ2_M",
-     "gb": 91.901,
-     "bits": 2.893,
-     "exps": 48.252,
-     "cpuOnly": 36.035,
-     "readOther": 7.609,
-     "readExps": 1.508
-    }
-   ],
-   "vllm": [
-    {
-     "q": "INT4",
-     "repo": "tencent/Hy4.1-flash-INT4",
-     "gb": 215.392,
-     "exps": 81.413,
-     "cpuOnly": 126.723,
-     "readOther": 6.898,
-     "readExps": 2.544
-    },
-    {
-     "q": "NVFP4",
-     "repo": "RadixArk/Hy4.1-flash-NVFP4",
-     "gb": 226.982,
-     "exps": 92.055,
-     "cpuOnly": 126.723,
-     "readOther": 7.799,
-     "readExps": 2.877
-    }
-   ],
-   "mlx": []
-  },
-  {
    "id": "glm-5.3-flash",
    "llamaperf": "glm-5-3",
    "name": "GLM-5.3-Flash",
@@ -1403,14 +1356,14 @@
    "kvTok": 3377,
    "kvFixed": 0.005,
    "score": {
-    "value": 38,
+    "value": 40,
     "version": "5.1",
     "name": "DeepSeek V4.1 Flash 1214 (Max)",
     "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
     "other": [
      {
       "name": "DeepSeek V4.1 Flash 1214 (High)",
-      "index": 36
+      "index": 37
      }
     ]
    },

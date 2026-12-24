@@ -26,8 +26,6 @@ export interface Listed extends Reference {
   best: string;
   why: string;
   omlx: string;
-  /** Another listed model with the same network, only trained further. */
-  like?: string;
   /** Its name in the Artificial Analysis index and in Epoch's. */
   aa: string | null;
   epoch: string | null;
@@ -42,9 +40,8 @@ export interface CurationFile {
   models: Listed[];
   /** No longer listed, but their runs still teach the speed maths. */
   reference: Reference[];
-  leftOut: { name: string; reason: string }[];
-  /** Too big for the hardware here, or for the files that exist so far. */
-  waiting: (Omit<Waiting, 'score'> & { aa: string })[];
+  /** Not ready for the list yet. */
+  waiting: (Omit<Waiting, 'score'> & { aa: string | null })[];
 }
 /** .cache/models-full.json: listed and reference models, with every file found. */
 export interface FullModel extends Omit<Model, 'best' | 'why'> {
