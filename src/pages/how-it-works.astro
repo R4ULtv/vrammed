@@ -278,9 +278,9 @@ const TOC = [
         <a href={table.tests.page}>Local LLM Leaderboard</a> has them work through coding tasks as
         agents. We compare each file with the full model on the same tasks (or with its 4-bit
         version, where nobody tested the full one), and mix the result with what we expected before,
-        because one test is easily a few points off and these are all of one kind. Other mixtures of
-        experts get the average of those. Ordinary models do not, as compression seems to hit them
-        harder.
+        because one test is easily a few points off and these are all of one kind. Other large
+        mixtures of experts get the average of those. Small and ordinary models do not, as
+        compression seems to hit them harder.
       </p>
       <p>
         Put together, a 2-bit mixture of experts keeps about{' '}
@@ -414,8 +414,8 @@ const TOC = [
         Logos belong to their owners and are here only to tell brands apart. MLX uses Apple's,
         because its own is a word that cannot be read this small. The files come from{' '}
         <a href="https://svgl.app">svgl</a>, <a href="https://lobehub.com/icons">LobeHub Icons</a>,{' '}
-        <a href="https://simpleicons.org">Simple Icons</a> and Thinking Machines, and the engines'
-        from their own projects.
+        <a href="https://simpleicons.org">Simple Icons</a>, Thinking Machines, Nanbeige and OpenBMB,
+        and the engines' from their own projects.
       </p>
     </div>
   </div>

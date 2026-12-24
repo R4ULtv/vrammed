@@ -465,7 +465,15 @@ export function loadRuns(
                 ? /glimmer/i.test(name)
                   ? 'muse-glimmer-1.5'
                   : null
-                : all.find((m) => m.llamaperf === f)?.id;
+                : f === 'nanbeige4-3'
+                  ? /\b3B\b/.test(name)
+                    ? 'nanbeige4.3-3b'
+                    : null
+                  : f === 'minicpm5'
+                    ? /\b15B\b/.test(name)
+                      ? 'minicpm5-15b'
+                      : null
+                    : all.find((m) => m.llamaperf === f)?.id;
       if (!mid) return no('posts: another size or a changed network');
       if (r.gpu_count > MOST) return no(`posts: more than ${MOST} cards`);
       if (!(r.generation_tokens_per_second > 0)) return no('posts: no speed');

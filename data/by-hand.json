@@ -330,7 +330,8 @@
     {"model":"qwen3.8-flash-next","gpu":"tesla-v100","n":4,"engine":"sglang","q":"NVFP4","tps":60,"person":162,"at":"2026-09-07","url":"https://llamaperf.com/report/907598b3-c697-406b-81d8-ad4787d420d0"},
     {"model":"qwen3.8-flash-next","gpu":"tesla-v100","n":4,"engine":"strata","q":"UD-Q4_K_XL","draft":true,"tps":64,"person":163,"at":"2026-11-28","url":"https://llamaperf.com/report/e2887045-7bc2-46ab-be3a-28b00a0dc1e7"},
     {"model":"glm-5.3-flash","gpu":"rtx-pro-6000","n":2,"engine":"hyperflare","q":"NVFP4","draft":true,"recipe":true,"tps":245.4,"person":164,"at":"2026-11-16","url":"https://github.com/AzallazA/RTX-PRO-6000-TP3-Inference-Recipes","note":"at 32K of context"},
-    {"model":"glm-5.3-flash","gpu":"rtx-pro-6000","n":2,"engine":"hyperflare","q":"NVFP4","draft":true,"recipe":true,"tps":185.7,"person":165,"at":"2026-12-01","url":"https://huggingface.co/rickybrent/GLM-5.3-Flash-HYPERFLARE-TP2"}
+    {"model":"glm-5.3-flash","gpu":"rtx-pro-6000","n":2,"engine":"hyperflare","q":"NVFP4","draft":true,"recipe":true,"tps":185.7,"person":165,"at":"2026-12-01","url":"https://huggingface.co/rickybrent/GLM-5.3-Flash-HYPERFLARE-TP2"},
+    {"model":"nanbeige4.3-3b","gpu":"rtx-4070-ti","q":"Q4_K_M","tps":84,"at":"2026-12-15","url":"https://llamaperf.com/report/a4affc1a-5809-4926-9b65-f28f767a6245"}
   ],
   "skip": [
     {"url":"https://llamaperf.com/report/88620b29-3732-41bd-8e6a-341c4d612df5","why":"gives two different plain speeds for the same setup, 67.5 and 99.5, and neither is the one listed"},
@@ -366,6 +367,7 @@
     {"url":"https://llamaperf.com/report/0e424ae8-c847-47bf-9a19-91cbacb5c060","why":"two Sparks, not four; in rows"},
     {"url":"https://llamaperf.com/report/907598b3-c697-406b-81d8-ad4787d420d0","why":"only the lookup table is in RAM; in rows"},
     {"url":"https://llamaperf.com/report/e2887045-7bc2-46ab-be3a-28b00a0dc1e7","why":"headline is repeated text; prose is in rows"},
-    {"url":"https://llamaperf.com/report/8ac23581-7246-4f62-b52e-26f026b87cf2","why":"headline is counting; prose is in rows"}
+    {"url":"https://llamaperf.com/report/8ac23581-7246-4f62-b52e-26f026b87cf2","why":"headline is counting; prose is in rows"},
+    {"url":"https://llamaperf.com/report/a4affc1a-5809-4926-9b65-f28f767a6245","why":"headline is a tuned build with drafting; the ordinary build's figure is in rows"}
   ]
 }

@@ -18,6 +18,75 @@
  ],
  "models": [
   {
+   "id": "nanbeige4.3-3b",
+   "llamaperf": "nanbeige4-3",
+   "name": "Nanbeige4.3 3B",
+   "maker": "Nanbeige",
+   "gguf": "Nanbeige/Nanbeige4.3-3B-GGUF",
+   "aa": null,
+   "older": {
+    "value": 15,
+    "name": "Nanbeige4.3-3B",
+    "url": "https://artificialanalysis.ai/models/nanbeige4-3-3b",
+    "version": "5.0"
+   },
+   "epoch": null,
+   "best": "For cards with 8 GB",
+   "why": "Runs all its layers twice per token, so it scores far above its size and still fits a small card. It thinks at length before it answers.",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q4_K_M"
+   ],
+   "vllm": {
+    "BF16": "Nanbeige/Nanbeige4.3-3B",
+    "FP8": "Nanbeige/Nanbeige4.3-3B-FP8",
+    "INT4": "Nanbeige/Nanbeige4.3-3B-INT4"
+   },
+   "match": "nanbeige[ -]?4\\.3[ -]3b",
+   "mlx": {
+    "oQ8e": "mlx-community/Nanbeige4.3-3B-oQ8e",
+    "4-bit": "barozp/Nanbeige4.3-3B-MLX-4bit"
+   },
+   "omlx": "Nanbeige4.3-3B"
+  },
+  {
+   "id": "minicpm5-15b",
+   "llamaperf": "minicpm5",
+   "name": "MiniCPM5 15B A2.5B",
+   "maker": "OpenBMB",
+   "gguf": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+   "aa": null,
+   "older": {
+    "value": 11,
+    "name": "MiniCPM5-15B-A2.5B",
+    "url": "https://artificialanalysis.ai/models/minicpm5-15b-a2-5b",
+    "version": "5.0"
+   },
+   "epoch": null,
+   "best": "Very fast on small cards",
+   "why": "Reads only a sixth of its 15B parameters for each token, so it is very fast even on a 12 GB card. In return, it scores lower than the others here.",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "IQ4_XS",
+    "Q3_K_M",
+    "IQ3_XXS"
+   ],
+   "vllm": {
+    "BF16": "openbmb/MiniCPM5-15B-A2.5B",
+    "INT4": "openbmb/MiniCPM5-15B-A2.5B-GPTQ"
+   },
+   "match": "minicpm5[ -]15b",
+   "mlx": {
+    "8-bit": "Xylolabs/MiniCPM5-15B-A2.5B-MLX-8bit",
+    "4-bit": "openbmb/MiniCPM5-15B-A2.5B-MLX"
+   },
+   "omlx": "MiniCPM5-15B"
+  },
+  {
    "id": "inkling-2-mini",
    "llamaperf": "inkling-2-mini",
    "ggml": "Inkling-2-Mini",
@@ -497,6 +566,14 @@
    "aa": null,
    "url": "https://huggingface.co/tencent/Hy4.1-flash",
    "needs": "A score and the first speed tests. It is the same size as Hy4-flash."
+  },
+  {
+   "id": "cascade-3-30b",
+   "name": "Nemotron-Labs Cascade 3 30B",
+   "maker": "NVIDIA",
+   "aa": null,
+   "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+   "needs": "A score. At 4-bit it takes ~18 GB."
   }
  ]
 }

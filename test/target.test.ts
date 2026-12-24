@@ -168,6 +168,8 @@ test('context size per token matches what people measured and what engines publi
   };
   near(per('llama.cpp', 'qwen3.8-27b', 16), 66566, 0.01, 'Qwen3.8 27B, 8K to 128K');
   near(per('strata', 'qwen3.8-flash-next', 8), 16499, 0.03, 'Flash Next on Strata');
+  // It runs its 22 layers twice and keeps a context for each pass: 8 heads, a key and a value of 128, two bytes each
+  assert.strictEqual(M('nanbeige4.3-3b').kvTok, 2 * 22 * 8 * 2 * 128 * 2);
   const pack = (id: string, vram: number, bits: KvBits) =>
     R.fit('basalt', M(id), packsOf(id)[0], card('rtx-5090', vram), 8192, true, bits);
   const full = (id: string) => {
@@ -813,6 +815,7 @@ test('models that are not ready yet stay out of the list, and say what they wait
       ['minimax-m4', true],
       ['glm-5.4', true],
       ['hy4.1-flash', false],
+      ['cascade-3-30b', false],
     ],
   );
   for (const w of waiting) {
@@ -828,9 +831,11 @@ test('the list is the chosen one, and dropped models are gone from everything th
     'glm-5.3-flash',
     'hy4-flash',
     'inkling-2-mini',
+    'minicpm5-15b',
     'mistral-5-flash',
     'mistral-5-nano',
     'muse-glimmer-1.5',
+    'nanbeige4.3-3b',
     'qwen3.8-27b',
     'qwen3.8-flash-next',
     'qwen4-35b',
@@ -948,15 +953,16 @@ test('a badge never says more than the evidence', () => {
   );
   assert.deepEqual([...seen].sort(), ['estimate', 'published', 'verified']);
 });
-test('cards too small for everything here say how much the smallest model needs', () => {
+test('every card holds a model with 32K of context, and the rest say how much memory they need', () => {
   for (const g of hw.gpus.filter((g) => g.vram === 8))
     for (const x of models) {
-      assert.strictEqual(R.best(x, own(g.id), ANY), null, `${g.id} ${x.id}`);
+      if (R.best(x, own(g.id), ANY)) continue;
       const w = R.miss(x, own(g.id), ANY);
       assert(w.what === 'memory', `${g.id} ${x.id}`);
       if (w.value) assert.ok(w.value > need(w.cap), x.id);
     }
-  for (const g of hw.gpus.filter((g) => g.vram >= 12)) assert.ok(count(own(g.id), ANY) > 0, g.id);
+  for (const g of hw.gpus) assert.ok(count(own(g.id), ANY) > 0, g.id);
+  assert.ok(R.best(M('nanbeige4.3-3b'), own('rtx-4060'), T({ tps: 0 })), 'the one for 8 GB');
 });
 test('the engines come in two groups, the common ones first', () => {
   assert.deepEqual(ENGINES.filter(common), ['llama.cpp', 'vllm', 'sglang']);
@@ -989,7 +995,7 @@ test('MLX runs on Macs only, with the context in 16-bit and the lookup table on 
     assert.ok(x.mlx.length, x.id);
     for (const f of x.mlx)
       assert.ok(
-        f.gb > 5 &&
+        f.gb > 3 &&
           f.cpuOnly < f.gb &&
           !!engines.table[x.id] === f.cpuOnly > 1 &&
           /^[\w.-]+\/[\w.-]+$/.test(f.repo ?? ''),

@@ -61,6 +61,14 @@
    "url": "https://huggingface.co/tencent/Hy4.1-flash",
    "needs": "A score and the first speed tests. It is the same size as Hy4-flash.",
    "score": null
+  },
+  {
+   "id": "cascade-3-30b",
+   "name": "Nemotron-Labs Cascade 3 30B",
+   "maker": "NVIDIA",
+   "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+   "needs": "A score. At 4-bit it takes ~18 GB.",
+   "score": null
   }
  ],
  "index": "5.1",
@@ -119,6 +127,241 @@
   }
  ],
  "models": [
+  {
+   "id": "nanbeige4.3-3b",
+   "llamaperf": "nanbeige4-3",
+   "name": "Nanbeige4.3 3B",
+   "maker": "Nanbeige",
+   "best": "For cards with 8 GB",
+   "why": "Runs all its layers twice per token, so it scores far above its size and still fits a small card. It thinks at length before it answers.",
+   "omlx": "Nanbeige4.3-3B",
+   "gguf": "Nanbeige/Nanbeige4.3-3B-GGUF",
+   "params": 4169800704,
+   "ctx": 524288,
+   "moe": false,
+   "layers": 22,
+   "kvTok": 180224,
+   "kvFixed": 0,
+   "score": {
+    "value": 15,
+    "name": "Nanbeige4.3-3B",
+    "url": "https://artificialanalysis.ai/models/nanbeige4-3-3b",
+    "version": "5.0",
+    "older": true
+   },
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q8_0",
+     "gb": 4.435,
+     "bits": 8.508,
+     "exps": 0,
+     "cpuOnly": 0.666,
+     "readOther": 6.873,
+     "readExps": 0
+    },
+    {
+     "q": "Q6_K",
+     "gb": 3.723,
+     "bits": 7.142,
+     "exps": 0,
+     "cpuOnly": 0.559,
+     "readOther": 5.769,
+     "readExps": 0
+    },
+    {
+     "q": "Q4_K_M",
+     "gb": 2.794,
+     "bits": 5.36,
+     "exps": 0,
+     "cpuOnly": 0.419,
+     "readOther": 4.33,
+     "readExps": 0
+    }
+   ],
+   "vllm": [
+    {
+     "q": "BF16",
+     "repo": "Nanbeige/Nanbeige4.3-3B",
+     "gb": 8.34,
+     "exps": 0,
+     "cpuOnly": 0,
+     "readOther": 12.924,
+     "readExps": 0
+    },
+    {
+     "q": "FP8",
+     "repo": "Nanbeige/Nanbeige4.3-3B-FP8",
+     "gb": 5.192,
+     "exps": 0,
+     "cpuOnly": 0,
+     "readOther": 8.046,
+     "readExps": 0
+    },
+    {
+     "q": "INT4",
+     "repo": "Nanbeige/Nanbeige4.3-3B-INT4",
+     "gb": 4.003,
+     "exps": 0,
+     "cpuOnly": 0,
+     "readOther": 6.204,
+     "readExps": 0
+    }
+   ],
+   "mlx": [
+    {
+     "q": "oQ8e",
+     "repo": "mlx-community/Nanbeige4.3-3B-oQ8e",
+     "gb": 4.431,
+     "bits": 8.5,
+     "exps": 0,
+     "cpuOnly": 0,
+     "readOther": 6.866,
+     "readExps": 0
+    },
+    {
+     "q": "4-bit",
+     "repo": "barozp/Nanbeige4.3-3B-MLX-4bit",
+     "gb": 3.184,
+     "bits": 6.109,
+     "exps": 0,
+     "cpuOnly": 0,
+     "readOther": 4.934,
+     "readExps": 0
+    }
+   ]
+  },
+  {
+   "id": "minicpm5-15b",
+   "llamaperf": "minicpm5",
+   "name": "MiniCPM5 15B A2.5B",
+   "maker": "OpenBMB",
+   "best": "Very fast on small cards",
+   "why": "Reads only a sixth of its 15B parameters for each token, so it is very fast even on a 12 GB card. In return, it scores lower than the others here.",
+   "omlx": "MiniCPM5-15B",
+   "gguf": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+   "params": 15002556640,
+   "ctx": 524288,
+   "moe": true,
+   "layers": 28,
+   "kvTok": 28672,
+   "kvFixed": 0,
+   "score": {
+    "value": 11,
+    "name": "MiniCPM5-15B-A2.5B",
+    "url": "https://artificialanalysis.ai/models/minicpm5-15b-a2-5b",
+    "version": "5.0",
+    "older": true
+   },
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q8_0",
+     "gb": 15.972,
+     "bits": 8.514,
+     "exps": 14.439,
+     "cpuOnly": 0.284,
+     "readOther": 1.244,
+     "readExps": 1.444
+    },
+    {
+     "q": "Q6_K",
+     "gb": 13.331,
+     "bits": 7.106,
+     "exps": 11.798,
+     "cpuOnly": 0.284,
+     "readOther": 1.244,
+     "readExps": 1.18
+    },
+    {
+     "q": "Q5_K_M",
+     "gb": 11.635,
+     "bits": 6.201,
+     "exps": 10.102,
+     "cpuOnly": 0.284,
+     "readOther": 1.244,
+     "readExps": 1.01
+    },
+    {
+     "q": "Q4_K_M",
+     "gb": 9.776,
+     "bits": 5.21,
+     "exps": 8.243,
+     "cpuOnly": 0.284,
+     "readOther": 1.244,
+     "readExps": 0.824
+    },
+    {
+     "q": "IQ4_XS",
+     "gb": 8.631,
+     "bits": 4.599,
+     "exps": 7.219,
+     "cpuOnly": 0.284,
+     "readOther": 1.122,
+     "readExps": 0.722
+    },
+    {
+     "q": "Q3_K_M",
+     "gb": 7.511,
+     "bits": 4.003,
+     "exps": 6.192,
+     "cpuOnly": 0.284,
+     "readOther": 1.03,
+     "readExps": 0.619
+    },
+    {
+     "q": "IQ3_XXS",
+     "gb": 6.848,
+     "bits": 3.649,
+     "exps": 5.527,
+     "cpuOnly": 0.284,
+     "readOther": 1.031,
+     "readExps": 0.553
+    }
+   ],
+   "vllm": [
+    {
+     "q": "BF16",
+     "repo": "openbmb/MiniCPM5-15B-A2.5B",
+     "gb": 30.007,
+     "exps": 25.315,
+     "cpuOnly": 0,
+     "readOther": 3.819,
+     "readExps": 2.532
+    },
+    {
+     "q": "INT4",
+     "repo": "openbmb/MiniCPM5-15B-A2.5B-GPTQ",
+     "gb": 8.604,
+     "exps": 7.259,
+     "cpuOnly": 0,
+     "readOther": 1.095,
+     "readExps": 0.726
+    }
+   ],
+   "mlx": [
+    {
+     "q": "8-bit",
+     "repo": "Xylolabs/MiniCPM5-15B-A2.5B-MLX-8bit",
+     "gb": 15.48,
+     "bits": 8.255,
+     "exps": 13.06,
+     "cpuOnly": 0,
+     "readOther": 1.97,
+     "readExps": 1.306
+    },
+    {
+     "q": "4-bit",
+     "repo": "openbmb/MiniCPM5-15B-A2.5B-MLX",
+     "gb": 9.221,
+     "bits": 4.917,
+     "exps": 7.779,
+     "cpuOnly": 0,
+     "readOther": 1.174,
+     "readExps": 0.778
+    }
+   ]
+  },
   {
    "id": "inkling-2-mini",
    "llamaperf": "inkling-2-mini",

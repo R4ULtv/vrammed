@@ -213,9 +213,10 @@ export async function layout(repo: string, paths: string[]): Promise<Layout> {
       if (v === undefined) throw new Error(`${repo}: no ${k} in the header`);
       return v;
     };
-  const loops = g('loop.count') || 1,
+  // Inkling 2 Mini repeats some of its layers and names them; Nanbeige repeats them all and gives only the number of times.
+  const loops = g('loop.count') || g('num_loops') || 1,
     ls = g('loop.start') ?? 0,
-    le = g('loop.end') ?? 0;
+    le = g('loop.end') ?? (g('num_loops') ? must('block_count') : 0);
   const rep = (t: Tensor) => {
     const m = /^blk\.(\d+)\./.exec(t.name);
     return loops > 1 && m && +m[1] >= ls && +m[1] < le ? loops : 1;

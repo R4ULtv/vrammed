@@ -12,10 +12,10 @@
  "osRam": 4,
  "speed": {
   "llama.cpp:nvidia": {
-   "eff": 0.82,
-   "dense": 0.002,
+   "eff": 0.86,
+   "dense": 0.0025,
    "moe": 0.0025,
-   "setups": 280
+   "setups": 285
   },
   "llama.cpp:amd": {
    "eff": 0.86,
@@ -27,7 +27,7 @@
    "eff": 1,
    "dense": 0.0155,
    "moe": 0.005,
-   "setups": 54
+   "setups": 55
   },
   "llama.cpp:amd-apu": {
    "eff": 0.84,
@@ -72,13 +72,13 @@
    "setups": 0
   }
  },
- "ramEff": 0.83,
+ "ramEff": 0.8,
  "ssdEff": 0.5,
  "handoff": 0.0009,
  "error": {
   "llama.cpp:dense": {
-   "setups": 292,
-   "people": 100,
+   "setups": 294,
+   "people": 102,
    "bias": 1.01,
    "typical": 0.12,
    "within25": 0.84,
@@ -88,14 +88,14 @@
    ]
   },
   "llama.cpp:moe": {
-   "setups": 125,
-   "people": 61,
-   "bias": 0.98,
-   "typical": 0.23,
+   "setups": 128,
+   "people": 62,
+   "bias": 0.97,
+   "typical": 0.24,
    "within25": 0.52,
    "range": [
     0.61,
-    1.67
+    1.65
    ]
   },
   "llama.cpp:split": {
@@ -106,17 +106,17 @@
    "within25": 0.56,
    "range": [
     0.69,
-    1.41
+    1.4
    ]
   },
   "unified": {
-   "setups": 164,
+   "setups": 165,
    "people": 59,
    "bias": 1,
    "typical": 0.1,
-   "within25": 0.75,
+   "within25": 0.74,
    "range": [
-    0.56,
+    0.57,
     1.19
    ]
   },
@@ -155,19 +155,19 @@
   }
  },
  "source": {
-  "runsRead": 9154,
-  "runsUsed": 991,
-  "setups": 637,
-  "people": 205,
+  "runsRead": 9203,
+  "runsUsed": 997,
+  "setups": 643,
+  "people": 207,
   "droppedTooFast": 25,
-  "fit": 1278,
-  "fitOf": 1322,
-  "date": "2026-12-23",
+  "fit": 1284,
+  "fitOf": 1328,
+  "date": "2026-12-24",
   "method": "8-fold, held out by person, 6 splits"
  },
  "memory": {
   "people": 25,
-  "runs": 135,
+  "runs": 136,
   "typical": 1.02,
   "range": [
    0.96,

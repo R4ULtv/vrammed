@@ -17,6 +17,8 @@ export const BRANDS: Record<string, Logo> = {
   zai: { file: 'zai.svg', dark: true },
   kimi: { file: 'kimi.svg', dark: true },
   minimax: { file: 'minimax.svg' },
+  nanbeige: { file: 'nanbeige.png', tile: true },
+  openbmb: { file: 'openbmb.png' },
   nvidia: { file: 'nvidia.svg' },
   amd: { file: 'amd.svg', dark: true },
   intel: { file: 'intel.svg', dark: true },
@@ -38,6 +40,9 @@ const MAKER: Record<string, string> = {
   'Z.ai': 'zai',
   'Moonshot AI': 'kimi',
   MiniMax: 'minimax',
+  Nanbeige: 'nanbeige',
+  OpenBMB: 'openbmb',
+  NVIDIA: 'nvidia',
 };
 /** The logo for a model, by who made it. */
 export const ofModel = (x: Pick<Model, 'maker'>): string | undefined => MAKER[x.maker];
