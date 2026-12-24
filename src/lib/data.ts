@@ -23,5 +23,5 @@ export const vramOf = (x: Model, v: Quant) =>
 export const vramSpan = (x: Model) => {
   const l = x.quants.map((v) => vramOf(x, v)),
     [a, b] = [Math.min(...l), Math.max(...l)].map((g) => vr(g).replace(' GB', ''));
-  return a === b ? a : `${a} to ${b}`;
+  return a === b ? a : `${a}–${b}`;
 };

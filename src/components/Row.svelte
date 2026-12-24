@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Badge } from '$lib/components/ui/badge/index.js';
   import * as Collapsible from '$lib/components/ui/collapsible/index.js';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
@@ -22,7 +21,6 @@
     r0,
     range,
     rough,
-    preview,
     scoreNote,
     scoreProof,
     source,
@@ -41,6 +39,7 @@
   import Lengths from './Lengths.svelte';
   import MemoryBar from './MemoryBar.svelte';
   import Metric from './Metric.svelte';
+  import ModelLink from './ModelLink.svelte';
 
   interface Props {
     x: Model;
@@ -52,7 +51,7 @@
     /** The speed a full bar stands for. */
     fastest: number;
     /** Which figures are the best on the list. */
-    best?: { smart?: boolean; fast?: boolean };
+    best?: { smart?: boolean; fast?: boolean; memory?: boolean; context?: boolean };
     /** Shows what the machine costs instead of assuming someone owns it. */
     price?: number | null;
   }
@@ -110,7 +109,8 @@
       ways.some(({ q, rest }) => [q, ...rest].some((a) => /drafting/.test(engine(a)))),
   );
   const one = (q: Option) => !!q.cards && q.cards < (m.count ?? 1),
-    box = (g: number) => vr(g).replace(' GB', ''),
+    // Keep close memory estimates distinguishable when comparing the cards.
+    box = (g: number) => (g / GIB).toFixed(g / GIB < 100 ? 1 : 0),
     used = $derived(o.f ? inUse(o.f.need, o.f.cap) : null),
     usual = $derived(used ? between(used[0] / GIB, used[1] / GIB) : ''),
     count = $derived(m.count ?? 1),
@@ -166,18 +166,13 @@
     bind:open
     class="@container overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25"
   >
-    <Collapsible.Trigger
-      class="relative grid w-full cursor-pointer grid-cols-2 gap-x-5 gap-y-4 p-4 text-left transition-colors hover:bg-muted/40 focus-visible:-outline-offset-2 @lg:grid-cols-4 @3xl:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] @3xl:gap-x-4 @3xl:pr-12"
+    <div
+      class="relative isolate grid grid-cols-2 gap-x-5 gap-y-4 p-4 transition-colors has-[button:hover]:bg-muted/40 @lg:grid-cols-4 @3xl:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] @3xl:gap-x-4"
     >
-      <span class="col-span-full flex gap-3 pr-8 @3xl:col-span-1 @3xl:pr-0">
-        <Brand name={ofModel(x)} alt={x.maker} /><span class="grid min-w-0 content-start gap-1">
-          <span
-            class="flex flex-wrap items-center gap-x-1.5 text-lg leading-6 font-semibold tracking-tight"
-          >
-            {title(x)}{#if preview(x)}
-              <Badge variant="outline" class="px-1.5 tracking-normal">Preview</Badge>
-            {/if}
-          </span>
+      <div class="col-span-full flex gap-3 @3xl:col-span-1">
+        <Brand name={ofModel(x)} alt={x.maker} />
+        <div class="grid min-w-0 content-start gap-1.5">
+          <h3><ModelLink {x} /></h3>
           <span class="text-sm">
             {#if price}
               <span class="mb-1 flex items-start gap-1.5 font-medium">
@@ -201,8 +196,18 @@
               </span>
             {/if}
           </span>
-        </span>
-      </span>
+          <!-- Stretch the disclosure over the summary, keeping the model link above it. -->
+          <Collapsible.Trigger
+            class="-my-1 inline-flex min-h-8 w-fit cursor-pointer items-center gap-1 rounded-sm text-sm font-medium after:absolute after:inset-0 after:z-1 hover:underline hover:underline-offset-4"
+          >
+            {open ? 'Hide details' : 'Run details'}<span class="sr-only">for {title(x)}</span>
+            <ChevronDown
+              class={['size-4 transition-transform', open && 'rotate-180']}
+              aria-hidden="true"
+            />
+          </Collapsible.Trigger>
+        </div>
+      </div>
       <Metric
         label="Intelligence"
         best={best.smart}
@@ -240,6 +245,7 @@
       {:else if o.f}
         <Metric
           label={m.unified ? 'Memory' : 'VRAM'}
+          best={best.memory}
           tone="memory"
           value={box(o.f.need)}
           approx
@@ -264,6 +270,7 @@
       {#if o.f}
         <Metric
           label="Context"
+          best={best.context}
           tone="context"
           value={upTo(o.f.room, x.ctx)}
           approx={o.f.room < x.ctx}
@@ -278,14 +285,7 @@
       {:else}
         <Metric label="Context" value={K(x.ctx)} note="its maximum" />
       {/if}
-      <ChevronDown
-        class={[
-          'absolute top-5 right-4 size-4 text-muted-foreground transition-transform',
-          open && 'rotate-180',
-        ]}
-        aria-hidden="true"
-      />
-    </Collapsible.Trigger>
+    </div>
     <Collapsible.Content
       class="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down"
     >
@@ -299,7 +299,6 @@
             {/if}{#if o.loss.basis === 'tested'}
               {' '}Its compressed versions were <a href={tests.page}>tested on coding tasks</a>.
             {/if}
-            <a href={`/models/${x.id}/`}>All about {x.name}</a>
           </p>
           {#if needs}
             <p><b class="font-semibold">What it takes:</b> {needs}</p>

@@ -127,6 +127,10 @@
   a {
     @apply text-foreground underline decoration-foreground/35 decoration-1 underline-offset-3 transition-colors hover:decoration-brand;
   }
+  button:enabled,
+  [role='option']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
@@ -157,7 +161,7 @@
     mask-image: repeating-linear-gradient(-45deg, #000 0 3px, rgb(0 0 0 / 0.45) 3px 6px);
   }
   .wrap {
-    @apply mx-auto w-full max-w-7xl px-5;
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-5;
   }
   .soft {
     @apply text-sm text-muted-foreground;

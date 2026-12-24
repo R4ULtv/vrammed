@@ -23,6 +23,7 @@
   import { RAM } from '../lib/format.ts';
   import { size } from '../lib/run.ts';
   import Choice, { type Group, type Item } from './Choice.svelte';
+  import HardwareSearch from './HardwareSearch.svelte';
 
   let { have = $bindable() }: { have: Have } = $props();
   const old = (g: Gpu) => +g.name.startsWith('Titan'),
@@ -90,7 +91,7 @@
     ),
   );
   const HINT: Partial<Record<Have['eng'], string>> = {
-    any: 'What most people run. Faster engines are named next to it.',
+    any: 'Faster engines are listed below each pick.',
     common: 'The fastest of llama.cpp, vLLM and SGLang.',
     fast: 'The fastest one, however rare.',
   };
@@ -103,15 +104,8 @@
   }
 </script>
 
-<div class="grid grid-cols-2 items-end gap-x-3 gap-y-4">
-  <Choice
-    id="h-gpu"
-    label="Graphics card or computer"
-    class="col-span-2"
-    groups={CARDS}
-    value={have.gpu}
-    onchange={pick}
-  />
+<div class="grid grid-cols-2 items-end gap-x-3 gap-y-3">
+  <HardwareSearch groups={CARDS} value={have.gpu} onchange={pick} />
   {#if have.gpu === 'custom'}
     <div class="grid gap-1.5">
       <Label for="h-vram">VRAM (GB)</Label><Input

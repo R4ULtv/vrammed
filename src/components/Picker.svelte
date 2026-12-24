@@ -1,42 +1,43 @@
 <script lang="ts">
-  import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+  import { Button } from '$lib/components/ui/button/index.js';
   import * as Card from '$lib/components/ui/card/index.js';
-  import * as Collapsible from '$lib/components/ui/collapsible/index.js';
+  import * as Select from '$lib/components/ui/select/index.js';
   import { Slider } from '$lib/components/ui/slider/index.js';
+  import ArrowDown from '@lucide/svelte/icons/arrow-down';
+  import ArrowDownWideNarrow from '@lucide/svelte/icons/arrow-down-wide-narrow';
+  import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { onMount } from 'svelte';
 
-  import { ofMachine, ofModel } from '../lib/brands.ts';
+  import { ofMachine } from '../lib/brands.ts';
   import { GOOD, R, anchors, engines, hw, models } from '../lib/data.ts';
-  import { K, RAM, about, gb, many, r0, rough, title, tok, usd, vr } from '../lib/format.ts';
-  import { size, smarter, times } from '../lib/run.ts';
+  import { K, about, many, r0, vr } from '../lib/format.ts';
+  import { isSort, leaders, orders, rankNames, type Sort } from '../lib/ranking.ts';
+  import { size, times } from '../lib/run.ts';
   import type {
     InRam,
+    InVram,
     LimitKey,
     Limits,
     Machine as Box,
-    Miss,
     Model,
-    Offer,
-    Option,
     Target,
-    EngineId,
   } from '../lib/types.ts';
   import Brand from './Brand.svelte';
+  import Excluded from './Excluded.svelte';
   import Legend from './Legend.svelte';
   import Machine, { type Have } from './Machine.svelte';
+  import RankIcon from './RankIcon.svelte';
   import Row from './Row.svelte';
-  import Segmented from './Segmented.svelte';
 
   /** A model on the list: the way it runs, and the machine it runs on. */
-  interface Entry {
+  interface Entry<T extends InVram | InRam> {
     x: Model;
     m: Box;
-    o: Option;
+    o: T;
     /** The machine's price, when someone has nothing yet. */
     usd: number | null;
   }
-  type Order = (a: Entry, b: Entry) => number;
   const best = r0(Math.max(...models.map((m) => m.score?.value ?? 0)));
   const STOPS: Record<LimitKey, number[]> = {
     score: [
@@ -97,14 +98,20 @@
     eng: 'any',
   });
   const want = $state<Limits>({ ...GOOD });
-  let sort = $state<'smart' | 'fast' | 'cheap'>('smart'),
+  let sort = $state<Sort>('smart'),
     ready = $state(false),
     tune = $state(false);
-  const changed = $derived(sort !== 'smart' || LIMITS.some((k) => want[k] !== GOOD[k]));
+  const changed = $derived(LIMITS.some((k) => want[k] !== GOOD[k]));
   const reset = () => {
     Object.assign(want, GOOD);
-    sort = 'smart';
   };
+  // Keep the configuration in the URL fragment when moving between result groups.
+  function jumpTo(group: 'results' | 'spill' | 'excluded' | 'want-h') {
+    if (group === 'want-h') tune = true;
+    const heading = document.getElementById(group);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView();
+  }
   // On a phone the sliders start folded, with this in their place, so the results are close
   const brief = $derived(
     [
@@ -151,56 +158,40 @@
     };
   });
   const mem = $derived(m?.unified ? 'memory' : 'VRAM');
-  const fastFirst: Order = (a, b) => b.o.tps - a.o.tps,
-    SORT: Record<typeof sort, [name: string, order: Order]> = {
-      smart: ['Smartest', smarter],
-      fast: ['Fastest', fastFirst],
-      cheap: ['Cheapest', (a, b) => (a.usd ?? 0) - (b.usd ?? 0)],
-    },
-    sorts: (typeof sort)[] = $derived(none ? ['smart', 'fast', 'cheap'] : ['smart', 'fast']),
-    sorted = $derived(sorts.includes(sort) ? sort : 'smart'),
-    by = $derived(SORT[sorted][1]);
-  const fits = $derived(
-    models
-      .flatMap((x): Entry[] => {
-        if (!m) {
-          const c = R.cheapest(x, t);
-          return c ? [{ x, ...c, usd: c.m.usd }] : [];
-        }
-        const o = R.best(x, m, t);
-        return o ? [{ x, m, o, usd: null }] : [];
-      })
-      .sort(by),
+  const matches = $derived(
+    models.flatMap((x): Entry<InVram>[] => {
+      if (!m) {
+        const c = R.cheapest(x, t);
+        return c ? [{ x, ...c, usd: c.m.usd }] : [];
+      }
+      const o = R.best(x, m, t);
+      return o ? [{ x, m, o, usd: null }] : [];
+    }),
   );
+  const sorts: Sort[] = $derived(
+    none
+      ? ['smart', 'fast', 'cheap', 'context']
+      : matches.length > 1
+        ? ['smart', 'fast', 'memory', 'context']
+        : ['smart', 'fast', 'context'],
+  );
+  const sorted = $derived(sorts.includes(sort) ? sort : 'smart'),
+    sortName = (key: Sort) => (key === 'memory' && m?.unified ? 'Least memory' : rankNames[key]),
+    fits = $derived(matches.toSorted(orders[sorted]));
   const spill = $derived(
     models
       .filter((x) => !fits.some((e) => e.x === x))
-      .flatMap((x): Entry[] => {
+      .flatMap((x): Entry<InRam>[] => {
         const o = m && R.spilled(x, m, t);
         return o ? [{ x, m, o, usd: null }] : [];
       })
-      .sort(by),
+      .sort(orders[sorted]),
   );
   const off = $derived(
     models
       .filter((x) => ![...fits, ...spill].some((e) => e.x === x))
-      .map((x): { x: Model; miss: Miss; buy: { m: Offer } | null } => ({
-        x,
-        miss: m ? R.miss(x, m, t) : { what: 'price' },
-        buy: m && R.cheapest(x, { ...t, eng: null }),
-      }))
-      .sort((a, b) => (b.x.score?.value ?? 0) - (a.x.score?.value ?? 0)),
+      .sort((a, b) => (b.score?.value ?? 0) - (a.score?.value ?? 0)),
   );
-  // Left out for its size, but people run it on this card with more system RAM
-  const withRam = (x: Model) => {
-    if (!m || m.unified) return '';
-    for (const ram of RAM.filter((g) => g > have.ram)) {
-      const o: InRam | null = R.spilled(x, { ...m, ram }, t);
-      if (o)
-        return ` With ${ram} GB of system RAM it runs partly from there, at ${tok(o)} on ${o.name}.`;
-    }
-    return '';
-  };
   const steps = $derived(fits.length || spill.length || !m ? [] : R.relax(m, t, STOPS));
   // Some cards are too small for everything here, whatever someone asks for
   const small = $derived.by(() => {
@@ -220,36 +211,8 @@
     ctx: '[--primary:var(--context)]',
     gb: '[--primary:var(--memory)]',
   };
-  const top = $derived([...fits].sort(smarter)[0]),
-    quick = $derived([...fits].sort(fastFirst)[0]),
+  const lead = $derived(leaders(matches.map((e) => e.o))),
     fastest = $derived(Math.max(...[...fits, ...spill].map((e) => e.o.hi)));
-  const lead = (e: Entry) =>
-    fits.length < 2 || none ? {} : { smart: e === top, fast: e === quick };
-  let more = $state(false);
-  const why = (w: Miss) => {
-    switch (w.what) {
-      case 'ctx':
-        return `holds ${K(w.value)} of context at most`;
-      case 'unscored':
-        return 'has no score on the current index';
-      case 'engine':
-        return have.eng === 'common'
-          ? 'does not fit on any of the common engines'
-          : `does not fit your card on ${engines.engines[have.eng as EngineId].name}, or that engine does not run it`;
-      case 'memory':
-        return w.value
-          ? `needs ${about(w.value)} of ${mem} at its smallest, and yours holds ${vr(w.cap ?? 0)}`
-          : 'has no engine for this card';
-      case 'score':
-        return `scores ${r0(w.value)} at best here`;
-      case 'gb':
-        return `needs a ${gb(w.value)} download`;
-      case 'tps':
-        return `reaches ~${rough(w.value)} tok/s at best here`;
-      case 'price':
-        return 'is out of reach of every machine here';
-    }
-  };
 
   /** Takes over the values of a saved machine or of a link. Anything unknown is left out, and what makes no sense is put right after it. */
   const load = (list: [string, unknown][]) => {
@@ -273,7 +236,7 @@
     for (const [k, v] of q) {
       const limit = LIMITS.find((l) => l === k);
       if (limit && STOPS[limit].includes(+v)) want[limit] = +v;
-      if (k === 'sort' && (v === 'smart' || v === 'fast' || v === 'cheap')) sort = v;
+      if (k === 'sort' && isSort(v)) sort = v;
     }
     const u = hw.unified.find((x) => x.id === have.gpu);
     if (u) {
@@ -299,20 +262,30 @@
   });
 </script>
 
-<div class="grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
+<div class="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
   <aside
-    class="grid gap-4 md:max-lg:grid-cols-2 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:p-px"
+    class="grid gap-3 md:max-lg:grid-cols-2 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-1.5rem)] lg:[scrollbar-width:thin] lg:overflow-y-auto lg:p-px"
   >
-    <Card.Root size="sm">
+    <Card.Root size="sm" class="gap-3">
       <form class="contents" aria-labelledby="have-h" onsubmit={(e) => e.preventDefault()}>
-        <Card.Header><h2 id="have-h">What I have</h2></Card.Header>
+        <Card.Header class="flex items-center justify-between">
+          <h2 id="have-h">What I have</h2>
+          <Button
+            variant="outline"
+            size="sm"
+            class="-my-1 lg:hidden"
+            onclick={() => jumpTo('results')}
+          >
+            View results <ArrowDown aria-hidden="true" />
+          </Button>
+        </Card.Header>
         <Card.Content><Machine bind:have /></Card.Content>
       </form>
     </Card.Root>
-    <Card.Root size="sm">
+    <Card.Root size="sm" class="gap-3">
       <form class="contents" aria-labelledby="want-h" onsubmit={(e) => e.preventDefault()}>
         <Card.Header class="flex items-center justify-between">
-          <h2 id="want-h">What I want</h2>
+          <h2 id="want-h" tabindex="-1">What I want</h2>
           {#if changed}
             <Button
               variant="ghost"
@@ -324,25 +297,16 @@
             </Button>
           {/if}
         </Card.Header>
-        <Card.Content class="grid gap-1.5">
-          <span id="sort-l" class="leading-none font-medium">Show first</span><Segmented
-            fill
-            labelledby="sort-l"
-            options={sorts.map((k) => [k, SORT[k][0]])}
-            value={sorted}
-            onchange={(k) => (sort = k)}
-          />
-        </Card.Content>
         <button
           type="button"
-          class="mx-(--card-spacing) flex cursor-pointer items-center justify-between gap-3 text-left md:hidden"
+          class="mx-(--card-spacing) -my-1 flex min-h-9 cursor-pointer items-center justify-between gap-3 text-left md:hidden"
           aria-expanded={tune}
           aria-controls="want"
           onclick={() => (tune = !tune)}
         >
           <span class="text-muted-foreground first-letter:uppercase">{brief}</span>
           <span class="flex items-center gap-1.5 font-medium">
-            {tune ? 'Done' : 'Change'}<ChevronDown
+            {tune ? 'Done' : 'Filters'}<ChevronDown
               class={['size-4 transition-transform', tune && 'rotate-180']}
               aria-hidden="true"
             />
@@ -350,11 +314,14 @@
         </button>
         <Card.Content
           id="want"
-          class={['grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-1', !tune && 'max-md:hidden']}
+          class={['grid gap-x-6 gap-y-3 min-[26rem]:max-lg:grid-cols-2', !tune && 'max-md:hidden']}
         >
           {#each LIMITS as k}
             {@const [name, text, hint] = WANT[k]}
-            <div class="grid content-start gap-2" data-want={k}>
+            <div
+              class="grid content-start gap-1 min-[26rem]:max-lg:row-span-3 min-[26rem]:max-lg:grid-rows-subgrid"
+              data-want={k}
+            >
               <div class="flex flex-wrap items-baseline justify-between gap-x-2">
                 <span class="font-medium">{name}</span><span class="font-semibold">
                   {text(want[k])}
@@ -369,7 +336,7 @@
                 onValueChange={(v: number) => (want[k] = STOPS[k][v] ?? want[k])}
                 thumbLabel={name}
                 thumbText={`${text(want[k])}, ${hint(want[k])}`}
-                class={['py-1.5', TONE[k]]}
+                class={['py-2 lg:py-1.5', TONE[k]]}
               />
               <span class="text-muted-foreground">{hint(want[k])}</span>
             </div>
@@ -379,120 +346,188 @@
     </Card.Root>
   </aside>
 
-  <div class="min-w-0">
-    <section class="mb-4" aria-live="polite">
-      <h2 class="text-2xl text-balance sm:text-3xl">
-        {none
-          ? fits.length
-            ? `${many(fits.length, 'model')}, each with its cheapest machine`
-            : 'Nothing here reaches that'
-          : fits.length
-            ? `${many(fits.length, 'model')} ${fits.length === 1 ? 'runs' : 'run'} on your`
-            : spill.length
-              ? 'None fit in the VRAM of your'
-              : small
-                ? 'Nothing on this list fits your'
-                : 'No match on your'}{#if m}
-          {' '}<span class="inline-flex items-center gap-2 align-bottom">
-            <Brand name={ofMachine(m)} class="h-6 w-auto max-w-10 sm:h-7 sm:max-w-12" />{m.label}
-          </span>
+  <div class="@container min-w-0">
+    <div class="mb-4 grid gap-3 @3xl:grid-cols-[minmax(0,1fr)_auto]">
+      <section aria-live="polite" class="grid min-w-0 gap-2">
+        <h2 id="results" tabindex="-1" class="text-2xl text-balance sm:text-3xl">
+          {none
+            ? fits.length
+              ? `${many(fits.length, 'model')}, each with its cheapest machine`
+              : 'Nothing here reaches that'
+            : fits.length
+              ? `${many(fits.length, 'model')} ${fits.length === 1 ? 'fits' : 'fit'} on your`
+              : spill.length
+                ? `${many(spill.length, 'model')} ${spill.length === 1 ? 'runs' : 'run'} on your`
+                : small
+                  ? 'Nothing on this list fits your'
+                  : 'No match on your'}{#if m}
+            {' '}<span class="inline-flex max-w-full items-center gap-2 align-bottom">
+              <Brand name={ofMachine(m)} class="h-6 w-auto max-w-10 sm:h-7 sm:max-w-12" />{m.label}
+            </span>
+          {/if}
+        </h2>
+        {#if fits.length || spill.length}
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p class="text-sm text-muted-foreground sm:text-base">
+              {fits.length ? `Fully in ${none ? 'memory' : mem}` : 'Partly in RAM'} ·
+              {want.tps ? `${want.tps}+ tok/s` : 'Any speed'} · {K(want.ctx)} context
+            </p>
+            {#if (fits.length && spill.length) || off.length}
+              <div class="flex flex-wrap gap-x-4">
+                {#if fits.length && spill.length}
+                  <button
+                    type="button"
+                    class="inline-flex min-h-7 items-center gap-1 text-sm font-medium underline decoration-foreground/30 underline-offset-4 hover:decoration-brand"
+                    onclick={() => jumpTo('spill')}
+                  >
+                    {spill.length} more with RAM
+                    <ArrowDown class="size-3.5" aria-hidden="true" />
+                  </button>
+                {/if}
+                {#if off.length}
+                  <button
+                    type="button"
+                    class="inline-flex min-h-7 items-center gap-1 text-sm font-medium underline decoration-foreground/30 underline-offset-4 hover:decoration-brand"
+                    onclick={() => jumpTo('excluded')}
+                  >
+                    {off.length} excluded
+                    <ArrowDown class="size-3.5" aria-hidden="true" />
+                  </button>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        {:else if small}
+          <p class="max-w-prose text-lg">
+            The smallest, <a href={`/models/${small.x.id}/`}>{small.x.name}</a>, needs
+            {about(small.need)} of {mem} with {K(small.ctx)} of context, and yours holds
+            {vr(small.cap)}.
+          </p>
+        {:else if steps.length}
+          <p class="text-lg">Change one thing and it works:</p>
+          <div class="flex flex-wrap gap-2">
+            {#each steps as s}
+              <Button
+                size="lg"
+                class="h-auto min-h-10 max-w-full whitespace-normal"
+                onclick={() => (want[s.key] = s.value)}
+              >
+                {LOOSEN[s.key](s.value)}
+                <span class="font-normal whitespace-nowrap opacity-70">{many(s.n, 'model')}</span>
+              </Button>
+            {/each}
+          </div>
+        {:else}
+          <p class="text-lg">Loosen two or more of the limits.</p>
         {/if}
-      </h2>
-      {#if fits.length}
-        <p class="mt-2 text-muted-foreground">
-          {SORT[sorted][0]} first. Fully in {mem},
-          {want.tps ? `${want.tps} tok/s or more` : 'any speed'}, {K(want.ctx)} of context.
-          <a href="/how-it-works/#reading">How to read this</a>
-        </p>
-      {:else if spill.length}
-        <p class="mt-2 text-muted-foreground">
-          But {many(spill.length, 'model')} below {spill.length === 1 ? 'runs' : 'run'} at this
-          speed with part of the model in RAM.
-        </p>
-      {:else if small}
-        <p class="mt-2 max-w-prose text-lg">
-          The smallest, <a href={`/models/${small.x.id}/`}>{small.x.name}</a>, needs
-          {about(small.need)} of {mem} with {K(small.ctx)} of context, and yours holds
-          {vr(small.cap)}.
-        </p>
-      {:else if steps.length}
-        <p class="mt-2 text-lg">Change one thing and it works:</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          {#each steps as s}
-            <Button size="lg" onclick={() => (want[s.key] = s.value)}>
-              {LOOSEN[s.key](s.value)}
-              <span class="font-normal opacity-70">{many(s.n, 'model')}</span>
-            </Button>
-          {/each}
+      </section>
+      {#if fits.length || spill.length}
+        <div class="flex flex-wrap items-center justify-between gap-2 @3xl:flex-col @3xl:items-end">
+          {#if fits.length > 1 || spill.length > 1}
+            <Select.Root
+              type="single"
+              allowDeselect={false}
+              value={sorted}
+              onValueChange={(v) => {
+                if (isSort(v)) sort = v;
+              }}
+            >
+              <Select.Trigger
+                aria-label={`Sort by ${sortName(sorted)}`}
+                class="gap-2 bg-card font-medium"
+              >
+                <ArrowDownWideNarrow class="size-4 text-muted-foreground" aria-hidden="true" />
+                {sortName(sorted)}
+              </Select.Trigger>
+              <Select.Content
+                preventScroll={false}
+                align="end"
+                collisionPadding={16}
+                class="min-w-48"
+              >
+                <Select.Group>
+                  <Select.GroupHeading class="py-1">Sort by</Select.GroupHeading>
+                  {#each sorts as key}
+                    <Select.Item
+                      value={key}
+                      label={sortName(key)}
+                      class="cursor-pointer py-1 data-selected:font-medium pointer-coarse:py-2"
+                    >
+                      <RankIcon rank={key} />{sortName(key)}
+                    </Select.Item>
+                  {/each}
+                </Select.Group>
+              </Select.Content>
+            </Select.Root>
+          {/if}
+          <a href="/how-it-works/#reading" class="text-sm leading-6">How to read this</a>
         </div>
-      {:else}
-        <p class="mt-2 text-lg">Loosen two or more of the limits.</p>
       {/if}
-    </section>
+    </div>
 
-    {#if fits.length}
+    {#if fits.length || spill.length}
       <div class="mb-4"><Legend /></div>
+    {/if}
+    {#if fits.length}
       <ul
         aria-label={none ? 'Models and their cheapest machine' : `Models fully in ${mem}`}
         class="grid gap-3"
       >
         {#each fits as e (e.x.id)}
-          <Row x={e.x} o={e.o} m={e.m} {R} want={t} {fastest} best={lead(e)} price={e.usd} />
+          <Row
+            x={e.x}
+            o={e.o}
+            m={e.m}
+            {R}
+            want={t}
+            {fastest}
+            best={none ? undefined : lead(e.o)}
+            price={e.usd}
+          />
         {/each}
       </ul>
     {/if}
     {#if spill.length}
-      <h2 class="mt-10 text-xl">Too big for your VRAM, still fast</h2>
-      <p class="soft mt-1 mb-3 max-w-prose">
-        These keep a part in system RAM. Listed only when someone ran it at this speed on your card.
-      </p>
-      {#if !fits.length}
-        <div class="mb-3"><Legend more /></div>
+      {#if fits.length}
+        <h2 id="spill" tabindex="-1" class="mt-10 text-xl">
+          {many(spill.length, 'model')} {spill.length === 1 ? 'uses' : 'use'} system RAM
+        </h2>
+        <p class="soft mt-1 mb-3 max-w-prose">
+          Part of the model stays outside VRAM. These speeds come from runs on your card.
+        </p>
       {/if}
-      <ul aria-label="Too big for your VRAM, still fast" class="grid gap-3">
+      <ul aria-label="Models running partly in system RAM" class="grid gap-3">
         {#each spill as e (e.x.id)}<Row x={e.x} o={e.o} m={e.m} {R} want={t} {fastest} />{/each}
       </ul>
     {/if}
     {#if off.length}
-      {#snippet reasons()}
-        <ul class="mt-3 grid gap-3">
-          {#each off as { x, miss, buy }}
-            <li class="flex gap-3">
-              <Brand name={ofModel(x)} class="mt-0.5 h-5 w-5" /><span>
-                <a href={`/models/${x.id}/`} class="font-medium">{title(x)}</a>
-                <span class="text-muted-foreground">
-                  {why(miss)}.{miss.what === 'memory' ? withRam(x) : ''}{#if
-                    buy && miss.what === 'memory'
-                  }
-                    {' '}Cheapest that does it: {buy.m.label}, {usd(buy.m.usd)}.
-                  {/if}
-                </span>
-              </span>
-            </li>
-          {/each}
-        </ul>
-      {/snippet}
-      {#if fits.length}
-        <Collapsible.Root bind:open={more} class="mt-6">
-          <Collapsible.Trigger class={buttonVariants({ variant: 'ghost', class: '-ml-2.5' })}>
-            {many(off.length, 'model')} not on the list
-            <ChevronDown
-              class={['transition-transform', more && 'rotate-180']}
-              aria-hidden="true"
-            />
-          </Collapsible.Trigger>
-          <Collapsible.Content
-            class="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down"
-          >
-            {@render reasons()}
-          </Collapsible.Content>
-        </Collapsible.Root>
-      {:else}
-        <h3 class="mt-8 font-semibold">
-          {off.length === models.length ? 'What stops each model' : 'What stops the others'}
-        </h3>
-        {@render reasons()}
-      {/if}
+      <div class="mt-10 mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="excluded" tabindex="-1" class="flex items-center gap-2 text-lg sm:text-xl">
+          Excluded models
+          <span class="rounded-md bg-secondary px-2 text-sm leading-6 font-medium">
+            {off.length}
+          </span>
+        </h2>
+        <Button variant="ghost" size="sm" class="px-1 lg:hidden" onclick={() => jumpTo('want-h')}>
+          Edit filters <ArrowUp aria-hidden="true" />
+        </Button>
+      </div>
+      <ul
+        aria-labelledby="excluded"
+        class="divide-y rounded-xl bg-card shadow-xs ring-1 ring-foreground/10"
+      >
+        {#each off as x (x.id)}
+          <Excluded {x} {m} want={t} />
+        {/each}
+      </ul>
     {/if}
+    <Button
+      variant="ghost"
+      size="sm"
+      class="mt-4 -ml-2 text-muted-foreground"
+      onclick={() => jumpTo('results')}
+    >
+      <ArrowUp aria-hidden="true" /> Back to results
+    </Button>
   </div>
 </div>

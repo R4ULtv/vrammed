@@ -1,9 +1,8 @@
 ---
-import { badgeVariants } from '$lib/components/ui/badge/index.js';
-
 import Brand from '../../components/Brand.svelte';
 import Legend from '../../components/Legend.svelte';
 import Metric from '../../components/Metric.svelte';
+import ModelLink from '../../components/ModelLink.svelte';
 import Base from '../../layouts/Base.astro';
 import { ofEngine, ofMachine, ofModel } from '../../lib/brands.ts';
 import { GOOD, R, hw, index, leftOut, models, rule, vramSpan, waiting } from '../../lib/data.ts';
@@ -13,11 +12,9 @@ import {
   about,
   engine,
   others,
-  preview,
   range,
   rough,
   speedProof,
-  title,
   tok,
   usd,
 } from '../../lib/format.ts';
@@ -60,17 +57,7 @@ const full = (x: Model) =>
         <div class="col-span-full flex gap-3 lg:col-span-1">
           <Brand name={ofModel(x)} alt={x.maker} />
           <div class="min-w-0">
-            <a
-              href={`/models/${x.id}/`}
-              class="flex flex-wrap items-center gap-x-2 text-lg leading-6 font-semibold tracking-tight no-underline after:absolute after:inset-0 after:rounded-xl"
-            >
-              {title(x)}
-              {preview(x) && (
-                <span class={badgeVariants({ variant: 'outline', class: 'tracking-normal' })}>
-                  Preview
-                </span>
-              )}
-            </a>
+            <ModelLink x={x} wholeCard />
             <p class="soft mt-1">{x.best}</p>
           </div>
         </div>
@@ -88,7 +75,7 @@ const full = (x: Model) =>
         />
         {top ? (
           <Metric
-            label="On an RTX 5090"
+            label="On RTX 5090"
             value={rough(top.tps)}
             approx
             unit="tok/s"
@@ -100,7 +87,7 @@ const full = (x: Model) =>
             also={also.map((l) => ({ brand: ofEngine(l.q.e), note: l.text }))}
           />
         ) : (
-          <Metric label="On an RTX 5090" value="Too big" note="for its 32 GB of VRAM" />
+          <Metric label="On RTX 5090" value="Too big" note="for its 32 GB of VRAM" />
         )}
         <Metric
           label="VRAM it needs"
@@ -148,7 +135,7 @@ const full = (x: Model) =>
         <div class="col-span-full flex gap-3 lg:col-span-1">
           <Brand name={ofModel(w)} alt={w.maker} />
           <div class="min-w-0">
-            <a href={w.url} class="text-lg leading-6 font-semibold tracking-tight no-underline">
+            <a href={w.url} class="text-lg leading-6 font-semibold tracking-tight">
               {w.name}
             </a>
             <p class="soft mt-1">{w.best}</p>
@@ -162,7 +149,7 @@ const full = (x: Model) =>
           proof="verified"
           note="uncompressed"
         />
-        <Metric label="On an RTX 5090" value="Too big" note="for its 32 GB of VRAM" />
+        <Metric label="On RTX 5090" value="Too big" note="for its 32 GB of VRAM" />
         <Metric
           label="Smallest version"
           value={w.gb}

@@ -24,6 +24,7 @@ import {
   speedProof,
   tok,
 } from '../src/lib/format.ts';
+import { isSort, leaders, orders } from '../src/lib/ranking.ts';
 import {
   GIB,
   MAIN,
@@ -760,6 +761,30 @@ test('the list and the model page give a version the same score', () =>
     },
     [8192],
   ));
+test('memory and context rankings use the selected setup and share first place on ties', () => {
+  const x = M('muse-glimmer-1.5'),
+    o = need(R.best(x, own('rtx-5090'), T())),
+    setup = (need: number, room: number) => ({
+      x,
+      o: { ...o, f: { ...o.f, need, room } },
+      usd: null,
+    }),
+    small = setup(17.1, 65536),
+    long = setup(17.2, 131072),
+    both = setup(17.1, 131072),
+    rows = [long, small, both],
+    lead = leaders(rows.map((r) => r.o));
+  assert.deepEqual(rows.toSorted(orders.memory), [small, both, long]);
+  assert.deepEqual(rows.toSorted(orders.context), [long, both, small]);
+  assert.deepEqual(lead(both.o), { smart: false, fast: false, memory: true, context: true });
+  assert.isFalse(lead(long.o).memory);
+  assert.isFalse(lead(small.o).context);
+  assert.isFalse(leaders([o])(o).memory);
+  assert.isFalse(leaders([o])(o).context);
+  assert.isTrue(isSort('memory'));
+  assert.isTrue(isSort('context'));
+  assert.isFalse(isSort('constructor'));
+});
 test('smartest: scored models first, then Epoch order, never just the fastest', () => {
   const on = (id: string) =>
       models

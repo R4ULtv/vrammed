@@ -1,4 +1,6 @@
 ---
+import ChevronDown from '@lucide/svelte/icons/chevron-down';
+
 import byHand from '../../data/by-hand.json';
 import { OPEN } from '../../scripts/open-data.ts';
 import Bars from '../components/Bars.svelte';
@@ -58,6 +60,19 @@ const TOC = [
     </p>
   </div>
   <div class="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
+    <details class="group mb-6 rounded-xl border bg-card lg:hidden">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-medium [&::-webkit-details-marker]:hidden">
+        On this page
+        <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <nav aria-label="On this page" class="grid border-t px-4 py-2 sm:grid-cols-2">
+        {TOC.map(([id, t]) => (
+          <a href={`#${id}`} class="py-2 text-sm">
+            {t}
+          </a>
+        ))}
+      </nav>
+    </details>
     <nav aria-label="On this page" class="sticky top-8 mt-4 hidden self-start lg:block">
       <p class="mb-2 text-sm font-semibold">On this page</p>
       <ul class="grid gap-2 border-l text-sm">
@@ -95,6 +110,13 @@ const TOC = [
         ))}
       </ul>
       <h2 id="reading">Reading the bars</h2>
+      <p>
+        For models that fit fully on your hardware, <b>Smartest</b> marks the highest score after
+        compression and <b>Fastest</b> marks the highest speed. <b>Lowest VRAM</b> compares memory
+        use at your chosen context. <b>Most context</b> marks the longest context that fits.
+        Rankings use the figures before rounding. Tied leaders share a badge unless every model
+        ties.
+      </p>
       <p>
         Every speed and every amount of VRAM has a ~ in front, measured or not, because nobody gets
         exactly what someone else got. The line under it says where most people land. On the bar,

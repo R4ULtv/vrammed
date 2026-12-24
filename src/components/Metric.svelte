@@ -1,9 +1,17 @@
 <script lang="ts">
+  import { rankNames } from '../lib/ranking.ts';
   import type { ProofKind } from '../lib/types.ts';
   import Brand from './Brand.svelte';
   import Proof from './Proof.svelte';
+  import RankIcon from './RankIcon.svelte';
 
   const FILL = { score: 'bg-score', speed: 'bg-speed', memory: 'bg-memory', context: 'bg-context' };
+  const BADGES = {
+    score: ['smart', 'bg-score/12 text-score dark:bg-score/20 dark:text-violet-300'],
+    speed: ['fast', 'bg-speed/12 text-orange-800 dark:bg-speed/20 dark:text-orange-300'],
+    memory: ['memory', 'bg-memory/12 text-foreground dark:bg-memory/20'],
+    context: ['context', 'bg-context/12 text-sky-800 dark:bg-context/20 dark:text-sky-300'],
+  } as const;
   interface Line {
     note: string;
     proof?: ProofKind;
@@ -61,23 +69,30 @@
     lines = $derived([also ?? []].flat());
 </script>
 
-<span class="grid min-w-0 content-start gap-1.5 text-wrap">
-  <span class="flex h-5 items-center gap-1.5 text-sm text-muted-foreground">
-    {label}{#if best}
-      <span
-        class="rounded-full bg-secondary px-1.5 text-xs leading-4.5 font-medium text-foreground"
-        title="The best on your list"
-      >
-        Best
-      </span>
-    {/if}
-  </span>
-  <span class="flex h-7 items-baseline gap-1 whitespace-nowrap proportional-nums">
+<span class="@container/metric grid min-w-0 content-start gap-1.5 text-wrap">
+  {#if best}
+    {@const [rank, look] = BADGES[tone]}
+    <span
+      class={[
+        'inline-flex min-h-5 w-fit items-center gap-1 rounded-md px-1.5 text-xs font-semibold @[7.5rem]/metric:text-[0.8125rem]',
+        look,
+      ]}
+    >
+      <span class="sr-only">{label},</span>
+      <RankIcon {rank} badge />
+      {tone === 'memory' && label === 'Memory' ? 'Least memory' : rankNames[rank]}
+    </span>
+  {:else}
+    <span class="min-h-5 text-sm text-muted-foreground">{label}</span>
+  {/if}
+  <span class="flex min-h-7 flex-wrap items-baseline gap-x-1 proportional-nums">
     <span
       class={
         value === null
           ? 'text-base text-muted-foreground'
-          : 'text-2xl leading-7 font-semibold tracking-tight'
+          : unit && String(value).length > 5
+            ? 'text-[clamp(1.125rem,17cqi,1.5rem)] leading-7 font-semibold tracking-tight'
+            : 'text-2xl leading-7 font-semibold tracking-tight'
       }
     >
       {value === null ? 'No score' : approx ? `~${value}` : value}
