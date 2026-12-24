@@ -20,6 +20,7 @@ import {
   SCALE,
   about,
   basis,
+  day,
   engine,
   gb,
   keeps,
@@ -28,6 +29,7 @@ import {
   preview,
   r0,
   range,
+  released,
   rough,
   scoreProof,
   speedProof,
@@ -241,7 +243,7 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     />
   </div>
   <p class="soft mt-4">
-    By {x.maker}. {r0(x.params / 1e9)}B parameters,{' '}
+    By {x.maker}, released {released(x, day)}. {r0(x.params / 1e9)}B parameters,{' '}
     {x.moe ? 'mixture of experts' : 'ordinary (dense)'}.{' '}
     <a href={`https://huggingface.co/${x.gguf}`}>Files on Hugging Face</a>
     {x.score && (

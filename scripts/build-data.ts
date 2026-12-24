@@ -266,7 +266,9 @@ const full = await Promise.all(
   }),
 );
 fs.mkdirSync(at('.cache/'), { recursive: true });
-const models = full.filter((m): m is FullModel & Pick<Model, 'best' | 'why'> => !m.ref),
+const models = full.filter(
+    (m): m is FullModel & Pick<Model, 'released' | 'best' | 'why'> => !m.ref,
+  ),
   file: ModelsFile = {
     updated: cur.updated,
     rule: cur.rule,

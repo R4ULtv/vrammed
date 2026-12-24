@@ -7,12 +7,16 @@ interface Result {
   usd: number | null;
 }
 
+/** By the day a model came out; a later update does not make it a new one. */
+export const newer = (a: Model, b: Model) => b.released.localeCompare(a.released);
+
 export const orders = {
   smart: smarter,
   fast: (a, b) => b.o.tps - a.o.tps,
   memory: (a, b) => (a.o.f && b.o.f ? a.o.f.need - b.o.f.need : smarter(a, b)),
   context: (a, b) => (b.o.f?.room ?? b.x.ctx) - (a.o.f?.room ?? a.x.ctx),
   cheap: (a, b) => (a.usd ?? 0) - (b.usd ?? 0),
+  new: (a, b) => newer(a.x, b.x) || smarter(a, b),
 } satisfies Record<string, (a: Result, b: Result) => number>;
 
 export type Sort = keyof typeof orders;
@@ -24,6 +28,7 @@ export const rankNames = {
   memory: 'Lowest VRAM',
   context: 'Most context',
   cheap: 'Cheapest',
+  new: 'Newest',
 };
 
 /** Compare unrounded figures. A tie for first counts unless the whole list ties. */

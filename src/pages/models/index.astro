@@ -3,10 +3,11 @@ import Brand from '../../components/Brand.svelte';
 import Legend from '../../components/Legend.svelte';
 import Metric from '../../components/Metric.svelte';
 import ModelLink from '../../components/ModelLink.svelte';
+import Order from '../../components/Order.svelte';
 import Base from '../../layouts/Base.astro';
 import { ofMachine, ofModel } from '../../lib/brands.ts';
 import { GOOD, R, index, models, rule, vramSpan, waiting } from '../../lib/data.ts';
-import { K, SCALE, about, speedProof, tok, usd } from '../../lib/format.ts';
+import { K, SCALE, about, released, speedProof, tok, usd } from '../../lib/format.ts';
 import type { Model } from '../../lib/types.ts';
 
 const list = models
@@ -27,17 +28,22 @@ const full = (x: Model) =>
     <h1>{models.length} models worth running at home</h1>
     <p>{rule}</p>
   </div>
-  <div class="mb-4">
+  <div class="mb-4 grid items-center gap-x-6 gap-y-4 lg:grid-cols-[1fr_auto]">
     <Legend more />
+    <Order client:load list="models" />
   </div>
-  <ul class="grid gap-3">
+  <ul id="models" class="grid gap-3">
     {list.map(({ x, c }) => (
-      <li class="relative grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25 sm:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+      <li
+        data-released={x.released}
+        class="relative grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25 sm:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]"
+      >
         <div class="col-span-full flex gap-3 lg:col-span-1">
           <Brand name={ofModel(x)} alt={x.maker} />
           <div class="min-w-0">
             <ModelLink x={x} wholeCard />
             <p class="soft mt-1">{x.best}</p>
+            <p class="soft text-balance">Released {released(x)}</p>
           </div>
         </div>
         <Metric

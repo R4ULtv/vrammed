@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CalendarDays from '@lucide/svelte/icons/calendar-days';
   import CircleDollarSign from '@lucide/svelte/icons/circle-dollar-sign';
   import MemoryStick from '@lucide/svelte/icons/memory-stick';
   import MoveHorizontal from '@lucide/svelte/icons/move-horizontal';
@@ -14,6 +15,7 @@
     memory: [MemoryStick, 'text-memory'],
     context: [MoveHorizontal, 'text-context'],
     cheap: [CircleDollarSign, 'text-muted-foreground'],
+    new: [CalendarDays, 'text-muted-foreground'],
   } as const;
   const [Icon, color] = $derived(icons[rank]);
 </script>

@@ -65,6 +65,10 @@ export interface Model extends Network {
   id: string;
   name: string;
   maker: string;
+  /** The day it came out, as 2026-12-18. */
+  released: string;
+  /** The day its maker last replaced it with a better build under the same name. */
+  updated?: string;
   best: string;
   why: string;
   gguf: string;

@@ -20,6 +20,7 @@
     pct,
     r0,
     range,
+    released,
     rough,
     scoreNote,
     scoreProof,
@@ -54,8 +55,10 @@
     best?: { smart?: boolean; fast?: boolean; memory?: boolean; context?: boolean };
     /** Shows what the machine costs instead of assuming someone owns it. */
     price?: number | null;
+    /** Shows when the model came out, for a list in that order. */
+    dated?: boolean;
   }
-  let { x, o, m, R, want, fastest, best = {}, price = null }: Props = $props();
+  let { x, o, m, R, want, fastest, best = {}, price = null, dated = false }: Props = $props();
   const GROUPS: [string, boolean][] = [
     ['Common', true],
     ['Less common', false],
@@ -173,6 +176,9 @@
         <Brand name={ofModel(x)} alt={x.maker} />
         <div class="grid min-w-0 content-start gap-1.5">
           <h3><ModelLink {x} /></h3>
+          {#if dated}
+            <span class="text-sm text-balance text-muted-foreground">Released {released(x)}</span>
+          {/if}
           <span class="text-sm">
             {#if price}
               <span class="mb-1 flex items-start gap-1.5 font-medium">

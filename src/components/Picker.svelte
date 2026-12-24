@@ -133,10 +133,10 @@
   );
   const sorts: Sort[] = $derived(
     none
-      ? ['smart', 'fast', 'cheap', 'context']
+      ? ['smart', 'fast', 'cheap', 'context', 'new']
       : matches.length > 1
-        ? ['smart', 'fast', 'memory', 'context']
-        : ['smart', 'fast', 'context'],
+        ? ['smart', 'fast', 'memory', 'context', 'new']
+        : ['smart', 'fast', 'context', 'new'],
   );
   const sorted = $derived(sorts.includes(sort) ? sort : 'smart'),
     sortName = (key: Sort) => (key === 'memory' && m?.unified ? 'Least memory' : rankNames[key]),
@@ -425,6 +425,7 @@
             {fastest}
             best={none ? undefined : lead(e.o)}
             price={e.usd}
+            dated={sorted === 'new'}
           />
         {/each}
       </ul>
@@ -439,7 +440,9 @@
         </p>
       {/if}
       <ul aria-label="Models running partly in system RAM" class="grid gap-3">
-        {#each spill as e (e.x.id)}<Row x={e.x} o={e.o} m={e.m} {R} want={t} {fastest} />{/each}
+        {#each spill as e (e.x.id)}
+          <Row x={e.x} o={e.o} m={e.m} {R} want={t} {fastest} dated={sorted === 'new'} />
+        {/each}
       </ul>
     {/if}
     {#if off.length}

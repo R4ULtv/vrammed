@@ -54,6 +54,16 @@ export const day = (d: string) =>
     year: 'numeric',
     timeZone: 'UTC',
   });
+/** "Dec 2026". American, because British English shortens September to "Sept". */
+export const month = (d: string) =>
+  new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+/** When a model came out, and when its maker last updated it: "Sep 2026, updated Dec 2026". */
+export const released = (x: Pick<Model, 'released' | 'updated'>, as = month) =>
+  as(x.released) + (x.updated ? `, updated ${as(x.updated)}` : '');
 export const engine = (o: Pick<Option, 'e' | 'name' | 'draft'>) =>
   o.name + (o.draft && !ALWAYS.includes(o.e) ? ' with drafting' : '');
 /** Other ways to run a model, named next to the one shown. */

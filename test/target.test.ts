@@ -14,11 +14,13 @@ import {
   SCALE,
   about,
   basis,
+  day,
   engine,
   inUse,
   keeps,
   others,
   range,
+  released,
   rough,
   scoreProof,
   speedProof,
@@ -60,7 +62,7 @@ import type {
 import { found, need } from './helpers.ts';
 
 const text = (p: string) => fs.readFileSync(at(`data/${p}`), 'utf8');
-const { models, anchors, waiting } = read<ModelsFile>('data/models.json'),
+const { models, anchors, waiting, updated } = read<ModelsFile>('data/models.json'),
   hw = read<HardwareFile>('data/hardware.json'),
   cal = read<CalibrationFile>('data/calibration.json'),
   table = {
@@ -785,6 +787,7 @@ test('memory and context rankings use the selected setup and share first place o
   assert.isFalse(leaders([o])(o).context);
   assert.isTrue(isSort('memory'));
   assert.isTrue(isSort('context'));
+  assert.isTrue(isSort('new'));
   assert.isFalse(isSort('constructor'));
 });
 test('smartest: scored models first, then Epoch order, never just the fastest', () => {
@@ -806,6 +809,28 @@ test('smartest: scored models first, then Epoch order, never just the fastest', 
     const s = on(g.id).map((e) => e.o.score);
     assert.ok(s.findLastIndex((v) => v !== null) < (s.indexOf(null) + 1 || Infinity), g.id);
   }
+});
+test('every model says when it came out, and newest first follows that day', () => {
+  for (const x of models) {
+    for (const d of [x.released, x.updated ?? x.released]) {
+      assert.strictEqual(new Date(d).toISOString().slice(0, 10), d, x.id);
+      assert.ok(d <= updated, x.id);
+    }
+    // The page says so: "all of them came out in August 2026 or later"
+    assert.ok(x.released >= '2026-08-01', x.id);
+    assert.ok(!x.updated || x.updated > x.released, x.id);
+  }
+  const m = own('rtx-5090'),
+    rows = models.flatMap((x) => {
+      const o = R.best(x, m, T());
+      return o ? [{ x, o, usd: null }] : [];
+    }),
+    days = rows.toSorted(orders.new).map((r) => r.x.released);
+  assert.ok(new Set(days).size > 2);
+  assert.deepEqual(days, days.toSorted().reverse());
+  assert.strictEqual(released(M('muse-glimmer-1.5')), 'Dec 2026');
+  assert.strictEqual(released(M('deepseek-v4.1-flash')), 'Sep 2026, updated Dec 2026');
+  assert.strictEqual(released(M('hy4-flash'), day), '17 November 2026');
 });
 test('models that are not ready yet stay out of the list, and say what they wait for', () => {
   assert.deepEqual(

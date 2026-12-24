@@ -23,6 +23,8 @@ export interface Reference {
 }
 /** One of the models the site shows. */
 export interface Listed extends Reference {
+  released: string;
+  updated?: string;
   best: string;
   why: string;
   omlx: string;
@@ -44,7 +46,8 @@ export interface CurationFile {
   waiting: (Omit<Waiting, 'score'> & { aa: string | null })[];
 }
 /** .cache/models-full.json: listed and reference models, with every file found. */
-export interface FullModel extends Omit<Model, 'best' | 'why'> {
+export interface FullModel extends Omit<Model, 'released' | 'best' | 'why'> {
+  released?: string;
   best?: string;
   why?: string;
   ref?: boolean;
