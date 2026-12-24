@@ -11,10 +11,9 @@
 
   import { START, read, write } from '../lib/address.ts';
   import { ofMachine } from '../lib/brands.ts';
-  import { GOOD, R, anchors, hw, models } from '../lib/data.ts';
+  import { GOOD, R, anchors, hw, machineOf, models } from '../lib/data.ts';
   import { K, about, many, r0, vr } from '../lib/format.ts';
   import { isSort, leaders, orders, rankNames, type Sort } from '../lib/ranking.ts';
-  import { size, times } from '../lib/run.ts';
   import type {
     Have,
     InRam,
@@ -120,37 +119,7 @@
 
   const t: Target = $derived({ ...want, eng: have.eng === 'any' ? null : have.eng }),
     none = $derived(have.gpu === 'none');
-  const m = $derived.by((): (Box & { label: string }) | null => {
-    if (none) return null;
-    const u = hw.unified.find((x) => x.id === have.gpu);
-    if (u) {
-      const count = u.link ? have.n : 1;
-      return {
-        ...u,
-        unified: true,
-        vram: have.mem,
-        count,
-        bw: u.bwAt?.[have.mem] ?? u.bw,
-        label: `${times(count)}${size(u.name, have.mem)}${count > 1 ? ' each' : ''}`,
-      };
-    }
-    const g =
-      have.gpu === 'custom'
-        ? {
-            id: 'custom',
-            name: 'card',
-            vendor: 'nvidia' as const,
-            vram: have.vram || 8,
-            bw: have.bw || 400,
-          }
-        : (hw.gpus.find((x) => x.id === have.gpu) ?? hw.gpus[0]!);
-    return {
-      ...g,
-      count: have.n,
-      ram: have.ram,
-      label: times(have.n) + size(g.name.replace('GeForce ', ''), g.vram),
-    };
-  });
+  const m = $derived(machineOf(have));
   const mem = $derived(m?.unified ? 'memory' : 'VRAM');
   const matches = $derived(
     models.flatMap((x): Entry<InVram>[] => {

@@ -1,14 +1,14 @@
-import cal from '../../data/calibration.json';
-import engines from '../../data/engines.json';
-import hw from '../../data/hardware.json';
-import measured from '../../data/measured.json';
-import modelData from '../../data/models.json';
-import prices from '../../data/prices.json';
-import lossTable from '../../data/quality-loss.json';
-import tests from '../../data/quality-tests.json';
+import cal from '../../data/calibration.json' with { type: 'json' };
+import engines from '../../data/engines.json' with { type: 'json' };
+import hw from '../../data/hardware.json' with { type: 'json' };
+import measured from '../../data/measured.json' with { type: 'json' };
+import modelData from '../../data/models.json' with { type: 'json' };
+import prices from '../../data/prices.json' with { type: 'json' };
+import lossTable from '../../data/quality-loss.json' with { type: 'json' };
+import tests from '../../data/quality-tests.json' with { type: 'json' };
 import { vr } from './format.ts';
-import { runner } from './run.ts';
-import type { Limits, Model, Quant } from './types.ts';
+import { runner, size, times } from './run.ts';
+import type { Have, Limits, Machine, Model, Quant } from './types.ts';
 
 export const { models, anchors, index, rule, waiting, updated } = modelData;
 export const table = { ...lossTable, tests };
@@ -25,3 +25,35 @@ export const vramSpan = (x: Model) => {
     [a, b] = [Math.min(...l), Math.max(...l)].map((g) => vr(g).replace(' GB', ''));
   return a === b ? a : `${a}–${b}`;
 };
+/** The machine someone picked in the form, or nothing when they have none yet. */
+export function machineOf(have: Have): (Machine & { label: string }) | null {
+  if (have.gpu === 'none') return null;
+  const u = hw.unified.find((x) => x.id === have.gpu);
+  if (u) {
+    const count = u.link ? have.n : 1;
+    return {
+      ...u,
+      unified: true,
+      vram: have.mem,
+      count,
+      bw: u.bwAt?.[have.mem] ?? u.bw,
+      label: `${times(count)}${size(u.name, have.mem)}${count > 1 ? ' each' : ''}`,
+    };
+  }
+  const g =
+    have.gpu === 'custom'
+      ? {
+          id: 'custom',
+          name: 'card',
+          vendor: 'nvidia' as const,
+          vram: have.vram || 8,
+          bw: have.bw || 400,
+        }
+      : (hw.gpus.find((x) => x.id === have.gpu) ?? hw.gpus[0]!);
+  return {
+    ...g,
+    count: have.n,
+    ram: have.ram,
+    label: times(have.n) + size(g.name.replace('GeForce ', ''), g.vram),
+  };
+}

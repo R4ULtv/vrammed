@@ -4,5 +4,6 @@ dist/
 .wrangler/
 .cloudflare/
 .cache/
+/images/
 .env*
 .dev.vars*

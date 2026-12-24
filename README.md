@@ -99,6 +99,7 @@ This project stands on what other people measured and shared. Thank you to all o
 
 - Logos from [svgl](https://svgl.app), [LobeHub Icons](https://lobehub.com/icons), [Simple Icons](https://simpleicons.org), Thinking Machines, Nanbeige and OpenBMB, and the engines' own projects. They belong to their owners and are here only to tell brands apart
 - Components from [shadcn-svelte](https://www.shadcn-svelte.com), MIT, and icons from [Lucide](https://lucide.dev), ISC
+- Images made by `pnpm run image` drawn by [Takumi](https://takumi.kane.tw), MIT or Apache 2.0
 - The fonts Hanken Grotesk and Anybody (in the logo), both under the SIL Open Font License
 
 What each source allows is in [docs/data.md](docs/data.md#where-it-comes-from-and-on-what-terms).
