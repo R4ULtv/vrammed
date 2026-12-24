@@ -64,11 +64,10 @@ const versions = [...x.quants]
   });
 const faster = (l: { q: Option; text: string }[]) =>
   l.map(({ q, text }) => ({ brand: ofEngine(q.e), text }));
-// llama.cpp where it runs the model, else the engine that does; `quick` lists clearly faster ones and `also` the lines about them
+// llama.cpp where it runs the model, else the engine that does; `also` has the lines about clearly faster ones
 interface Way {
   m: Machine;
   o: InVram;
-  quick: Option[];
   also: { brand: string; text: string }[];
   label: string;
   usd: number | undefined;
@@ -76,13 +75,11 @@ interface Way {
 const way = (m: Machine): Way[] => {
   const o = R.best(x, m, any);
   if (!o) return [];
-  const quick = R.quicker(x, m, any, o);
   return [
     {
       m,
       o,
-      quick,
-      also: faster(others(quick, R.fuller(x, m, any, o))),
+      also: faster(others(R.quicker(x, m, any, o), R.fuller(x, m, any, o))),
       label: times(m.count) + size(m.name, m.vram),
       usd: R.shop.find((s) => s.id === m.id && s.vram === m.vram && s.count === m.count)?.usd,
     },
@@ -104,16 +101,7 @@ const shared = hw.unified
   .sort((a, b) => b.o.tps - a.o.tps);
 const all = [...cards, ...shared].sort((a, b) => b.o.tps - a.o.tps);
 const main = all.filter((c) => c.o.e === MAIN),
-  elsewhere = all.filter((c) => c.o.e !== MAIN),
-  usual = all.find((c) => c.m.id === 'rtx-5090' && c.m.count === 1),
-  known = all
-    .flatMap((c) =>
-      [c.o, ...c.quick].flatMap((o): Way[] =>
-        o.f && speedProof(o) !== 'estimate' ? [{ ...c, o, quick: [], also: [] }] : [],
-      ),
-    )
-    .sort((a, b) => b.o.tps - a.o.tps)[0],
-  head = usual ?? known ?? main[0] ?? all[0];
+  elsewhere = all.filter((c) => c.o.e !== MAIN);
 // More cards than it takes: only what someone ran or published, best engine first
 const more = [2, 3, 4]
   .filter((n) => n > least)
@@ -130,7 +118,6 @@ const more = [2, 3, 4]
               {
                 m,
                 o,
-                quick: [],
                 also: next
                   ? [{ brand: ofEngine(next.e), text: `On ${engine(next)}, ${tok(next)}` }]
                   : [],
@@ -223,34 +210,21 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     </h1>
     <p>{x.why}</p>
   </div>
-  <div class="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 md:grid-cols-4">
-    <Metric
-      label="Intelligence"
-      tone="score"
-      value={x.score ? x.score.value : null}
-      bar={x.score ? { value: x.score.value, max: SCALE } : null}
-      proof={x.score && 'verified'}
-      note={
-        x.score
-          ? `uncompressed${x.score.older ? `, index ${x.score.version}` : ''}`
-          : 'not on the current index'
-      }
-    />
-    {head ? (
+  <div class="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 sm:grid-cols-3">
+    <div class="max-sm:col-span-2">
       <Metric
-        label={usual ? 'On RTX 5090' : 'Speed'}
-        value={rough(head.o.tps)}
-        approx
-        unit="tok/s"
-        range={range(head.o) && `usually ${range(head.o)}`}
-        proof={speedProof(head.o)}
-        note={usual ? engine(head.o) : `${head.label}, ${engine(head.o)}`}
-        brand={usual ? ofEngine(head.o.e) : ofMachine(head.m)}
-        also={head.also.map((l) => ({ brand: l.brand, note: l.text }))}
+        label="Intelligence"
+        tone="score"
+        value={x.score ? x.score.value : null}
+        bar={x.score ? { value: x.score.value, max: SCALE } : null}
+        proof={x.score && 'verified'}
+        note={
+          x.score
+            ? `uncompressed${x.score.older ? `, index ${x.score.version}` : ''}`
+            : 'not on the current index'
+        }
       />
-    ) : (
-      <Metric label="Top speed" value="–" />
-    )}
+    </div>
     <Metric
       label="VRAM it needs"
       value={vramSpan(x)}
