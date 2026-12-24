@@ -416,6 +416,23 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
   for (const id of ['glm-5.3-flash', 'mistral-5-flash'])
     assert.strictEqual(R.best(M(id), own('rtx-pro-6000'), T({ tps: 0 })), null, id);
 });
+test('Hy4.1-flash borrows the runs of Hy4-flash without drafting, and never passes them off as its own', () => {
+  const x = M('hy4.1-flash'),
+    old = M('hy4-flash');
+  for (const k of ['params', 'layers', 'kvTok', 'kvFixed', 'ctx'] as const)
+    assert.strictEqual(x[k], old[k], `${k}: only the same network can stand in`);
+  assert.strictEqual(x.score, null, 'no score is made up from the older model');
+  const list = R.options(x, spark(1), 32768).list,
+    o = need(list.find((q) => q.e === 'llama.cpp' && q.v.q === 'Q4_K_M'));
+  assert.ok(o.tps > 23 && o.tps < 27, `someone got 25.8 with Hy4-flash, we say ${o.tps}`);
+  assert.deepEqual([o.basis, o.like, speedProof(o)], ['near', 'Hy4-flash', 'estimate']);
+  for (const m of [spark(1), own('rtx-pro-6000', { count: 2 })])
+    for (const q of R.options(x, m, 32768).list)
+      assert.ok(!q.draft && speedProof(q) === 'estimate', `${q.e} ${q.v.q}: its drafter changed`);
+  for (const y of models)
+    if (y.id !== x.id)
+      for (const q of R.options(y, spark(1), 32768).list) assert.strictEqual(q.like, undefined);
+});
 test('Hyperflare: its own setups only, up to the context they were built for, and RAM where its makers say so', () => {
   const list = (id: string, m: Counted, ctx = 32768) =>
     R.options(M(id), m, ctx).list.filter((o) => o.e === 'hyperflare');
@@ -810,6 +827,7 @@ test('the list is the chosen one, and dropped models are gone from everything th
     'deepseek-v4.1-flash',
     'glm-5.3-flash',
     'hy4-flash',
+    'hy4.1-flash',
     'inkling-2-mini',
     'mistral-5-flash',
     'mistral-5-nano',
@@ -969,7 +987,8 @@ test('MLX runs on Macs only, with the context in 16-bit and the lookup table on 
   assert.strictEqual(kvBits('mlx'), 16);
   assert.strictEqual(kvBits('llama.cpp'), 8);
   for (const x of models) {
-    assert.ok(x.mlx.length, x.id);
+    // Its one MLX file came without a published run. Add it to data/curation.json once someone shows it working.
+    if (x.id !== 'hy4.1-flash') assert.ok(x.mlx.length, x.id);
     for (const f of x.mlx)
       assert.ok(
         f.gb > 5 &&

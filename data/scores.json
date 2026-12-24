@@ -68,18 +68,6 @@
      "index": 36
     }
    ]
-  },
-  "glm-5.4": {
-   "name": "GLM-5.4 (Max)",
-   "slug": "glm-5-4",
-   "released": "2026-12-02",
-   "index": 37,
-   "other": [
-    {
-     "name": "GLM-5.4 (Low)",
-     "index": 27
-    }
-   ]
   }
  },
  "anchors": [

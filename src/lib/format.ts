@@ -96,7 +96,9 @@ export const basis = (o: Option) =>
   o.basis === 'measured'
     ? `by ${o.people === 1 ? '1 person' : o.people + ' people'}`
     : o.basis === 'near'
-      ? 'from another version'
+      ? o.like
+        ? `from runs of ${o.like}`
+        : 'from another version'
       : o.basis === 'bench'
         ? `by ${o.test?.by ?? o.name}`
         : 'from similar setups';

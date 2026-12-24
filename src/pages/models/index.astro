@@ -127,45 +127,51 @@ const full = (x: Model) =>
     reaches 20 tok/s, sometimes with a heavily compressed version, but never one that loses more
     than 15% of the hard tasks.
   </p>
-  <h2 id="waiting">Too big for now</h2>
-  <p class="soft">Strong models that nobody seems to run at home yet, and what has to change.</p>
-  <ul class="grid gap-3">
-    {waiting.map((w) => (
-      <li class="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 sm:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
-        <div class="col-span-full flex gap-3 lg:col-span-1">
-          <Brand name={ofModel(w)} alt={w.maker} />
-          <div class="min-w-0">
-            <a href={w.url} class="text-lg leading-6 font-semibold tracking-tight">
-              {w.name}
-            </a>
-            <p class="soft mt-1">{w.best}</p>
-          </div>
-        </div>
-        <Metric
-          label="Intelligence"
-          tone="score"
-          value={w.score.value}
-          bar={{ value: w.score.value, max: SCALE }}
-          proof="verified"
-          note="uncompressed"
-        />
-        <Metric label="On RTX 5090" value="Too big" note="for its 32 GB of VRAM" />
-        <Metric
-          label="Smallest version"
-          value={w.gb}
-          unit="GB"
-          proof="calculated"
-          note={`${w.q}, before any context`}
-        />
-        <Metric label="Context" value={K(w.ctx)} note={`${w.params}B parameters`} />
-        <p class="soft col-span-full border-t pt-3">
-          <b class="font-medium text-foreground">Waiting for:</b> {w.needs}{' '}
-          {w.outlook.replace(/(\d) GB/g, '$1\u00a0GB')} <a href={w.file}>Smallest version</a>,{' '}
-          <a href={w.score.url}>score</a>
-        </p>
-      </li>
-    ))}
-  </ul>
+  {waiting.length > 0 && (
+    <>
+      <h2 id="waiting">Too big for now</h2>
+      <p class="soft">
+        Strong models that nobody seems to run at home yet, and what has to change.
+      </p>
+      <ul class="grid gap-3">
+        {waiting.map((w) => (
+          <li class="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 sm:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+            <div class="col-span-full flex gap-3 lg:col-span-1">
+              <Brand name={ofModel(w)} alt={w.maker} />
+              <div class="min-w-0">
+                <a href={w.url} class="text-lg leading-6 font-semibold tracking-tight">
+                  {w.name}
+                </a>
+                <p class="soft mt-1">{w.best}</p>
+              </div>
+            </div>
+            <Metric
+              label="Intelligence"
+              tone="score"
+              value={w.score.value}
+              bar={{ value: w.score.value, max: SCALE }}
+              proof="verified"
+              note="uncompressed"
+            />
+            <Metric label="On RTX 5090" value="Too big" note="for its 32 GB of VRAM" />
+            <Metric
+              label="Smallest version"
+              value={w.gb}
+              unit="GB"
+              proof="calculated"
+              note={`${w.q}, before any context`}
+            />
+            <Metric label="Context" value={K(w.ctx)} note={`${w.params}B parameters`} />
+            <p class="soft col-span-full border-t pt-3">
+              <b class="font-medium text-foreground">Waiting for:</b> {w.needs}{' '}
+              {w.outlook.replace(/(\d) GB/g, '$1\u00a0GB')} <a href={w.file}>Smallest version</a>,{' '}
+              <a href={w.score.url}>score</a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
   <h2>Left out on purpose</h2>
   <ul class="plain">
     {leftOut.map((l) => (

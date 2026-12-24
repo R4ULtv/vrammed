@@ -72,6 +72,8 @@ export interface Model extends Network {
   llamaperf?: string;
   ggml?: string;
   since?: string;
+  /** Another model with the same network and other weights. Its runs without drafting say how fast this one is until people ran this one. */
+  like?: string;
   score: Score | null;
   epoch: number | null;
   quants: Quant[];
@@ -468,6 +470,8 @@ export interface Pace {
   lo: number;
   hi: number;
   basis: Basis;
+  /** The model that was run instead, when it was not this one. */
+  like?: string;
   people?: number;
   runs?: number;
   test?: Published;

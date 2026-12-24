@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "leftOut": [
   {
@@ -23,34 +23,7 @@
    "reason": "Very popular, but neither Artificial Analysis nor Epoch AI has scored it."
   }
  ],
- "waiting": [
-  {
-   "id": "glm-5.4",
-   "name": "GLM-5.4",
-   "maker": "Z.ai",
-   "best": "Free to download since 23 December 2026",
-   "url": "https://huggingface.co/zai-org/GLM-5.4",
-   "params": 754,
-   "ctx": 1048576,
-   "q": "NVFP4, for SGLang",
-   "file": "https://huggingface.co/RadixArk/GLM-5.4-NVFP4",
-   "gb": 466,
-   "needs": "files for llama.cpp, and a first real run at home.",
-   "outlook": "GLM-5.3 is just as large, and its 3-bit file is 343 GB. Four RTX PRO 6000 cards, four linked DGX Sparks or a Mac Studio with 512 GB could hold one like that. DeepSeek V4.1 Flash scores about the same and needs less VRAM.",
-   "score": {
-    "value": 37,
-    "version": "5.1",
-    "name": "GLM-5.4 (Max)",
-    "url": "https://artificialanalysis.ai/models/glm-5-4",
-    "other": [
-     {
-      "name": "GLM-5.4 (Low)",
-      "index": 27
-     }
-    ]
-   }
-  }
- ],
+ "waiting": [],
  "index": "5.1",
  "anchors": [
   {
@@ -1083,6 +1056,92 @@
      "readExps": 2.715
     }
    ]
+  },
+  {
+   "id": "hy4.1-flash",
+   "name": "Hy4.1-flash",
+   "maker": "Tencent",
+   "best": "The newer Hy4-flash",
+   "why": "Out since 24 December 2026. It has the same size and layout as Hy4-flash and was trained further: Tencent reports gains in office documents, web pages and using a computer. It needs llama.cpp b13681 or later.",
+   "like": "hy4-flash",
+   "omlx": "Hy4.1-flash",
+   "gguf": "Xylolabs/Hy4.1-flash-GGUF",
+   "params": 218938353741,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 42,
+   "kvTok": 29184,
+   "kvFixed": 0.037,
+   "score": null,
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q4_K_M",
+     "gb": 133.453,
+     "bits": 5.029,
+     "exps": 89.804,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 2.806
+    },
+    {
+     "q": "IQ4_XS",
+     "gb": 122.582,
+     "bits": 4.47,
+     "exps": 78.933,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 2.467
+    },
+    {
+     "q": "Q3_K_M",
+     "gb": 114.22,
+     "bits": 4.04,
+     "exps": 70.571,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 2.205
+    },
+    {
+     "q": "IQ3_XXS",
+     "gb": 100.527,
+     "bits": 3.336,
+     "exps": 56.878,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 1.777
+    },
+    {
+     "q": "IQ2_M",
+     "gb": 91.901,
+     "bits": 2.893,
+     "exps": 48.252,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 1.508
+    }
+   ],
+   "vllm": [
+    {
+     "q": "INT4",
+     "repo": "tencent/Hy4.1-flash-INT4",
+     "gb": 215.392,
+     "exps": 81.413,
+     "cpuOnly": 126.723,
+     "readOther": 6.898,
+     "readExps": 2.544
+    },
+    {
+     "q": "NVFP4",
+     "repo": "RadixArk/Hy4.1-flash-NVFP4",
+     "gb": 226.982,
+     "exps": 92.055,
+     "cpuOnly": 126.723,
+     "readOther": 7.799,
+     "readExps": 2.877
+    }
+   ],
+   "mlx": []
   },
   {
    "id": "glm-5.3-flash",

@@ -26,6 +26,8 @@ export interface Listed extends Reference {
   best: string;
   why: string;
   omlx: string;
+  /** Another listed model with the same network, only trained further. */
+  like?: string;
   /** Its name in the Artificial Analysis index and in Epoch's. */
   aa: string | null;
   epoch: string | null;

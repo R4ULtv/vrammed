@@ -95,7 +95,7 @@ const now = cur.models
   .filter((m) => !m.aa)
   .flatMap((m) =>
     scored
-      .filter((o) => plain(o.name).startsWith(plain(m.name)))
+      .filter((o) => plain(o.name).includes(plain(m.name)))
       .map((o) => `${m.id}: "${o.name}" ${o.index}`),
   );
 if (now.length) console.log('Scored now, add as "aa" in data/curation.json:\n' + now.join('\n'));

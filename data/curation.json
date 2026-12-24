@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "anchors": [
   "Command A+",
@@ -246,6 +246,21 @@
    "omlx": "Hy4-flash"
   },
   {
+   "id": "hy4.1-flash",
+   "name": "Hy4.1-flash",
+   "maker": "Tencent",
+   "gguf": "Xylolabs/Hy4.1-flash-GGUF",
+   "aa": null,
+   "epoch": null,
+   "best": "The newer Hy4-flash",
+   "why": "Out since 24 December 2026. It has the same size and layout as Hy4-flash and was trained further: Tencent reports gains in office documents, web pages and using a computer. It needs llama.cpp b13681 or later.",
+   "quants": ["Q4_K_M", "IQ4_XS", "Q3_K_M", "IQ3_XXS", "IQ2_M"],
+   "vllm": { "INT4": "tencent/Hy4.1-flash-INT4", "NVFP4": "RadixArk/Hy4.1-flash-NVFP4" },
+   "match": "hy-?4\\.1[- ]flash",
+   "like": "hy4-flash",
+   "omlx": "Hy4.1-flash"
+  },
+  {
    "id": "glm-5.3-flash",
    "llamaperf": "glm-5-3",
    "name": "GLM-5.3-Flash",
@@ -487,21 +502,5 @@
    "reason": "Very popular, but neither Artificial Analysis nor Epoch AI has scored it."
   }
  ],
- "waiting": [
-  {
-   "id": "glm-5.4",
-   "name": "GLM-5.4",
-   "maker": "Z.ai",
-   "aa": "GLM-5.4 (Max)",
-   "best": "Free to download since 23 December 2026",
-   "url": "https://huggingface.co/zai-org/GLM-5.4",
-   "params": 754,
-   "ctx": 1048576,
-   "q": "NVFP4, for SGLang",
-   "file": "https://huggingface.co/RadixArk/GLM-5.4-NVFP4",
-   "gb": 466,
-   "needs": "files for llama.cpp, and a first real run at home.",
-   "outlook": "GLM-5.3 is just as large, and its 3-bit file is 343 GB. Four RTX PRO 6000 cards, four linked DGX Sparks or a Mac Studio with 512 GB could hold one like that. DeepSeek V4.1 Flash scores about the same and needs less VRAM."
-  }
- ]
+ "waiting": []
 }
