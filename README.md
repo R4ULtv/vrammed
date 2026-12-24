@@ -38,8 +38,11 @@ Cloudflare builds and publishes every push to `main`. Its commands are kept in t
 To publish from your own computer instead:
 
 1. `pnpm exec cf auth login`, once.
-2. `pnpm run build`, then `pnpm run verify`, then `pnpm run deploy`. The Worker is called `vrammed`; change `name` in `cloudflare.config.ts` first if you want another address. To see what it would send, without sending it: `pnpm exec cf deploy ./dist --dry-run`.
-3. Once you have a domain, set the `SITE_URL` environment variable when building, for example `https://example.com`. It adds canonical links and the picture shown when someone shares a link (`public/og.png`).
+2. `pnpm run build`, then `pnpm run verify`, then `pnpm run deploy`. To see what it would send, without sending it: `pnpm exec cf deploy ./dist --dry-run`.
+
+The site is at <https://vrammed.raulcarini.dev>. To move it, change `domains` in `cloudflare.config.ts` and `site` in `astro.config.ts`, which the canonical links and the share picture (`public/og.png`) use. The first publish creates the DNS record; the domain has to be on the same Cloudflare account. The `workers.dev` address is off, except for previews of other branches.
+
+Logs and Issues are on in `cloudflare.config.ts`, but Cloudflare records them only for a Worker script. This site has none, so both stay empty.
 
 Do not use `cf build`, `cf init`, or `cf deploy` without `./dist`, here or in the dashboard. They expect Astro's Cloudflare adapter, which is for pages rendered on a server, and this site has none. A build that uses them stops with "No Build Output found".
 

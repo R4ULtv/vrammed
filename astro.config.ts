@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 
 // Fully static: Cloudflare serves dist/ as plain files, so no adapter is needed.
 export default defineConfig({
-  site: process.env.SITE_URL || undefined, // set when the domain is known, for canonical links
+  site: 'https://vrammed.raulcarini.dev', // for canonical links and the share picture
   trailingSlash: 'always',
   integrations: [svelte()],
   vite: {
