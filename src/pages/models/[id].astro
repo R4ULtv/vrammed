@@ -194,6 +194,10 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
 <Base
   title={`${x.name}: what runs it, and how fast`}
   description={`${x.name} by ${x.maker}: the VRAM it needs, how fast it runs on ${all.length} machines, and what each compressed version loses.`}
+  picture={{
+    file: `/og/${x.id}.png`,
+    alt: `${x.name}: its intelligence, the VRAM it needs and its longest context`,
+  }}
 >
   <div class="intro">
     <p class="crumb">

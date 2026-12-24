@@ -75,7 +75,7 @@ const nameOf = (m: Machine) =>
     times(m.count) + m.name.replace('GeForce ', '').replace(/ \d+ GB$/, ''),
   memoryOf = (m: Machine) => `${m.vram} GB${(m.count ?? 1) > 1 ? ' each' : ''}`,
   inside = (m: Machine) => (m.unified ? 'memory' : 'VRAM');
-/** What to call the file: "2x-rtx-3090-vllm-qwen4-35b". */
+/** What to call the file: "2x-rtx-5090-vllm-qwen4-35b". */
 export const fileOf = (m: Machine, e: EngineId, x?: Model | null) =>
   [(m.count ?? 1) > 1 && `${m.count}x`, m.id, m.unified && m.vram, e, x?.id]
     .filter(Boolean)
@@ -83,10 +83,10 @@ export const fileOf = (m: Machine, e: EngineId, x?: Model | null) =>
 
 // ---- The parts of an image ----
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** A logo by its address on the site. The command hands Takumi the file itself. */
-const logo = (key: string | undefined, dark: boolean) => {
+export const logo = (key: string | undefined, dark: boolean) => {
   const b = key ? BRANDS[key] : undefined;
   if (!b) return '';
   const file = dark && b.dark ? b.file.replace('.', '-dark.') : b.file,

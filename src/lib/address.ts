@@ -1,4 +1,4 @@
-/** The home page's address: `/` for the defaults, else only what differs from them, as in `/?gpu=rtx-3090&ram=128&tps=30`. */
+/** The home page's address: `/` for the defaults, else only what differs from them, as in `/?n=2&ram=128&tps=30`. */
 import { GOOD, engines, hw } from './data.ts';
 import { type Sort, isSort } from './ranking.ts';
 import type { Have, LimitKey, Limits } from './types.ts';

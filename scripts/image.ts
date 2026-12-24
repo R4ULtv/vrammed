@@ -5,30 +5,10 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { render } from 'takumi-js';
-
-import { HEIGHT, WIDTH, cardFor, fileOf, filesIn, pageFor, singleFor, singlePage } from './card.ts';
+import { HEIGHT, WIDTH, cardFor, fileOf, pageFor, singleFor, singlePage } from './card.ts';
+import { draw } from './draw.ts';
 import { at, message } from './files.ts';
 import { ENGINES, engineIn, hardwareIn, modelIn } from './find.ts';
-
-/** Draws at twice the size, so it stays sharp when a site shrinks it. */
-const draw = (html: string) =>
-  render(html, {
-    width: WIDTH * 2,
-    height: HEIGHT * 2,
-    devicePixelRatio: 2,
-    images: filesIn(html).map((src) => ({ src, data: fs.readFileSync(at(`public${src}`)) })),
-    fonts: [
-      {
-        name: 'Hanken',
-        data: fs.readFileSync(
-          at(
-            'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
-          ),
-        ),
-      },
-    ],
-  });
 
 try {
   const args = process.argv.slice(2),
@@ -57,7 +37,10 @@ try {
   }
   const file = fileURLToPath(at(`images/${fileOf(card.m, e, x)}${dark ? '-dark' : ''}.png`));
   fs.mkdirSync(at('images/'), { recursive: true });
-  fs.writeFileSync(file, await draw(one ? singlePage(one, dark) : pageFor(all!, dark)));
+  fs.writeFileSync(
+    file,
+    await draw(one ? singlePage(one, dark) : pageFor(all!, dark), WIDTH, HEIGHT),
+  );
   console.log(file);
 } catch (e) {
   console.error(message(e));

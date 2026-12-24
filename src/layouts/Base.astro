@@ -10,8 +10,14 @@ import { day } from '../lib/format.ts';
 interface Props {
   title: string;
   description: string;
+  /** What a link to the page shows, and what is on it. `pnpm run assets` draws these. */
+  picture?: { file: string; alt: string };
 }
-const { title, description } = Astro.props,
+const {
+    title,
+    description,
+    picture = { file: '/og.png', alt: 'Vrammed: three models that fit on one graphics card' },
+  } = Astro.props,
   path = Astro.url.pathname;
 const REPO = 'https://github.com/R4ULtv/vrammed';
 const NAV = [
@@ -39,12 +45,14 @@ const here = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
     {Astro.site && (
       <>
         <meta property="og:url" content={new URL(path, Astro.site).href} />
-        <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" content={new URL(picture.file, Astro.site).href} />
+        <meta property="og:image:width" content="2400" />
+        <meta property="og:image:height" content="1260" />
+        <meta property="og:image:alt" content={picture.alt} />
         <meta name="twitter:card" content="summary_large_image" />
       </>
     )}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:site_name" content="Vrammed" />
