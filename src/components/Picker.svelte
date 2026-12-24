@@ -1,10 +1,8 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button/index.js';
   import * as Card from '$lib/components/ui/card/index.js';
-  import * as Select from '$lib/components/ui/select/index.js';
   import { Slider } from '$lib/components/ui/slider/index.js';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
-  import ArrowDownWideNarrow from '@lucide/svelte/icons/arrow-down-wide-narrow';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { onMount } from 'svelte';
@@ -13,7 +11,7 @@
   import { ofMachine } from '../lib/brands.ts';
   import { GOOD, R, anchors, hw, machineOf, models } from '../lib/data.ts';
   import { K, about, many, r0, vr } from '../lib/format.ts';
-  import { isSort, leaders, orders, rankNames, type Sort } from '../lib/ranking.ts';
+  import { leaders, orders, type Sort } from '../lib/ranking.ts';
   import type {
     Have,
     InRam,
@@ -28,8 +26,8 @@
   import Excluded from './Excluded.svelte';
   import Legend from './Legend.svelte';
   import Machine from './Machine.svelte';
-  import RankIcon from './RankIcon.svelte';
   import Row from './Row.svelte';
+  import SortMenu from './SortMenu.svelte';
 
   /** A model on the list: the way it runs, and the machine it runs on. */
   interface Entry<T extends InVram | InRam> {
@@ -139,7 +137,6 @@
         : ['smart', 'fast', 'context', 'new'],
   );
   const sorted = $derived(sorts.includes(sort) ? sort : 'smart'),
-    sortName = (key: Sort) => (key === 'memory' && m?.unified ? 'Least memory' : rankNames[key]),
     fits = $derived(matches.toSorted(orders[sorted]));
   const spill = $derived(
     models
@@ -366,41 +363,12 @@
       {#if fits.length || spill.length}
         <div class="flex flex-wrap items-center justify-between gap-2 @3xl:flex-col @3xl:items-end">
           {#if fits.length > 1 || spill.length > 1}
-            <Select.Root
-              type="single"
-              allowDeselect={false}
+            <SortMenu
+              {sorts}
               value={sorted}
-              onValueChange={(v) => {
-                if (isSort(v)) sort = v;
-              }}
-            >
-              <Select.Trigger
-                aria-label={`Sort by ${sortName(sorted)}`}
-                class="gap-2 bg-card font-medium"
-              >
-                <ArrowDownWideNarrow class="size-4 text-muted-foreground" aria-hidden="true" />
-                {sortName(sorted)}
-              </Select.Trigger>
-              <Select.Content
-                preventScroll={false}
-                align="end"
-                collisionPadding={16}
-                class="min-w-48"
-              >
-                <Select.Group>
-                  <Select.GroupHeading class="py-1">Sort by</Select.GroupHeading>
-                  {#each sorts as key}
-                    <Select.Item
-                      value={key}
-                      label={sortName(key)}
-                      class="cursor-pointer py-1 data-selected:font-medium pointer-coarse:py-2"
-                    >
-                      <RankIcon rank={key} />{sortName(key)}
-                    </Select.Item>
-                  {/each}
-                </Select.Group>
-              </Select.Content>
-            </Select.Root>
+              onchange={(v) => (sort = v)}
+              names={m?.unified ? { memory: 'Least memory' } : {}}
+            />
           {/if}
           <a href="/how-it-works/#reading" class="text-sm leading-6">How to read this</a>
         </div>

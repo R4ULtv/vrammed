@@ -1,40 +1,36 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import { rankNames } from '../lib/ranking.ts';
-  import Segmented from './Segmented.svelte';
+  import type { Sort } from '../lib/ranking.ts';
+  import SortMenu from './SortMenu.svelte';
 
-  /** `list`: the id of the list to sort. The page is built smartest first, and each item says when its model came out. */
-  let { list }: { list: string } = $props();
-  type By = 'smart' | 'new';
-  let by = $state<By>('smart'),
-    built: HTMLElement[] = [];
-
-  function sort(to: By) {
-    by = to;
-    // Models from the same day stay smartest first
-    const items =
-      to === 'new'
-        ? built.toSorted((a, b) => b.dataset.released!.localeCompare(a.dataset.released!))
-        : built;
-    document.getElementById(list)!.append(...items);
+  interface Props {
+    /** The id of the list to sort. Each of its items has its model's id in `data-model`. */
+    list: string;
+    /** The model ids in each order. The page is built in the first one. */
+    orders: Partial<Record<Sort, string[]>>;
   }
-  function choose(to: By) {
+  /** Sorts a list that is already on the page. */
+  let { list, orders }: Props = $props();
+  const sorts = $derived(Object.keys(orders) as Sort[]);
+  let picked = $state<Sort>();
+  const by = $derived(picked ?? sorts[0]!);
+
+  function sort(to: Sort) {
+    picked = to;
+    const box = document.getElementById(list)!,
+      items = new Map([...box.children].map((e) => [(e as HTMLElement).dataset.model, e]));
+    box.append(...orders[to]!.map((id) => items.get(id)!));
+  }
+  function choose(to: Sort) {
     sort(to);
-    history.replaceState(history.state, '', to === 'new' ? '?sort=new' : location.pathname);
+    history.replaceState(history.state, '', to === sorts[0] ? location.pathname : `?sort=${to}`);
   }
   onMount(() => {
-    built = [...document.getElementById(list)!.children] as HTMLElement[];
-    if (new URLSearchParams(location.search).get('sort') === 'new') sort('new');
+    const asked = new URLSearchParams(location.search).get('sort'),
+      to = sorts.find((s) => s === asked);
+    if (to) sort(to);
   });
 </script>
 
-<Segmented
-  label="Sort by"
-  options={[
-    ['smart', rankNames.smart],
-    ['new', rankNames.new],
-  ]}
-  value={by}
-  onchange={choose}
-/>
+<SortMenu {sorts} value={by} onchange={choose} />
