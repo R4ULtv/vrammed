@@ -332,7 +332,9 @@
               </p>
               {#if o.test && texts.length > 1}<Kinds test={o.test} />{/if}
               {#each GROUPS as [name, common]}
-                {@const some = ways.filter(({ q }) => !!engines.engines[q.e].common === common)}
+                {const some = $derived(
+                  ways.filter(({ q }) => !!engines.engines[q.e].common === common),
+                )}
                 {#if some.length}
                   <div class="grid gap-3">
                     <p class="text-sm font-medium text-muted-foreground">{name}</p>

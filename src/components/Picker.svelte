@@ -259,7 +259,7 @@
           class={['grid gap-x-6 gap-y-3 min-[26rem]:max-lg:grid-cols-2', !tune && 'max-md:hidden']}
         >
           {#each LIMITS as k}
-            {@const [name, text, hint] = WANT[k]}
+            {const [name, text, hint] = $derived(WANT[k])}
             <div
               class="grid content-start gap-1 min-[26rem]:max-lg:row-span-3 min-[26rem]:max-lg:grid-rows-subgrid"
               data-want={k}

@@ -71,7 +71,7 @@
 
 <span class="@container/metric grid min-w-0 content-start gap-1.5 text-wrap">
   {#if best}
-    {@const [rank, look] = BADGES[tone]}
+    {const [rank, look] = $derived(BADGES[tone])}
     <span
       class={[
         'inline-flex min-h-5 w-fit items-center gap-1 rounded-md px-1.5 text-xs font-semibold @[7.5rem]/metric:text-[0.8125rem]',
