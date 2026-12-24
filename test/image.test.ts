@@ -55,7 +55,8 @@ test('an image of all models says which speeds are guesses', () => {
         what,
       );
       assert.notMatch(page, /undefined|NaN|null/, what);
-      for (const f of filesIn(page)) assert.ok(fs.existsSync(`public${f}`), f);
+      for (const f of [...filesIn(page), ...filesIn(pageFor(card, true))])
+        assert.ok(fs.existsSync(`public${f}`), f);
       for (const { o } of card.rows)
         if (o.basis === 'estimate' || o.basis === 'near')
           assert.match(page, /class="proof estimate"/, what);

@@ -21,7 +21,7 @@ To see what it would send, without sending it: `pnpm exec cf deploy ./dist --dry
 pnpm run image rtx 5090 basalt qwen4
 ```
 
-Name the hardware as you would say it, then the engine, then a model: `5090 llama.cpp glimmer`, `2x rtx 3090 vllm qwen3.8 27b`, `m5 max 128gb mlx nano`. A part of the model's name is enough. Without a model, the image lists all that fit. It shows the same figures as the site and lands in `images/`, which git ignores. Add `--light` for a light image instead of a dark one.
+Name the hardware as you would say it, then the engine, then a model: `5090 llama.cpp glimmer`, `2x rtx 3090 vllm qwen3.8 27b`, `m5 max 128gb mlx nano`. A part of the model's name is enough. Without a model, the image lists all that fit. It shows the same figures as the site and lands in `images/`, which git ignores. Add `--dark` for a dark image instead of a light one.
 
 **One model:** its speed, memory, intelligence and context, next to up to three other engines on the same hardware. Those are only speeds someone ran or published, and llama.cpp is always among them where it has one. A model too big for the VRAM is shown with the RAM it takes, where people ran it that way.
 

@@ -1,7 +1,7 @@
 // Makes an image of what one machine does with one engine, in images/.
 //   pnpm run image rtx 5090 basalt qwen4    one model
 //   pnpm run image rtx 5090 basalt          all models that fit
-//   --light                                 a light image instead of a dark one
+//   --dark                                  a dark image instead of a light one
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -36,9 +36,9 @@ try {
     words = args.filter((a) => !a.startsWith('--')).flatMap((a) => a.split(/\s+/)),
     split = words.findIndex((w) => engineIn(w)),
     e = engineIn(words[split] ?? ''),
-    odd = flags.find((f) => f !== '--light'),
-    light = flags.includes('--light');
-  if (odd) throw new Error(`Unknown option ${odd}. There is only --light.`);
+    odd = flags.find((f) => f !== '--dark'),
+    dark = flags.includes('--dark');
+  if (odd) throw new Error(`Unknown option ${odd}. There is only --dark.`);
   if (!e || !split)
     throw new Error(
       `Name the hardware, the engine, and a model if you want just one: pnpm run image rtx 5090 basalt qwen4\nEngines: ${ENGINES.join(', ')}`,
@@ -55,9 +55,9 @@ try {
       `The site lists nothing for ${x ? `${x.name} on ` : ''}${have.gpu} with ${e}. Engines that work there: ${works.join(', ') || 'none'}.`,
     );
   }
-  const file = fileURLToPath(at(`images/${fileOf(card.m, e, x)}.png`));
+  const file = fileURLToPath(at(`images/${fileOf(card.m, e, x)}${dark ? '-dark' : ''}.png`));
   fs.mkdirSync(at('images/'), { recursive: true });
-  fs.writeFileSync(file, await draw(one ? singlePage(one, light) : pageFor(all!, light)));
+  fs.writeFileSync(file, await draw(one ? singlePage(one, dark) : pageFor(all!, dark)));
   console.log(file);
 } catch (e) {
   console.error(message(e));

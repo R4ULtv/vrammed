@@ -100,6 +100,8 @@ export const filesIn = (page: string) => [
 const wordmark = /<svg[\s\S]*<\/svg>/
   .exec(fs.readFileSync(at('src/components/Logo.astro'), 'utf8'))![0]
   .replace(/ class=\{[^}]*\}/, '');
+/** The name with the address under it, which is set as wide as the name. */
+const brand = `<div class="brand">${wordmark}<span>${SITE}</span></div>`;
 /** The icon of each badge, from Lucide like the ones in `Proof.svelte`. Speeds are never "calculated". */
 const ICONS: Partial<Record<ProofKind, string[]>> = {
   verified: [
@@ -126,15 +128,15 @@ const bar = (tone: string, max: number, to: number, { pale = 0, mark = 0, guess 
   `<div class="bar ${tone}">${pale > to ? `<i class="pale" style="width:${share(pale, max)}"></i>` : ''}<i class="${guess ? 'guess' : ''}" style="width:${share(to, max)}"></i>${mark ? `<i class="mark" style="left:${share(mark, max)}"></i>` : ''}</div>`;
 
 const COLOURS = {
-  dark: `--back:#0a0a0a;--text:#f5f5f5;--soft:#a6a6a6;--line:#262626;--track:#303030;--score:#8b7af5;--speed:#f0702a;--memory:#adadad;--context:#27a5cc`,
-  light: `--back:#f7f7f7;--text:#141414;--soft:#636363;--line:#dedede;--track:#e5e5e5;--score:#5b3fe0;--speed:#ea580c;--memory:#4d4d4d;--context:#0a88c4`,
+  dark: `--back:#0a0a0a;--text:#f5f5f5;--soft:#a6a6a6;--line:#262626;--track:#303030;--score:#8b7af5;--speed:#f0702a;--memory:#adadad;--context:#27a5cc;--edge:rgb(245 245 245/.3);--plate:#fff`,
+  light: `--back:#f7f7f7;--text:#141414;--soft:#636363;--line:#dedede;--track:#e5e5e5;--score:#5b3fe0;--speed:#ea580c;--memory:#4d4d4d;--context:#0a88c4;--edge:transparent;--plate:transparent`,
 };
 const CSS = `
 *{box-sizing:border-box;margin:0}
 body{width:${WIDTH}px;height:${HEIGHT}px;padding:36px 48px 28px;display:flex;flex-direction:column;background:var(--back);color:var(--text);font-family:Hanken;font-variant-numeric:tabular-nums;--brand:#ff5a1f}
-img{object-fit:contain;flex:none}.tile{border-radius:22%;outline:1.5px solid color-mix(in srgb,var(--text) 30%,transparent)}.plate{background:#fff;padding:3px;border-radius:6px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}header>svg{height:26px;flex:none;margin-top:12px}
-h1{display:flex;align-items:center;gap:14px;font-size:46px;line-height:52px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}h1.long{font-size:34px}h1 img{width:52px;height:44px}h1.long img{width:40px;height:34px}h1 span{color:var(--soft);font-weight:450}
+img{object-fit:contain;flex:none}.tile{border-radius:22%;outline:1.5px solid var(--edge)}.plate{background:var(--plate);padding:3px;border-radius:6px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}.brand{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:6px;font-size:20.4px;line-height:24px;color:var(--soft)}.brand svg{height:26px;color:var(--text)}
+h1{display:flex;align-items:center;gap:14px;font-size:46px;line-height:52px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}h1.long{font-size:32px;gap:12px}h1 img{width:auto;max-width:58px;height:42px}h1.long img{height:28px}h1 span{color:var(--soft);font-weight:450}
 .sub{margin-top:6px;font-size:22px;line-height:28px;color:var(--soft)}
 .rows{flex:1;display:flex;flex-direction:column;margin-top:14px;min-height:0}
 .row,.head{display:grid;grid-template-columns:330px 268px repeat(3,minmax(0,1fr));column-gap:22px}
@@ -148,10 +150,10 @@ b{display:block;font-size:27px;line-height:32px;font-weight:620;letter-spacing:-
 .score{--tone:var(--score)}.speed{--tone:var(--speed)}.memory{--tone:var(--memory)}.context{--tone:var(--context)}
 .low{font-size:16px}.proof{display:flex;align-items:center;gap:6px;font-size:15.5px;line-height:22px;color:var(--soft);white-space:nowrap;overflow:hidden}.proof span{overflow:hidden;text-overflow:ellipsis}.proof strong{display:inline-flex;align-items:center;gap:5px;flex:none;padding:0 9px 0 6px;height:22px;border-radius:11px;font-size:15px;font-weight:600;border:1px solid transparent}.verified strong{background:var(--text);color:var(--back)}.published strong{color:var(--text);border-color:color-mix(in srgb,var(--text) 40%,transparent)}.estimate strong{border:1px dashed color-mix(in srgb,var(--text) 45%,transparent)}
 .icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tight .proof{font-size:15px;line-height:18px}.tight .proof strong{height:18px;font-size:13px}.tight .big{font-size:33px;line-height:33px}.tight .mid{font-size:27px;line-height:33px}.tight .bar{height:7px;margin:3px 0 4px}.tight .low{line-height:18px;font-size:15px}
-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:21px;color:var(--soft)}footer b{font-size:24px;color:var(--text)}
-.one h1{font-size:54px;line-height:60px}.one h1 img{width:58px;height:54px}
-.setup{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:25px;line-height:32px;color:var(--soft);white-space:nowrap}.setup b{font-size:25px;color:var(--text)}.setup img{width:34px;height:28px}
+.tight .row{padding-bottom:3px}.tight .proof{font-size:15px;line-height:18px}.tight .proof strong{height:18px;font-size:13px}.tight .big{font-size:33px;line-height:33px}.tight .mid{font-size:27px;line-height:33px}.tight .bar{height:7px;margin:3px 0 4px}.tight .low{line-height:18px;font-size:15px}
+footer{display:flex;justify-content:space-between;gap:24px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:21px;color:var(--soft);white-space:nowrap}
+.one h1{font-size:54px;line-height:60px}.one h1 img{max-width:72px;height:52px}
+.setup{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:25px;line-height:32px;color:var(--soft);white-space:nowrap}.setup b{font-size:25px;color:var(--text)}.setup img{width:auto;max-width:40px;height:26px}
 section{flex:1;display:grid;grid-template-columns:minmax(0,1fr);column-gap:64px;align-items:start;align-content:center;min-height:0}section.two{grid-template-columns:minmax(0,1fr) 380px}section small{font-size:20px;line-height:26px}
 .hero{display:flex;align-items:baseline;gap:16px;font-size:132px;line-height:128px;font-weight:700;letter-spacing:-.04em;white-space:nowrap;margin-left:-6px}.hero em{font:500 38px/1 Hanken;letter-spacing:-.01em;color:var(--soft)}
 section>div>.bar{height:16px;margin:10px 0 14px}section .proof{font-size:20px;line-height:28px;gap:10px}section .proof strong{height:28px;border-radius:14px;font-size:18px;padding:0 12px 0 9px}
@@ -165,17 +167,16 @@ const by = (o: Option) =>
   basis(o)
     .replace(', each with their own recipe', '')
     .replace('the author of a public recipe', "a recipe's author");
-const sheet = (body: string, light: boolean, look = 'all') =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>:root{${COLOURS[light ? 'light' : 'dark']}}${CSS}</style></head><body class="${look}">${body}</body></html>`;
+const sheet = (body: string, dark: boolean, look = 'all') =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>:root{${COLOURS[dark ? 'dark' : 'light']}}${CSS}</style></head><body class="${look}">${body}</body></html>`;
 const foot = (first: string, scored: Model[]) => {
   const older = scored.find((x) => x.score?.older)?.score?.version;
-  return `<footer><p>${first}<br>Scores: Artificial Analysis ${older && scored.length === 1 ? older : `${index}${older ? ` (* ${older})` : ''}`}, lowered for compression. Data of ${day(updated)}.</p><b>${SITE}</b></footer>`;
+  return `<footer><span>${first} Scores: Artificial Analysis ${older && scored.length === 1 ? older : `${index}${older ? ` (* ${older})` : ''}`}, lowered for compression.</span><span>${day(updated)}</span></footer>`;
 };
 
 /** The image of all models, as a page of WIDTH by HEIGHT. */
-export function pageFor({ m, e, rows, more }: Card, light = false): string {
-  const dark = !light,
-    name = nameOf(m),
+export function pageFor({ m, e, rows, more }: Card, dark = false): string {
+  const name = nameOf(m),
     long = `${name}${memoryOf(m)}${engines.engines[e].name}`.length > 27,
     fastest = Math.max(...rows.map(({ o }) => o.hi)),
     all = rows.length + more;
@@ -193,13 +194,13 @@ export function pageFor({ m, e, rows, more }: Card, light = false): string {
   };
   return sheet(
     `<header><div><h1 class="${long ? 'long' : ''}">${logo(ofMachine(m), dark)}${esc(name)} <span>${memoryOf(m)}</span> <span>+</span> ${logo(ofEngine(e), dark)}${esc(engines.engines[e].name)}</h1>
-<p class="sub">${all === 1 ? '1 model fits' : `${all} models fit`} fully in ${inside(m)}, at ${GOOD.tps}+ tok/s with ${K(GOOD.ctx)} of context${more ? `. The ${rows.length} smartest:` : ''}</p></div>${wordmark}</header>
+<p class="sub">${all === 1 ? '1 model fits' : `${all} models fit`} fully in ${inside(m)}, at ${GOOD.tps}+ tok/s with ${K(GOOD.ctx)} of context${more ? `. The ${rows.length} smartest:` : ''}</p></div>${brand}</header>
 <div class="rows ${rows.length > 4 ? 'tight' : ''}"><div class="head"><span></span><span>${e === 'basalt' ? 'Speed in a chat' : 'Speed'}</span><span>${m.unified ? 'Memory' : 'VRAM'}</span><span>Intelligence</span><span>Context</span></div>${rows.map(row).join('')}</div>
 ${foot(
-  'One user, short prompt. The pale part of a speed bar is where most people land.',
+  'One user, short prompt. Pale bar: where most people land.',
   rows.map(({ x }) => x),
 )}`,
-    light,
+    dark,
   );
 }
 
@@ -236,9 +237,8 @@ export function singleFor(have: Have, e: EngineId, x: Model): Single | null {
 const ramFor = (o: InRam) => RAM.find((g) => g >= o.ram / GIB + 4) ?? RAM.at(-1)!;
 
 /** The image of one model, as a page of WIDTH by HEIGHT. */
-export function singlePage({ x, m, o, rest }: Single, light = false): string {
-  const dark = !light,
-    speed = speedProof(o),
+export function singlePage({ x, m, o, rest }: Single, dark = false): string {
+  const speed = speedProof(o),
     score = scoreProof(o.loss),
     top = Math.max(o.hi, ...rest.map((q) => q.tps)),
     texts = o.test ? kinds(o.test) : [],
@@ -272,11 +272,11 @@ export function singlePage({ x, m, o, rest }: Single, light = false): string {
       'Context',
       o.f ? `${o.f.room < x.ctx ? '~' : ''}${upTo(o.f.room, x.ctx)}` : K(x.ctx),
       bar('context', x.ctx, o.f?.room ?? x.ctx),
-      o.f && o.f.room < x.ctx ? `fits, its own limit is ${K(x.ctx)}` : 'its maximum',
+      o.f && o.f.room < x.ctx ? `its limit is ${K(x.ctx)}` : 'its maximum',
     ),
   ];
   return sheet(
-    `<header><h1>${logo(ofModel(x), dark)}${esc(title(x))}</h1>${wordmark}</header>
+    `<header><h1>${logo(ofModel(x), dark)}${esc(title(x))}</h1>${brand}</header>
 <p class="setup">${logo(ofMachine(m), dark)}<b>${esc(nameOf(m))}</b><span>${memoryOf(m)}</span><span>+</span>${logo(ofEngine(o.e), dark)}<b>${esc(engine(o))}</b><span>${esc(o.v.q)}${cards}</span></p>
 <section class="${rest.length ? 'two' : ''}"><div><small>${o.e === 'basalt' ? 'Speed in a chat' : 'Speed'}${o.f ? '' : ', partly in system RAM'}</small>
 <div class="hero">~${rough(o.tps)}<em>tok/s</em></div>${bar('speed', top, o.lo, { pale: o.hi, mark: o.tps, guess: speed === 'estimate' })}
@@ -294,8 +294,8 @@ ${
     : ''
 }</section>
 <div class="facts">${facts.join('')}</div>
-${foot('One user, short prompt. The pale part of the speed bar is where most people land.', [x])}`,
-    light,
+${foot('One user, short prompt. Pale bar: where most people land.', [x])}`,
+    dark,
     'one',
   );
 }
