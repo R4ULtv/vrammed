@@ -41,7 +41,7 @@ Raw runs stay in `.cache/`, which git ignores. The files in `data/` hold middle 
 - [Qwen4 drafting tests](https://github.com/sudoingX/qwen4-35b-mtp) by sudoingX: Apache 2.0.
 - The open tables, RigBase among them: CC BY 4.0 or Apache 2.0, stated for each one in `scripts/open-data.ts`.
 
-These credits have to stay on "How it works" and in the README. The MIT licence of this project covers its code, not the data.
+These credits have to stay on "How it works", which the README links to. The MIT licence of this project covers its code, not the data.
 
 **Own terms, or no licence stated**
 

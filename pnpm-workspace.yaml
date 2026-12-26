@@ -5,3 +5,8 @@ minimumReleaseAgeExclude:
   - '@lucide/svelte@1.96.0'
 # Lets `VAR=1 command` in package.json work on Windows too.
 shellEmulator: true
+# svgo, which Astro brings in, still asks for versions with known vulnerabilities. Remove once svgo asks for these itself.
+overrides:
+  svgo>css-select: ^7.0.0
+  css-what: ^8.1.0
+  domutils: ^4.1.0
