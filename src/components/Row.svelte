@@ -289,7 +289,7 @@
           }
         />
       {:else}
-        <Metric label="Context" value={K(x.ctx)} note="its maximum" />
+        <Metric label="Context" value={K(x.ctx)} note="model limit, not tested here" />
       {/if}
     </div>
     <Collapsible.Content

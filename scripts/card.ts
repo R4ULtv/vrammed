@@ -272,7 +272,11 @@ export function singlePage({ x, m, o, rest }: Single, dark = false): string {
       'Context',
       o.f ? `${o.f.room < x.ctx ? '~' : ''}${upTo(o.f.room, x.ctx)}` : K(x.ctx),
       bar('context', x.ctx, o.f?.room ?? x.ctx),
-      o.f && o.f.room < x.ctx ? `its limit is ${K(x.ctx)}` : 'its maximum',
+      !o.f
+        ? 'model limit, not tested here'
+        : o.f.room < x.ctx
+          ? `its limit is ${K(x.ctx)}`
+          : 'its maximum',
     ),
   ];
   return sheet(
