@@ -7,3 +7,4 @@ dist/
 /images/
 .env*
 .dev.vars*
+.DS_Store
