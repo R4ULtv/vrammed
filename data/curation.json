@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-26",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "anchors": [
   "Command A+",
@@ -362,7 +362,7 @@
    "aa": "Mistral 5 Flash (Max)",
    "epoch": "Mistral 5 Flash Preview",
    "best": "Near the top, for two Sparks",
-   "why": "Published as NemoChonk Flash 422B, the largest model here. It takes two DGX Sparks or a Mac with a lot of memory. The licence restricts very large companies and model hosting businesses.",
+   "why": "Published as NemoChonk Flash 422B. It takes two DGX Sparks or a Mac with a lot of memory. The licence restricts very large companies and model hosting businesses.",
    "quants": [
     "MXFP4_MOE",
     "Q3_K_XL",
@@ -412,6 +412,32 @@
     "oQ2e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ2e-mtp"
    },
    "omlx": "DeepSeek-V4.1-Flash"
+  },
+  {
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "maker": "Z.ai",
+   "released": "2026-12-02",
+   "gguf": "Xylolabs/GLM-5.4-GGUF",
+   "aa": "GLM-5.4 (Max)",
+   "epoch": null,
+   "best": "The largest here",
+   "why": "Runs 28 of its 78 layers twice per token. Even heavily compressed it takes two RTX PRO 6000 cards, a Mac with 256 GB, or one fast card and about 256 GB of RAM. Text only in llama.cpp.",
+   "quants": [
+    "Q4_K_M",
+    "IQ3_S",
+    "IQ2_M",
+    "IQ2_S",
+    "IQ1_M"
+   ],
+   "nativeQuant": ["FP8"],
+   "vllm": { "FP8": "zai-org/GLM-5.4", "NVFP4": "Xylolabs/GLM-5.4-NVFP4" },
+   "match": "glm-5\\.4",
+   "mlx": {
+    "4-bit": "Xylolabs/GLM-5.4-MLX-4bit",
+    "2.5-bit": "it-academy/GLM-5.4-MLX-2.5bit"
+   },
+   "omlx": "GLM-5.4"
   }
  ],
  "reference": [
@@ -549,6 +575,14 @@
  ],
  "waiting": [
   {
+   "id": "ling-3.3-flash",
+   "name": "Ling 3.3 Flash",
+   "maker": "InclusionAI",
+   "aa": "Ling 3.3 Flash",
+   "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash",
+   "needs": "Support in the official llama.cpp: for now it takes a changed build. At 4-bit it takes ~340 GB."
+  },
+  {
    "id": "kimi-k3.2-flash",
    "name": "Kimi K3.2 Flash",
    "maker": "Moonshot AI",
@@ -565,20 +599,12 @@
    "needs": "The weights. With 2.74 trillion parameters, it is far too big for a graphics card."
   },
   {
-   "id": "glm-5.4",
-   "name": "GLM-5.4",
-   "maker": "Z.ai",
-   "aa": "GLM-5.4 (Max)",
-   "url": "https://huggingface.co/zai-org/GLM-5.4",
-   "needs": "Support in llama.cpp and the first speed tests. At 4-bit it takes ~430 GB."
-  },
-  {
    "id": "hy4.1-flash",
    "name": "Hy4.1-flash",
    "maker": "Tencent",
    "aa": null,
    "url": "https://huggingface.co/tencent/Hy4.1-flash",
-   "needs": "A score and the first speed tests. It is the same size as Hy4-flash."
+   "needs": "A score, and files that open in the official llama.cpp: the first one tested does not. On a changed build, an M5 Max reached 44 to 48 tok/s. It is the same size as Hy4-flash."
   },
   {
    "id": "cascade-3-30b",

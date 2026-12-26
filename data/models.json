@@ -1,7 +1,21 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-26",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "waiting": [
+  {
+   "id": "ling-3.3-flash",
+   "name": "Ling 3.3 Flash",
+   "maker": "InclusionAI",
+   "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash",
+   "needs": "Support in the official llama.cpp: for now it takes a changed build. At 4-bit it takes ~340 GB.",
+   "score": {
+    "value": 41,
+    "version": "5.1",
+    "name": "Ling 3.3 Flash",
+    "url": "https://artificialanalysis.ai/models/ling-3-3-flash",
+    "other": []
+   }
+  },
   {
    "id": "kimi-k3.2-flash",
    "name": "Kimi K3.2 Flash",
@@ -36,30 +50,11 @@
    }
   },
   {
-   "id": "glm-5.4",
-   "name": "GLM-5.4",
-   "maker": "Z.ai",
-   "url": "https://huggingface.co/zai-org/GLM-5.4",
-   "needs": "Support in llama.cpp and the first speed tests. At 4-bit it takes ~430 GB.",
-   "score": {
-    "value": 37,
-    "version": "5.1",
-    "name": "GLM-5.4 (Max)",
-    "url": "https://artificialanalysis.ai/models/glm-5-4",
-    "other": [
-     {
-      "name": "GLM-5.4 (Low)",
-      "index": 27
-     }
-    ]
-   }
-  },
-  {
    "id": "hy4.1-flash",
    "name": "Hy4.1-flash",
    "maker": "Tencent",
    "url": "https://huggingface.co/tencent/Hy4.1-flash",
-   "needs": "A score and the first speed tests. It is the same size as Hy4-flash.",
+   "needs": "A score, and files that open in the official llama.cpp: the first one tested does not. On a changed build, an M5 Max reached 44 to 48 tok/s. It is the same size as Hy4-flash.",
    "score": null
   },
   {
@@ -1500,7 +1495,7 @@
    "maker": "Mistral AI",
    "released": "2026-12-17",
    "best": "Near the top, for two Sparks",
-   "why": "Published as NemoChonk Flash 422B, the largest model here. It takes two DGX Sparks or a Mac with a lot of memory. The licence restricts very large companies and model hosting businesses.",
+   "why": "Published as NemoChonk Flash 422B. It takes two DGX Sparks or a Mac with a lot of memory. The licence restricts very large companies and model hosting businesses.",
    "nativeQuant": [
     "MXFP4_MOE"
    ],
@@ -1730,6 +1725,127 @@
      "cpuOnly": 122.884,
      "readOther": 5.408,
      "readExps": 2.883
+    }
+   ]
+  },
+  {
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "maker": "Z.ai",
+   "released": "2026-12-02",
+   "best": "The largest here",
+   "why": "Runs 28 of its 78 layers twice per token. Even heavily compressed it takes two RTX PRO 6000 cards, a Mac with 256 GB, or one fast card and about 256 GB of RAM. Text only in llama.cpp.",
+   "nativeQuant": [
+    "FP8"
+   ],
+   "omlx": "GLM-5.4",
+   "gguf": "Xylolabs/GLM-5.4-GGUF",
+   "params": 743377032194,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 78,
+   "kvTok": 127488,
+   "kvFixed": 0,
+   "score": {
+    "value": 37,
+    "version": "5.1",
+    "name": "GLM-5.4 (Max)",
+    "url": "https://artificialanalysis.ai/models/glm-5-4",
+    "other": [
+     {
+      "name": "GLM-5.4 (Low)",
+      "index": 27
+     }
+    ]
+   },
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q4_K_M",
+     "gb": 427.591,
+     "bits": 4.602,
+     "exps": 407.686,
+     "cpuOnly": 0.781,
+     "readOther": 25.399,
+     "readExps": 17.497
+    },
+    {
+     "q": "IQ3_S",
+     "gb": 331.087,
+     "bits": 3.563,
+     "exps": 311.427,
+     "cpuOnly": 0.535,
+     "readOther": 25.399,
+     "readExps": 13.403
+    },
+    {
+     "q": "IQ2_M",
+     "gb": 268.451,
+     "bits": 2.889,
+     "exps": 252.64,
+     "cpuOnly": 0.535,
+     "readOther": 20.218,
+     "readExps": 10.978
+    },
+    {
+     "q": "IQ2_S",
+     "gb": 232.866,
+     "bits": 2.506,
+     "exps": 217.055,
+     "cpuOnly": 0.535,
+     "readOther": 20.218,
+     "readExps": 9.391
+    },
+    {
+     "q": "IQ1_M",
+     "gb": 183.793,
+     "bits": 1.978,
+     "exps": 167.982,
+     "cpuOnly": 0.535,
+     "readOther": 20.218,
+     "readExps": 7.166
+    }
+   ],
+   "vllm": [
+    {
+     "q": "FP8",
+     "repo": "zai-org/GLM-5.4",
+     "gb": 780.239,
+     "exps": 743.934,
+     "cpuOnly": 0,
+     "readOther": 46.347,
+     "readExps": 31.927
+    },
+    {
+     "q": "NVFP4",
+     "repo": "Xylolabs/GLM-5.4-NVFP4",
+     "gb": 466.138,
+     "exps": 444.449,
+     "cpuOnly": 0,
+     "readOther": 27.689,
+     "readExps": 19.074
+    }
+   ],
+   "mlx": [
+    {
+     "q": "4-bit",
+     "repo": "Xylolabs/GLM-5.4-MLX-4bit",
+     "gb": 422.214,
+     "bits": 4.544,
+     "exps": 402.568,
+     "cpuOnly": 0,
+     "readOther": 25.08,
+     "readExps": 17.277
+    },
+    {
+     "q": "2.5-bit",
+     "repo": "it-academy/GLM-5.4-MLX-2.5bit",
+     "gb": 237.395,
+     "bits": 2.555,
+     "exps": 226.349,
+     "cpuOnly": 0,
+     "readOther": 14.102,
+     "readExps": 9.714
     }
    ]
   }

@@ -836,9 +836,9 @@ test('models that are not ready yet stay out of the list, and say what they wait
   assert.deepEqual(
     waiting.map((w) => [w.id, !!w.score]),
     [
+      ['ling-3.3-flash', true],
       ['kimi-k3.2-flash', true],
       ['minimax-m4', true],
-      ['glm-5.4', true],
       ['hy4.1-flash', false],
       ['cascade-3-30b', false],
     ],
@@ -854,6 +854,7 @@ test('the list is the chosen one, and dropped models are gone from everything th
   assert.deepEqual(models.map((m) => m.id).sort(), [
     'deepseek-v4.1-flash',
     'glm-5.3-flash',
+    'glm-5.4',
     'hy4-flash',
     'inkling-2-mini',
     'minicpm5-15b',

@@ -331,7 +331,8 @@
     {"model":"qwen3.8-flash-next","gpu":"tesla-v100","n":4,"engine":"strata","q":"UD-Q4_K_XL","draft":true,"tps":64,"person":163,"at":"2026-11-28","url":"https://llamaperf.com/report/e2887045-7bc2-46ab-be3a-28b00a0dc1e7"},
     {"model":"glm-5.3-flash","gpu":"rtx-pro-6000","n":2,"engine":"hyperflare","q":"NVFP4","draft":true,"recipe":true,"tps":245.4,"person":164,"at":"2026-11-16","url":"https://github.com/AzallazA/RTX-PRO-6000-TP3-Inference-Recipes","note":"at 32K of context"},
     {"model":"glm-5.3-flash","gpu":"rtx-pro-6000","n":2,"engine":"hyperflare","q":"NVFP4","draft":true,"recipe":true,"tps":185.7,"person":165,"at":"2026-12-01","url":"https://huggingface.co/rickybrent/GLM-5.3-Flash-HYPERFLARE-TP2"},
-    {"model":"nanbeige4.3-3b","gpu":"rtx-4070-ti","q":"Q4_K_M","tps":84,"at":"2026-12-15","url":"https://llamaperf.com/report/a4affc1a-5809-4926-9b65-f28f767a6245"}
+    {"model":"nanbeige4.3-3b","gpu":"rtx-4070-ti","q":"Q4_K_M","tps":84,"at":"2026-12-15","url":"https://llamaperf.com/report/a4affc1a-5809-4926-9b65-f28f767a6245"},
+    {"model":"glm-5.4","gpu":"rtx-5090","q":"IQ2_XXS","off":true,"tps":12.5,"person":166,"at":"2026-12-26","url":"https://huggingface.co/midagedev/GLM-5.4-GGUF","note":"official llama.cpp with 251 GiB of RAM; the file is 240 GB, with part of the experts in Q3_K; 12.1 to 12.6 over four prompts of up to 16,000 tokens"}
   ],
   "skip": [
     {"url":"https://llamaperf.com/report/88620b29-3732-41bd-8e6a-341c4d612df5","why":"gives two different plain speeds for the same setup, 67.5 and 99.5, and neither is the one listed"},

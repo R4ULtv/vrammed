@@ -1,7 +1,7 @@
 {
  "source": "https://artificialanalysis.ai",
  "version": "5.1",
- "read": "2026-12-24",
+ "read": "2026-12-26",
  "models": {
   "inkling-2-mini": {
    "name": "Inkling 2 Mini",
@@ -69,6 +69,25 @@
     }
    ]
   },
+  "glm-5.4": {
+   "name": "GLM-5.4 (Max)",
+   "slug": "glm-5-4",
+   "released": "2026-12-02",
+   "index": 37,
+   "other": [
+    {
+     "name": "GLM-5.4 (Low)",
+     "index": 27
+    }
+   ]
+  },
+  "ling-3.3-flash": {
+   "name": "Ling 3.3 Flash",
+   "slug": "ling-3-3-flash",
+   "released": "2026-12-25",
+   "index": 41,
+   "other": []
+  },
   "kimi-k3.2-flash": {
    "name": "Kimi K3.2 Flash (Max)",
    "slug": "kimi-k3-2-flash",
@@ -85,18 +104,6 @@
     {
      "name": "MiniMax-M4 (Low)",
      "index": 38
-    }
-   ]
-  },
-  "glm-5.4": {
-   "name": "GLM-5.4 (Max)",
-   "slug": "glm-5-4",
-   "released": "2026-12-02",
-   "index": 37,
-   "other": [
-    {
-     "name": "GLM-5.4 (Low)",
-     "index": 27
     }
    ]
   }

@@ -260,6 +260,14 @@ export async function layout(repo: string, paths: string[]): Promise<Layout> {
     kvTok = 3377;
     kvFixed = 0.005;
   }
+  // GLM-5.4 keeps one compressed context per pass, and works the values out from it. The second pass of its repeated layers has its own,
+  // next to a small window, but reuses the index of the first. Only the layers marked in the header keep index keys.
+  if (arch === 'glm-loop') {
+    const types = raw('attention.indexer.types'),
+      indexed = Array.isArray(types) ? types.filter(Boolean).length : n;
+    kvTok = ((n + (le - ls) * (loops - 1)) * must('attention.key_length') + indexed * index) * 2;
+    kvFixed = 0;
+  }
   const mtp = (t: Tensor) => {
     const m = /^blk\.(\d+)\./.exec(t.name);
     return !!m && +m[1] >= n;
