@@ -34,11 +34,11 @@ Speeds and VRAM are always shown as a range, because nobody gets exactly what so
 | **Calculated** | Worked out from the size and layout of the model's own files |
 | **Estimate** | Nobody has measured this, so it is our best guess |
 
-The speeds rest on 3,942 real runs from about 1,140 people (26 December 2026). Real runs come first, and estimates fill the gaps. [How the numbers are made](docs/method.md) has every rule, the typical error of the estimates, and the known gaps.
+The speeds rest on 4,006 real runs from about 1,150 people (27 December 2026). Real runs come first, and estimates fill the gaps. [How the numbers are made](docs/method.md) has every rule, the typical error of the estimates, and the known gaps.
 
 ## What it covers
 
-- **Models:** 13, picked by hand, from 3B models for 8 GB cards up to DeepSeek V4.1 Flash. Superseded generations are left out.
+- **Models:** 15, picked by hand, from 3B models for 8 GB cards up to DeepSeek V4.1 Flash. Superseded generations are left out.
 - **Hardware:** 71 graphics cards from NVIDIA, AMD and Intel, up to four in one computer, plus Apple silicon Macs, Ryzen AI Max (Strix Halo), and up to four linked DGX Sparks. Consumer and workstation hardware only.
 - **Engines:** llama.cpp first, because most people run it. Then vLLM and SGLang, and the less common MLX, Basalt, Strata, TensorFold and Hyperflare.
 

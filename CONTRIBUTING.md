@@ -19,7 +19,7 @@ Include the link to the page. The address holds the settings you changed, as in 
 
 ## Suggest a model
 
-The list is short on purpose. A model gets on it when its weights are out, it has files for llama.cpp, a score on the Artificial Analysis Intelligence Index, and at least one real run. Older generations leave when a newer one replaces them.
+The list is short on purpose. A model gets on it when its weights are out, it has files for llama.cpp, and at least one real run. A score on the Artificial Analysis Intelligence Index is expected too, but can follow later. Older generations leave when a newer one replaces them.
 
 ## Change the code
 

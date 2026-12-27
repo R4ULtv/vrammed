@@ -839,8 +839,7 @@ test('models that are not ready yet stay out of the list, and say what they wait
       ['ling-3.3-flash', true],
       ['kimi-k3.2-flash', true],
       ['minimax-m4', true],
-      ['hy4.1-flash', false],
-      ['cascade-3-30b', false],
+      ['dory-2.0-4b', false],
     ],
   );
   for (const w of waiting) {
@@ -852,10 +851,12 @@ test('models that are not ready yet stay out of the list, and say what they wait
 });
 test('the list is the chosen one, and dropped models are gone from everything the site shows', () => {
   assert.deepEqual(models.map((m) => m.id).sort(), [
+    'cascade-3-30b',
     'deepseek-v4.1-flash',
     'glm-5.3-flash',
     'glm-5.4',
     'hy4-flash',
+    'hy4.1-flash',
     'inkling-2-mini',
     'minicpm5-15b',
     'mistral-5-flash',

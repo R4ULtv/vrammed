@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "waiting": [
   {
@@ -50,19 +50,11 @@
    }
   },
   {
-   "id": "hy4.1-flash",
-   "name": "Hy4.1-flash",
-   "maker": "Tencent",
-   "url": "https://huggingface.co/tencent/Hy4.1-flash",
-   "needs": "A score, and files that open in the official llama.cpp: the first one tested does not. On a changed build, an M5 Max reached 44 to 48 tok/s. It is the same size as Hy4-flash.",
-   "score": null
-  },
-  {
-   "id": "cascade-3-30b",
-   "name": "Nemotron-Labs Cascade 3 30B",
+   "id": "dory-2.0-4b",
+   "name": "Nemotron-Labs Dory 2.0 4B",
    "maker": "NVIDIA",
-   "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
-   "needs": "A score. At 4-bit it takes ~18 GB.",
+   "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+   "needs": "A score, and support in the official llama.cpp: NVIDIA has published files for it, but the change that opens them is not merged.",
    "score": null
   }
  ],
@@ -798,6 +790,124 @@
    ]
   },
   {
+   "id": "cascade-3-30b",
+   "name": "Nemotron-Labs Cascade 3 30B",
+   "maker": "NVIDIA",
+   "released": "2026-12-19",
+   "best": "Very fast, made for coding",
+   "why": "Reads only a tenth of its 30B parameters for each token, and long context costs it little. Nobody has scored it independently yet, and early users report that it can think in circles on long tasks.",
+   "omlx": "Cascade-3-30B",
+   "gguf": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+   "params": 31577940288,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 52,
+   "kvTok": 6144,
+   "kvFixed": 0,
+   "score": null,
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q8_0",
+     "gb": 33.586,
+     "bits": 8.507,
+     "exps": 31.211,
+     "cpuOnly": 0.374,
+     "readOther": 1.993,
+     "readExps": 1.463
+    },
+    {
+     "q": "Q5_K_M",
+     "gb": 26.213,
+     "bits": 6.639,
+     "exps": 24.226,
+     "cpuOnly": 0.264,
+     "readOther": 1.714,
+     "readExps": 1.136
+    },
+    {
+     "q": "Q4_K_M",
+     "gb": 24.726,
+     "bits": 6.262,
+     "exps": 22.829,
+     "cpuOnly": 0.242,
+     "readOther": 1.646,
+     "readExps": 1.07
+    },
+    {
+     "q": "Q4_0",
+     "gb": 18.272,
+     "bits": 4.627,
+     "exps": 16.603,
+     "cpuOnly": 0.198,
+     "readOther": 1.463,
+     "readExps": 0.778
+    }
+   ],
+   "vllm": [
+    {
+     "q": "FP8",
+     "repo": "shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-FP8",
+     "gb": 33.324,
+     "exps": 30.778,
+     "cpuOnly": 0,
+     "readOther": 2.22,
+     "readExps": 1.443
+    },
+    {
+     "q": "NVFP4",
+     "repo": "Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4",
+     "gb": 20.933,
+     "exps": 19.333,
+     "cpuOnly": 0,
+     "readOther": 1.394,
+     "readExps": 0.906
+    }
+   ],
+   "mlx": [
+    {
+     "q": "oQ8e",
+     "repo": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ8e",
+     "gb": 33.56,
+     "bits": 8.502,
+     "exps": 30.996,
+     "cpuOnly": 0,
+     "readOther": 2.235,
+     "readExps": 1.453
+    },
+    {
+     "q": "oQ6e",
+     "repo": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ6e",
+     "gb": 26.216,
+     "bits": 6.642,
+     "exps": 24.213,
+     "cpuOnly": 0,
+     "readOther": 1.746,
+     "readExps": 1.135
+    },
+    {
+     "q": "oQ4e",
+     "repo": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ4e",
+     "gb": 18.873,
+     "bits": 4.781,
+     "exps": 17.431,
+     "cpuOnly": 0,
+     "readOther": 1.257,
+     "readExps": 0.817
+    },
+    {
+     "q": "4-bit",
+     "repo": "mlx-community/Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit",
+     "gb": 17.775,
+     "bits": 4.503,
+     "exps": 16.417,
+     "cpuOnly": 0,
+     "readOther": 1.184,
+     "readExps": 0.77
+    }
+   ]
+  },
+  {
    "id": "qwen4-35b",
    "llamaperf": "qwen4",
    "ggml": "Qwen4-35B-A3B",
@@ -1340,6 +1450,140 @@
      "cpuOnly": 39.602,
      "readOther": 6.956,
      "readExps": 2.715
+    }
+   ]
+  },
+  {
+   "id": "hy4.1-flash",
+   "name": "Hy4.1-flash",
+   "maker": "Tencent",
+   "released": "2026-12-24",
+   "best": "The newer Hy4-flash",
+   "why": "The same size and design as Hy4-flash, with newer weights. Over a quarter of it is a lookup table that stays on the SSD. Nobody has scored it independently yet.",
+   "omlx": "Hy4.1-flash",
+   "gguf": "Xylolabs/Hy4.1-flash-GGUF",
+   "params": 218938353741,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 42,
+   "kvTok": 29184,
+   "kvFixed": 0.037,
+   "score": null,
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q8_0",
+     "gb": 201.514,
+     "bits": 8.529,
+     "exps": 157.865,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 4.933
+    },
+    {
+     "q": "Q6_K",
+     "gb": 165.53,
+     "bits": 6.679,
+     "exps": 121.881,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 3.809
+    },
+    {
+     "q": "Q5_K_M",
+     "gb": 149.006,
+     "bits": 5.829,
+     "exps": 105.357,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 3.292
+    },
+    {
+     "q": "Q4_K_M",
+     "gb": 133.453,
+     "bits": 5.029,
+     "exps": 89.804,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 2.806
+    },
+    {
+     "q": "IQ4_XS",
+     "gb": 122.582,
+     "bits": 4.47,
+     "exps": 78.933,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 2.467
+    },
+    {
+     "q": "Q3_K_M",
+     "gb": 114.22,
+     "bits": 4.04,
+     "exps": 70.571,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 2.205
+    },
+    {
+     "q": "IQ3_XXS",
+     "gb": 100.527,
+     "bits": 3.336,
+     "exps": 56.878,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 1.777
+    },
+    {
+     "q": "IQ2_M",
+     "gb": 91.901,
+     "bits": 2.893,
+     "exps": 48.252,
+     "cpuOnly": 36.035,
+     "readOther": 7.609,
+     "readExps": 1.508
+    }
+   ],
+   "vllm": [
+    {
+     "q": "NVFP4",
+     "repo": "RadixArk/Hy4.1-flash-NVFP4",
+     "gb": 226.982,
+     "exps": 92.055,
+     "cpuOnly": 126.723,
+     "readOther": 7.799,
+     "readExps": 2.877
+    },
+    {
+     "q": "INT4",
+     "repo": "tencent/Hy4.1-flash-INT4",
+     "gb": 215.392,
+     "exps": 81.413,
+     "cpuOnly": 126.723,
+     "readOther": 6.898,
+     "readExps": 2.544
+    }
+   ],
+   "mlx": [
+    {
+     "q": "oQ4e",
+     "repo": "ziemkowski/Hy4.1-flash-oQ4e-mtp",
+     "gb": 132.558,
+     "bits": 4.78,
+     "exps": 85.349,
+     "cpuOnly": 39.602,
+     "readOther": 7.231,
+     "readExps": 2.667
+    },
+    {
+     "q": "4-bit",
+     "repo": "Xylolabs/Hy4.1-flash-MLX-4bit",
+     "gb": 131.752,
+     "bits": 4.738,
+     "exps": 84.609,
+     "cpuOnly": 39.602,
+     "readOther": 7.169,
+     "readExps": 2.644
     }
    ]
   },

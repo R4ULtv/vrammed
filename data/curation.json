@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "anchors": [
   "Command A+",
@@ -195,6 +195,35 @@
    "omlx": "Muse-Glimmer"
   },
   {
+   "id": "cascade-3-30b",
+   "name": "Nemotron-Labs Cascade 3 30B",
+   "maker": "NVIDIA",
+   "released": "2026-12-19",
+   "gguf": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+   "aa": null,
+   "epoch": null,
+   "best": "Very fast, made for coding",
+   "why": "Reads only a tenth of its 30B parameters for each token, and long context costs it little. Nobody has scored it independently yet, and early users report that it can think in circles on long tasks.",
+   "quants": [
+    "Q8_0",
+    "Q5_K_M",
+    "Q4_K_M",
+    "Q4_0"
+   ],
+   "vllm": {
+    "FP8": "shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-FP8",
+    "NVFP4": "Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4"
+   },
+   "match": "cascade-3-30b",
+   "mlx": {
+    "oQ8e": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ8e",
+    "oQ6e": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ6e",
+    "oQ4e": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ4e",
+    "4-bit": "mlx-community/Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit"
+   },
+   "omlx": "Cascade-3-30B"
+  },
+  {
    "id": "qwen4-35b",
    "llamaperf": "qwen4",
    "ggml": "Qwen4-35B-A3B",
@@ -315,13 +344,47 @@
     "IQ2_M",
     "IQ2_XXS"
    ],
-   "vllm": { "FP8": "tencent/Hy4-flash-FP8", "NVFP4": "atakans/Hy4-flash-NVFP4" },
+   "vllm": {
+    "FP8": "tencent/Hy4-flash-FP8",
+    "NVFP4": "atakans/Hy4-flash-NVFP4"
+   },
    "match": "hy4-flash",
    "mlx": {
     "oQ4h": "Jundot/Hy4-flash-oQ4h-mtp",
     "4-bit": "nace-ai/Hy4-flash-MLX-4bit"
    },
    "omlx": "Hy4-flash"
+  },
+  {
+   "id": "hy4.1-flash",
+   "name": "Hy4.1-flash",
+   "maker": "Tencent",
+   "released": "2026-12-24",
+   "gguf": "Xylolabs/Hy4.1-flash-GGUF",
+   "aa": null,
+   "epoch": null,
+   "best": "The newer Hy4-flash",
+   "why": "The same size and design as Hy4-flash, with newer weights. Over a quarter of it is a lookup table that stays on the SSD. Nobody has scored it independently yet.",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M",
+    "IQ4_XS",
+    "Q3_K_M",
+    "IQ3_XXS",
+    "IQ2_M"
+   ],
+   "vllm": {
+    "NVFP4": "RadixArk/Hy4.1-flash-NVFP4",
+    "INT4": "tencent/Hy4.1-flash-INT4"
+   },
+   "match": "hy4\\.1-flash",
+   "mlx": {
+    "oQ4e": "ziemkowski/Hy4.1-flash-oQ4e-mtp",
+    "4-bit": "Xylolabs/Hy4.1-flash-MLX-4bit"
+   },
+   "omlx": "Hy4.1-flash"
   },
   {
    "id": "glm-5.3-flash",
@@ -342,8 +405,13 @@
     "UD-Q2_K_XL",
     "UD-IQ2_XXS"
    ],
-   "nativeQuant": ["FP8"],
-   "vllm": { "FP8": "zai-org/GLM-5.3-Flash", "NVFP4": "nvidia/GLM-5.3-Flash-NVFP4" },
+   "nativeQuant": [
+    "FP8"
+   ],
+   "vllm": {
+    "FP8": "zai-org/GLM-5.3-Flash",
+    "NVFP4": "nvidia/GLM-5.3-Flash-NVFP4"
+   },
    "match": "glm-5\\.3-flash",
    "mlx": {
     "oQ6e": "Jundot/GLM-5.3-Flash-oQ6e-mtp",
@@ -373,7 +441,9 @@
    "nativeQuant": [
     "MXFP4_MOE"
    ],
-   "vllm": { "Release": "mistralai/NemoChonk-Flash-422B-A24B-Preview" },
+   "vllm": {
+    "Release": "mistralai/NemoChonk-Flash-422B-A24B-Preview"
+   },
    "match": "nemochonk-flash|mistral-5-flash",
    "mlx": {
     "oQ4e": "mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp"
@@ -404,7 +474,9 @@
    "nativeQuant": [
     "UD-Q4_K_XL"
    ],
-   "vllm": { "Release": "deepseek-ai/DeepSeek-V4.1-Flash-1017" },
+   "vllm": {
+    "Release": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   },
    "match": "deepseek-v4\\.1-flash",
    "mlx": {
     "oQ4e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ4e-mtp",
@@ -430,8 +502,13 @@
     "IQ2_S",
     "IQ1_M"
    ],
-   "nativeQuant": ["FP8"],
-   "vllm": { "FP8": "zai-org/GLM-5.4", "NVFP4": "Xylolabs/GLM-5.4-NVFP4" },
+   "nativeQuant": [
+    "FP8"
+   ],
+   "vllm": {
+    "FP8": "zai-org/GLM-5.4",
+    "NVFP4": "Xylolabs/GLM-5.4-NVFP4"
+   },
    "match": "glm-5\\.4",
    "mlx": {
     "4-bit": "Xylolabs/GLM-5.4-MLX-4bit",
@@ -599,20 +676,12 @@
    "needs": "The weights. With 2.74 trillion parameters, it is far too big for a graphics card."
   },
   {
-   "id": "hy4.1-flash",
-   "name": "Hy4.1-flash",
-   "maker": "Tencent",
-   "aa": null,
-   "url": "https://huggingface.co/tencent/Hy4.1-flash",
-   "needs": "A score, and files that open in the official llama.cpp: the first one tested does not. On a changed build, an M5 Max reached 44 to 48 tok/s. It is the same size as Hy4-flash."
-  },
-  {
-   "id": "cascade-3-30b",
-   "name": "Nemotron-Labs Cascade 3 30B",
+   "id": "dory-2.0-4b",
+   "name": "Nemotron-Labs Dory 2.0 4B",
    "maker": "NVIDIA",
    "aa": null,
-   "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
-   "needs": "A score. At 4-bit it takes ~18 GB."
+   "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+   "needs": "A score, and support in the official llama.cpp: NVIDIA has published files for it, but the change that opens them is not merged."
   }
  ]
 }
