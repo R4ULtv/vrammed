@@ -183,6 +183,7 @@ const MAKERS: Record<string, string> = {
   angelslim: 'Tencent',
   visualinference: 'VisualInference',
   incoai: 'Inco AI',
+  'latencylabs.ai': 'Latency Labs',
   avifenesh: 'the maker of the file',
 };
 /** Labs that upload runs of the Hyperflare setups they publish, by what they write in the notes. */

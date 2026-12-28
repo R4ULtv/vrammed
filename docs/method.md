@@ -50,10 +50,10 @@ The finder is in `src/lib/run.ts` and the memory and speed maths in `src/lib/eng
 
 ## Known gaps
 
-As of 27 December 2026.
+As of 28 December 2026.
 
 - Most setups rest on one person's runs. On the same setup, 8 in 10 people land between 66% and 145% of what the others get.
-- llama.cpp runs fully in VRAM cover 76 machines (55 different ones, alone or with up to four cards), but unevenly: Qwen3.8 27B 63, Qwen4 35B 24, Muse Glimmer 1.5 20, Inkling 2 Mini 19, Qwen3.8 Flash Next 10. Mistral 5 Nano, GLM-5.3-Flash, Hy4-flash and Cascade 3 30B have four each, MiniCPM5 15B three and Nanbeige4.3 3B two, and nobody has shared one for Mistral 5 Flash, DeepSeek V4.1 Flash, GLM-5.4 or Hy4.1-flash.
+- llama.cpp runs fully in VRAM cover 76 machines (55 different ones, alone or with up to four cards), but unevenly: Qwen3.8 27B 63, Qwen4 35B 24, Muse Glimmer 1.5 20, Inkling 2 Mini 19, Qwen3.8 Flash Next 10. Cascade 3 30B has six, Mistral 5 Nano, GLM-5.3-Flash and Hy4-flash four each, MiniCPM5 15B three and Nanbeige4.3 3B two, and nobody has shared one for Mistral 5 Flash, DeepSeek V4.1 Flash, GLM-5.4 or Hy4.1-flash.
 - Typical error of an estimate: llama.cpp 11%, or 21% with drafting; vLLM 24%, or 29% with drafting; SGLang with drafting 22%; MLX 18%, or 25% with drafting; Basalt 14%; Strata with drafting 22%, from only 25 people. With three or four cards 37%, or 28% with drafting, on any engine.
 - Three and four cards have 64 setups with a real figure, 299 runs, most from one person each.
 - Speeds are for one user and short prompts. How much long prompts slow things down is shown only on the pages of four models where someone measured it.
@@ -62,7 +62,7 @@ As of 27 December 2026.
 - Most TensorFold figures come from one lab, Mia's AI Lab. Another person's one-Spark run was slower.
 - Hyperflare's figures are almost all from the people who built each setup, usually one test. It has none for Qwen3.8 27B.
 - Mistral 5 Flash has 36 runs: Mac Ultras, and two or four linked DGX Sparks. The Spark ones, by 13 people, all run on changed builds: vLLM runs this model only in the version Mistral made of it so far. One Spark and two to four RTX PRO 6000 cards have published Hyperflare setups. The rest are estimates.
-- Hy4.1-flash has 15 runs: 13 on Macs with an M5 Max or M5 Ultra, and two by one person on an RTX 3090 with most of the model in RAM. Cascade 3 30B has 49, 43 of them on Macs.
+- Hy4.1-flash has 33 runs: 31 on Macs with an M3 Ultra, M4 Max, M5 Max or M5 Ultra, and two by one person on an RTX 3090 with most of the model in RAM. Cascade 3 30B has 62, 53 of them on Macs. Its figures for the DGX Spark come from Latency Labs, which makes the drafter it tested.
 - GLM-5.4 has one run: llama.cpp on an RTX 5090, with most of the model in RAM. Every other speed for it is an estimate.
 - Only two models fit a card with 8 GB and 32K of context: Nanbeige4.3 3B at 6-bit, and MiniCPM5 15B at 3-bit, which by our estimate costs it about a quarter of the hard tasks. For a card too small for everything, typed in by hand, the site names the smallest model.
 - Left out of the shared runs: 1,041 on other engines, mostly one-person projects, and 1,251 on changed copies (526 of vLLM, 376 of Strata, 325 of llama.cpp).

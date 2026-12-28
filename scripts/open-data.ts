@@ -143,7 +143,9 @@ export const OPEN: OpenSource[] = [
           engine: r.engine,
           q: r.quant,
           tps: num(r.tps),
-          spec: !!r.spec_decode && r.spec_decode !== 'none',
+          // A tester of a drafter lists the plain speed next to the drafted one, and both rows name the drafter.
+          spec:
+            !!r.spec_decode && r.spec_decode !== 'none' && !/^plain decode/i.test(r.how_measured),
           prompt: promptIn(r.context),
           note: `${r.how_measured} ${r.context}`,
           at: /(\d{4}-\d\d-\d\d)/.exec(r.how_measured)?.[1],
