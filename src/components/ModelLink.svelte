@@ -28,4 +28,7 @@
   {#if preview(x)}
     <Badge variant="outline" class="px-1.5 tracking-normal">Preview</Badge>
   {/if}
+  {#if x.supersededBy}
+    <Badge variant="outline" class="px-1.5 tracking-normal">Superseded</Badge>
+  {/if}
 </a>

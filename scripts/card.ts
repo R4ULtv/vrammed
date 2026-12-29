@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 
 import { BRANDS, ofEngine, ofMachine, ofModel } from '../src/lib/brands.ts';
-import { GOOD, R, engines, index, machineOf, models, updated } from '../src/lib/data.ts';
+import { GOOD, R, engines, index, machineOf, picks, updated } from '../src/lib/data.ts';
 import {
   K,
   PROOF,
@@ -60,7 +60,7 @@ export interface Card {
 export function cardFor(have: Have, e: EngineId): Card | null {
   const m = machineOf(have);
   if (!m) return null;
-  const all = models.flatMap((x): Row[] => {
+  const all = picks.flatMap((x): Row[] => {
       const o = R.best(x, m, { ...GOOD, eng: e });
       return o ? [{ x, o, usd: null }] : [];
     }),

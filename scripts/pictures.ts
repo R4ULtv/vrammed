@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 import { START } from '../src/lib/address.ts';
 import { ofMachine, ofModel } from '../src/lib/brands.ts';
-import { GOOD, R, index, machineOf, models, vramOf, vramSpan } from '../src/lib/data.ts';
+import { GOOD, R, index, machineOf, models, picks, vramOf, vramSpan } from '../src/lib/data.ts';
 import { K, SCALE, about, inUse, r0, range, rough, speedProof, title } from '../src/lib/format.ts';
 import { orders } from '../src/lib/ranking.ts';
 import { MAIN } from '../src/lib/run.ts';
@@ -51,7 +51,7 @@ const sheet = (look: string, body: string) =>
 /** The home page: what one common card holds, each model as wide as the VRAM it takes. Only speeds people measured. */
 export function homePage(): string {
   const m = machineOf({ ...START, gpu: CARD })!,
-    rows = models
+    rows = picks
       .flatMap((x) => {
         const o = R.best(x, m, { ...GOOD, eng: MAIN });
         return o && speedProof(o) === 'verified' ? [{ x, o, usd: null }] : [];

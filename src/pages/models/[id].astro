@@ -57,6 +57,7 @@ interface Props {
   x: Model;
 }
 const { x } = Astro.props,
+  by = models.find((o) => o.id === x.supersededBy),
   any: Target = { ...GOOD, tps: 0 };
 const versions = [...x.quants]
   .sort((a, b) => b.gb - a.gb)
@@ -213,8 +214,18 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
       <Brand name={ofModel(x)} alt={x.maker} class="size-9 sm:size-10" />
       {title(x)}
       {preview(x) && <span class={badgeVariants({ variant: 'outline' })}>Preview</span>}
+      {by && <span class={badgeVariants({ variant: 'outline' })}>Superseded</span>}
     </h1>
     <p>{x.why}</p>
+    {by && (
+      <p>
+        <a href={`/models/${by.id}/`}>{title(by)}</a> scores higher on nearly all the same hardware,
+        so the home page no longer lists this one.
+      </p>
+    )}
+    {!x.score && !by && (
+      <p>Artificial Analysis has not scored it yet, so the home page does not list it.</p>
+    )}
   </div>
   <div class="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 sm:grid-cols-3">
     <div class="max-sm:col-span-2">

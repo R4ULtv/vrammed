@@ -194,6 +194,9 @@ export const predict = (
     ),
   );
 
+/** Worth picking today: it has a score, and nothing better has replaced it. The home page offers only these. */
+export const current = (x: Model) => !!x.score && !x.supersededBy;
+
 /** Smartest first. Models without a score come last, in the order of Epoch's index, then by speed. */
 export const smarter = (a: { x: Model; o: Option }, b: { x: Model; o: Option }) =>
   (b.o.score ?? 0) - (a.o.score ?? 0) || (b.x.epoch ?? 0) - (a.x.epoch ?? 0) || b.o.tps - a.o.tps;
@@ -684,7 +687,7 @@ export function runner({
       const s = stops[key],
         i = s.indexOf(t[key]);
       for (const value of key === 'gb' ? s.slice(i + 1) : s.slice(0, i).reverse()) {
-        const n = models.filter((x) => best(x, m, { ...t, [key]: value })).length;
+        const n = models.filter((x) => current(x) && best(x, m, { ...t, [key]: value })).length;
         if (n) return [{ key, value, n }];
       }
       return [];

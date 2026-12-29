@@ -69,6 +69,8 @@ export interface Model extends Network {
   released: string;
   /** The day its maker last replaced it with a better build under the same name. */
   updated?: string;
+  /** The id of a listed model that made this one pointless. It keeps its page, but the home page leaves it out. */
+  supersededBy?: string;
   best: string;
   why: string;
   gguf: string;

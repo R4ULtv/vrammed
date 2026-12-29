@@ -25,6 +25,7 @@ export interface Reference {
 export interface Listed extends Reference {
   released: string;
   updated?: string;
+  supersededBy?: string;
   best: string;
   why: string;
   omlx: string;

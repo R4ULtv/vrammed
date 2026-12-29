@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-29",
- "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
+ "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Models that a better one has replaced are listed at the end. Re-uploads, merges and uncensored variants are left out.",
  "waiting": [
   {
    "id": "ling-3.3-flash",
@@ -242,6 +242,7 @@
    "name": "MiniCPM5 15B A2.5B",
    "maker": "OpenBMB",
    "released": "2026-12-03",
+   "supersededBy": "nanbeige4.3-3b",
    "best": "Very fast on small cards",
    "why": "Reads only a sixth of its 15B parameters for each token, so it is very fast even on a 12 GB card. In return, it scores lower than the others here.",
    "omlx": "MiniCPM5-15B",
@@ -510,6 +511,7 @@
    "name": "Qwen3.8 27B",
    "maker": "Alibaba",
    "released": "2026-08-14",
+   "supersededBy": "muse-glimmer-1.5",
    "best": "All-rounder",
    "why": "The most tested model of its size, with files for every card.",
    "omlx": "Qwen3.8-27B",
@@ -1202,6 +1204,7 @@
    "name": "Qwen3.8 Flash Next",
    "maker": "Alibaba",
    "released": "2026-08-26",
+   "supersededBy": "mistral-5-nano",
    "best": "Big, with part of it in RAM",
    "why": "A very large model that people already run at good speed with part of it in RAM.",
    "omlx": "Qwen3.8-Flash-Next",
@@ -1326,6 +1329,7 @@
    "name": "Hy4-flash",
    "maker": "Tencent",
    "released": "2026-11-17",
+   "supersededBy": "mistral-5-nano",
    "best": "Big, with cheap long context",
    "why": "A large mixture of experts from Tencent. Over a quarter of it is a lookup table that stays on the SSD, and most of its layers look back only 512 tokens, so long context costs little.",
    "omlx": "Hy4-flash",
@@ -1610,6 +1614,7 @@
    "name": "GLM-5.3-Flash",
    "maker": "Z.ai",
    "released": "2026-08-26",
+   "supersededBy": "mistral-5-nano",
    "best": "For a DGX Spark or two",
    "why": "Too big for any single graphics card here, but people have tuned it well for one or two DGX Sparks and for a pair of RTX PRO 6000 cards.",
    "nativeQuant": [
@@ -2002,6 +2007,7 @@
    "name": "GLM-5.4",
    "maker": "Z.ai",
    "released": "2026-12-02",
+   "supersededBy": "deepseek-v4.1-flash",
    "best": "The largest here",
    "why": "Runs 28 of its 78 layers twice per token. Even heavily compressed it takes two RTX PRO 6000 cards, a Mac with 256 GB, or one fast card and about 256 GB of RAM. Text only in llama.cpp.",
    "nativeQuant": [

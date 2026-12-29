@@ -9,7 +9,7 @@
 
   import { START, read, write } from '../lib/address.ts';
   import { ofMachine } from '../lib/brands.ts';
-  import { GOOD, R, anchors, hw, machineOf, models } from '../lib/data.ts';
+  import { GOOD, R, anchors, hw, machineOf, picks } from '../lib/data.ts';
   import { K, about, many, r0, vr } from '../lib/format.ts';
   import { leaders, orders, type Sort } from '../lib/ranking.ts';
   import type {
@@ -37,7 +37,7 @@
     /** The machine's price, when someone has nothing yet. */
     usd: number | null;
   }
-  const best = r0(Math.max(...models.map((m) => m.score?.value ?? 0)));
+  const best = r0(Math.max(...picks.map((m) => m.score?.value ?? 0)));
   const STOPS: Record<LimitKey, number[]> = {
     score: [
       0,
@@ -120,7 +120,7 @@
   const m = $derived(machineOf(have));
   const mem = $derived(m?.unified ? 'memory' : 'VRAM');
   const matches = $derived(
-    models.flatMap((x): Entry<InVram>[] => {
+    picks.flatMap((x): Entry<InVram>[] => {
       if (!m) {
         const c = R.cheapest(x, t);
         return c ? [{ x, ...c, usd: c.m.usd }] : [];
@@ -139,7 +139,7 @@
   const sorted = $derived(sorts.includes(sort) ? sort : 'smart'),
     fits = $derived(matches.toSorted(orders[sorted]));
   const spill = $derived(
-    models
+    picks
       .filter((x) => !fits.some((e) => e.x === x))
       .flatMap((x): Entry<InRam>[] => {
         const o = m && R.spilled(x, m, t);
@@ -148,7 +148,7 @@
       .sort(orders[sorted]),
   );
   const off = $derived(
-    models
+    picks
       .filter((x) => ![...fits, ...spill].some((e) => e.x === x))
       .sort((a, b) => (b.score?.value ?? 0) - (a.score?.value ?? 0)),
   );
@@ -157,13 +157,13 @@
   const small = $derived.by(() => {
     if (!m || fits.length || spill.length) return null;
     const need = (ctx: number) =>
-        models.flatMap((x) => {
+        picks.flatMap((x) => {
           const w = R.miss(x, m, { ...t, eng: null, ctx, tps: 0, score: 0, gb: 0 });
           return w.what === 'memory' ? [{ x, ctx, need: w.value ?? 0, cap: w.cap ?? 0 }] : [];
         }),
       low = need(8192),
       least = (l: typeof low) => l.filter((q) => q.need).sort((a, b) => a.need - b.need)[0];
-    return low.length === models.length ? (least(need(t.ctx)) ?? least(low)) : null;
+    return low.length === picks.length ? (least(need(t.ctx)) ?? least(low)) : null;
   });
   const TONE: Record<LimitKey, string> = {
     score: '[--primary:var(--score)]',

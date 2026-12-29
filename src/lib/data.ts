@@ -7,10 +7,12 @@ import prices from '../../data/prices.json' with { type: 'json' };
 import lossTable from '../../data/quality-loss.json' with { type: 'json' };
 import tests from '../../data/quality-tests.json' with { type: 'json' };
 import { vr } from './format.ts';
-import { runner, size, times } from './run.ts';
+import { current, runner, size, times } from './run.ts';
 import type { Have, Limits, Machine, Model, Quant } from './types.ts';
 
 export const { models, anchors, index, rule, waiting, updated } = modelData;
+/** The models worth picking today, which the home page chooses from. The others keep their pages. */
+export const picks = models.filter(current);
 export const table = { ...lossTable, tests };
 export { hw, cal, prices, engines, measured };
 export const R = runner({ models, hw, cal, table, prices, engines, measured });

@@ -1,7 +1,7 @@
 ---
 import Picker from '../components/Picker.svelte';
 import Base from '../layouts/Base.astro';
-import { measured, models } from '../lib/data.ts';
+import { measured, picks } from '../lib/data.ts';
 ---
 
 <Base
@@ -11,7 +11,7 @@ import { measured, models } from '../lib/data.ts';
   <div class="intro">
     <h1>What your hardware can really run</h1>
     <p>
-      See which of {models.length} AI models fit in your VRAM and how fast they run. Based on{' '}
+      See which of {picks.length} AI models fit in your VRAM and how fast they run. Based on{' '}
       {measured.runs.toLocaleString('en-US')} real runs from about{' '}
       {(Math.round(measured.people / 10) * 10).toLocaleString('en-US')} people.
     </p>

@@ -2,21 +2,23 @@
 import Brand from '../../components/Brand.svelte';
 import Legend from '../../components/Legend.svelte';
 import Metric from '../../components/Metric.svelte';
-import ModelLink from '../../components/ModelLink.svelte';
+import ModelCard from '../../components/ModelCard.astro';
 import Order from '../../components/Order.svelte';
 import Base from '../../layouts/Base.astro';
-import { ofMachine, ofModel } from '../../lib/brands.ts';
-import { GOOD, R, index, models, rule, vramOf, vramSpan, waiting } from '../../lib/data.ts';
-import { K, SCALE, about, released, speedProof, tok, usd } from '../../lib/format.ts';
+import { ofModel } from '../../lib/brands.ts';
+import { GOOD, R, index, models, picks, rule, vramOf, waiting } from '../../lib/data.ts';
+import { SCALE } from '../../lib/format.ts';
 import { type Sort, newer } from '../../lib/ranking.ts';
-import type { Model } from '../../lib/types.ts';
 
-const list = models
+const all = models
   .map((x) => ({ x, c: R.cheapest(x, GOOD) }))
   .sort(
     (a, b) =>
       (b.x.score?.value ?? 0) - (a.x.score?.value ?? 0) || (b.x.epoch ?? 0) - (a.x.epoch ?? 0),
   );
+const list = all.filter(({ x }) => picks.includes(x)),
+  replaced = all.filter(({ x }) => x.supersededBy),
+  unscored = all.filter(({ x }) => !x.score && !x.supersededBy);
 // The same orders as on the home page, but no "Fastest": that depends on the hardware. Ties stay smartest first.
 type Item = (typeof list)[number];
 const least = ({ x }: Item) => Math.min(...x.quants.map((v) => vramOf(x, v))),
@@ -29,16 +31,14 @@ const least = ({ x }: Item) => Math.min(...x.quants.map((v) => vramOf(x, v))),
     context: by((a, b) => b.x.ctx - a.x.ctx),
     new: by((a, b) => newer(a.x, b.x)),
   };
-const full = (x: Model) =>
-  R.fit('llama.cpp', x, x.quants[0]!, { vram: 24, vendor: 'nvidia' }, x.ctx, false).kv;
 ---
 
 <Base
-  title={`${models.length} models worth running at home | Vrammed`}
+  title={`${picks.length} models worth running at home | Vrammed`}
   description="The hand-picked list: what each model scores, how big it is and the cheapest hardware that runs it."
 >
   <div class="intro">
-    <h1>{models.length} models worth running at home</h1>
+    <h1>{picks.length} models worth running at home</h1>
     <p>{rule}</p>
   </div>
   <div class="mb-4 grid items-center gap-x-6 gap-y-4 lg:grid-cols-[1fr_auto]">
@@ -48,57 +48,8 @@ const full = (x: Model) =>
     </div>
   </div>
   <ul id="models" class="grid gap-3">
-    {list.map(({ x, c }) => (
-      <li
-        data-model={x.id}
-        class="relative grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/25 sm:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]"
-      >
-        <div class="col-span-full flex gap-3 lg:col-span-1">
-          <Brand name={ofModel(x)} alt={x.maker} />
-          <div class="min-w-0">
-            <ModelLink x={x} wholeCard />
-            <p class="soft mt-1">{x.best}</p>
-            <p class="soft text-balance">Released {released(x)}</p>
-          </div>
-        </div>
-        <Metric
-          label="Intelligence"
-          tone="score"
-          value={x.score ? x.score.value : null}
-          bar={x.score ? { value: x.score.value, max: SCALE } : null}
-          proof={x.score && 'verified'}
-          note={
-            x.score
-              ? `uncompressed${x.score.older ? `, index ${x.score.version}` : ''}`
-              : 'not on the current index'
-          }
-        />
-        <Metric
-          label="VRAM it needs"
-          value={vramSpan(x)}
-          approx
-          unit="GB"
-          proof="calculated"
-          note={x.quants.length > 1 ? `${x.quants.length} versions to pick from` : 'one version'}
-        />
-        <Metric
-          label="Context"
-          value={K(x.ctx)}
-          proof="calculated"
-          note={`adds ${about(full(x))} when full`}
-        />
-        {c ? (
-          <Metric
-            label="Cheapest machine"
-            value={usd(c.m.usd)}
-            note={c.m.label}
-            brand={ofMachine(c.m)}
-            also={{ proof: speedProof(c.o), note: tok(c.o) }}
-          />
-        ) : (
-          <Metric label="Cheapest machine" value="None" note="with a known price" />
-        )}
-      </li>
+    {list.map((item) => (
+      <ModelCard {...item} />
     ))}
   </ul>
   <p class="soft mt-4">
@@ -109,6 +60,34 @@ const full = (x: Model) =>
     but never one that loses more than 15% of the hard tasks. To see what runs on your own hardware,{' '}
     <a href="/">pick it on the home page</a>.
   </p>
+  {unscored.length > 0 && (
+    <>
+      <h2 id="unscored">Not scored yet</h2>
+      <p class="soft">
+        Artificial Analysis has not tested these. They join the list above, and the home page, once
+        they have a score.
+      </p>
+      <ul class="grid gap-3">
+        {unscored.map((item) => (
+          <ModelCard {...item} />
+        ))}
+      </ul>
+    </>
+  )}
+  {replaced.length > 0 && (
+    <>
+      <h2 id="superseded">Superseded</h2>
+      <p class="soft">
+        A better model has taken their place, so the home page leaves them out. Their pages stay,
+        for anyone who still runs one.
+      </p>
+      <ul class="grid gap-3">
+        {replaced.map((item) => (
+          <ModelCard {...item} />
+        ))}
+      </ul>
+    </>
+  )}
   {waiting.length > 0 && (
     <>
       <h2 id="waiting">Not ready yet</h2>

@@ -36,6 +36,7 @@ import {
   SHARE,
   alike,
   bitsOf,
+  current,
   good,
   kvBits,
   runner,
@@ -605,7 +606,10 @@ test('an impossible target offers one step back that works', () => {
   assert.strictEqual(count(m, t), 0);
   const s = R.relax(m, t, stops);
   assert.ok(s.length);
-  for (const x of s) assert.strictEqual(count(m, { ...t, [x.key]: x.value }), x.n);
+  for (const { key, value, n } of s) {
+    const to = { ...t, [key]: value };
+    assert.strictEqual(models.filter((x) => current(x) && R.best(x, m, to)).length, n);
+  }
 });
 test("someone's own card, not in the list, works too", () => {
   const m: Machine = {
@@ -897,6 +901,35 @@ test('the list is the chosen one, and dropped models are gone from everything th
     ...[...hw.gpus, ...hw.unified].map(ofMachine),
   ]);
   for (const b in BRANDS) assert.ok(used.has(b), `${b} logo is not used`);
+});
+test('the home page offers only models worth picking, and what replaced the others is better', () => {
+  assert.deepEqual(
+    models
+      .filter(current)
+      .map((x) => x.id)
+      .sort(),
+    [
+      'deepseek-v4.1-flash',
+      'inkling-2-mini',
+      'mistral-5-flash',
+      'mistral-5-nano',
+      'muse-glimmer-1.5',
+      'nanbeige4.3-3b',
+      'qwen4-35b',
+    ],
+  );
+  const old = models.filter((x) => x.supersededBy);
+  assert.strictEqual(old.length, 6);
+  for (const x of old) {
+    const by = M(x.supersededBy!);
+    assert.ok(current(by), `${by.id} is itself not on the home page`);
+    // Its page says so: "scores higher on nearly all the same hardware"
+    const on = ALL.filter((m) => R.best(x, m, T())),
+      both = on.filter((m) => R.best(by, m, T()));
+    assert.ok(both.length >= 0.9 * on.length, `${by.id} fits ${both.length} of ${on.length}`);
+    for (const m of both)
+      assert.ok(best(by, m, T()).score! > best(x, m, T()).score!, `${x.id} on ${m.id}`);
+  }
 });
 test('no speed or memory figure reads like a promise', () => {
   assert.strictEqual(tok({ tps: 347 }), '~350 tok/s');

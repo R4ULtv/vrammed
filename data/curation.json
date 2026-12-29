@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-29",
- "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
+ "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Models that a better one has replaced are listed at the end. Re-uploads, merges and uncensored variants are left out.",
  "anchors": [
   "Command A+",
   "GPT-6 Luna (Low)",
@@ -57,6 +57,7 @@
    "name": "MiniCPM5 15B A2.5B",
    "maker": "OpenBMB",
    "released": "2026-12-03",
+   "supersededBy": "nanbeige4.3-3b",
    "gguf": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
    "aa": null,
    "older": {
@@ -128,6 +129,7 @@
    "name": "Qwen3.8 27B",
    "maker": "Alibaba",
    "released": "2026-08-14",
+   "supersededBy": "muse-glimmer-1.5",
    "gguf": "unsloth/Qwen3.8-27B-GGUF",
    "aa": null,
    "older": {
@@ -292,6 +294,7 @@
    "name": "Qwen3.8 Flash Next",
    "maker": "Alibaba",
    "released": "2026-08-26",
+   "supersededBy": "mistral-5-nano",
    "gguf": "unsloth/Qwen3.8-Flash-Next-GGUF",
    "aa": null,
    "older": {
@@ -328,6 +331,7 @@
    "name": "Hy4-flash",
    "maker": "Tencent",
    "released": "2026-11-17",
+   "supersededBy": "mistral-5-nano",
    "gguf": "bartowski/Hy4-flash-GGUF",
    "aa": "Tencent Hy4 Flash",
    "epoch": null,
@@ -393,6 +397,7 @@
    "name": "GLM-5.3-Flash",
    "maker": "Z.ai",
    "released": "2026-08-26",
+   "supersededBy": "mistral-5-nano",
    "gguf": "unsloth/GLM-5.3-Flash-GGUF",
    "aa": "GLM-5.3-Flash (Max)",
    "epoch": "GLM-5.3-Flash",
@@ -492,6 +497,7 @@
    "name": "GLM-5.4",
    "maker": "Z.ai",
    "released": "2026-12-02",
+   "supersededBy": "deepseek-v4.1-flash",
    "gguf": "Xylolabs/GLM-5.4-GGUF",
    "aa": "GLM-5.4 (Max)",
    "epoch": null,

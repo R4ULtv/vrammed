@@ -38,7 +38,7 @@ The speeds rest on 4,206 real runs from about 1,200 people (29 December 2026). R
 
 ## What it covers
 
-- **Models:** 15, picked by hand, from 3B models for 8 GB cards up to DeepSeek V4.1 Flash. Superseded generations are left out.
+- **Models:** 7 to choose from, picked by hand, from a 3B model for 8 GB cards up to DeepSeek V4.1 Flash. Another 8 keep their pages but stay off the home page: 6 that a better model has replaced, and 2 without a score yet.
 - **Hardware:** 71 graphics cards from NVIDIA, AMD and Intel, up to four in one computer, plus Apple silicon Macs, Ryzen AI Max (Strix Halo), and up to four linked DGX Sparks. Consumer and workstation hardware only.
 - **Engines:** llama.cpp first, because most people run it. Then vLLM and SGLang, and the less common MLX, Basalt, Strata, TensorFold and Hyperflare.
 
