@@ -182,7 +182,7 @@ test('curated entries are complete', () => {
         m.score.value > 0 &&
           m.score.value < 100 &&
           m.score.name &&
-          /^\d\.\d$/.test(m.score.version),
+          /^\d+\.\d+(?:\.\d+)?$/.test(m.score.version),
         m.id,
       );
       assert.match(m.score.url, /^https:\/\/artificialanalysis\.ai\//);

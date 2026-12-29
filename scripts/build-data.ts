@@ -36,8 +36,25 @@ const get = async (u: string) => {
   return r;
 };
 const json = async <T>(u: string) => (await (await get(u)).json()) as T;
-const tree = (repo: string) =>
-  json<Stored[]>(`https://huggingface.co/api/models/${repo}/tree/main?recursive=true`);
+// A model can start dozens of file listings at once. Keep the queue bounded even
+// when several models start together, and retry transient failures.
+const listings = Array.from({ length: 5 }, () => Promise.resolve());
+const tree = (repo: string) => {
+  const task = listings
+    .shift()!
+    .then(() =>
+      again(() =>
+        json<Stored[]>(`https://huggingface.co/api/models/${repo}/tree/main?recursive=true`),
+      ),
+    );
+  listings.push(
+    task.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
+  return task;
+};
 const csvLine = (l: string) => [...l.matchAll(/("([^"]*)"|[^,]*)(,|$)/g)].map((m) => m[2] ?? m[1]);
 const [head, ...rows] = (await (await get('https://epoch.ai/data/eci_scores.csv')).text())
   .trim()

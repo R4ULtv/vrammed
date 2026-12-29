@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-29",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Older generations, re-uploads, merges and uncensored variants are left out.",
  "anchors": [
   "Command A+",
@@ -514,6 +514,7 @@
    "match": "glm-5\\.4",
    "mlx": {
     "4-bit": "Xylolabs/GLM-5.4-MLX-4bit",
+    "3-bit": "Xylolabs/GLM-5.4-MLX-3bit",
     "2.5-bit": "it-academy/GLM-5.4-MLX-2.5bit"
    },
    "omlx": "GLM-5.4"
