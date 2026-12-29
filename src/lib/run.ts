@@ -665,11 +665,12 @@ export function runner({
   ]
     .filter((m) => m.usd > 0)
     .sort((a, b) => a.usd - b.usd);
-  /** Skips versions so compressed that they lose over 15% of the hard tasks, which every 1-bit one does: nobody should buy a machine for those. Nor should anyone buy three or four on a guess, so for those the speed must be real. */
+  /** Keep at least 85% of hard tasks. Older cards and sets of three or four
+   * need a measured or published speed before we recommend buying them. */
   const cheapest = (x: Model, t: Target): { m: Offer; o: InVram } | null => {
     for (const m of shop) {
       const o = best(x, m, t);
-      if (o && o.kept >= 0.85 && (m.count < 3 || real(o))) return { m, o };
+      if (o && o.kept >= 0.85 && ((!m.old && m.count < 3) || real(o))) return { m, o };
     }
     return null;
   };

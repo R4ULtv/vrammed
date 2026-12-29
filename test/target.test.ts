@@ -615,12 +615,15 @@ test('the cheapest card is the cheapest, and every price has a source', () => {
   assert.match(prices.updated, /^\d{4}-\d\d-\d\d$/);
   for (const x of models) {
     const c = R.cheapest(x, T());
+    if (c?.m.old) assert.ok(['measured', 'bench'].includes(c.o.basis));
     if (c)
       for (const m of R.shop)
         if (m.usd < c.m.usd) {
           const o = R.best(x, m, T());
           assert.ok(
-            !o || o.kept < 0.85 || (m.count > 2 && speedProof(o) === 'estimate'),
+            !o ||
+              o.kept < 0.85 ||
+              ((m.old || m.count > 2) && !['measured', 'bench'].includes(o.basis)),
             `${x.id} ${m.label}`,
           );
         }

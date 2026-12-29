@@ -1,150 +1,150 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-29",
  "currency": "USD",
  "gpus": {
   "rtx-5090": {
-   "usd": 6546,
+   "usd": 6599,
    "kind": "sold",
    "sales": 81,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-5090",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-5080": {
-   "usd": 1800,
+   "usd": 1772,
    "kind": "sold",
-   "sales": 64,
+   "sales": 61,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-5080",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-5070-ti": {
-   "usd": 1331,
+   "usd": 1300,
    "kind": "sold",
-   "sales": 71,
+   "sales": 74,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-5070-ti",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-5070": {
    "usd": 840,
    "kind": "sold",
-   "sales": 97,
+   "sales": 93,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-5070",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-5060-ti-16": {
    "usd": 750,
    "kind": "sold",
-   "sales": 44,
+   "sales": 37,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-5060-ti-16",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-5060": {
-   "usd": 430,
+   "usd": 438,
    "kind": "sold",
-   "sales": 86,
+   "sales": 96,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-5060",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-4090": {
-   "usd": 3191,
+   "usd": 3200,
    "kind": "sold",
-   "sales": 74,
+   "sales": 62,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-4090-24",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-4080-super": {
-   "usd": 1237,
-   "kind": "sold",
-   "sales": 24,
-   "source": "GPU Sold",
-   "url": "https://gpusold.com/gpu/rtx-4080-super",
-   "date": "2026-12-23"
-  },
-  "rtx-4070-ti-super": {
-   "usd": 1003,
+   "usd": 1200,
    "kind": "sold",
    "sales": 25,
    "source": "GPU Sold",
-   "url": "https://gpusold.com/gpu/rtx-4070-ti-super",
-   "date": "2026-12-23"
+   "url": "https://gpusold.com/gpu/rtx-4080-super",
+   "date": "2026-12-29"
   },
-  "rtx-4070": {
-   "usd": 660,
-   "kind": "sold",
-   "sales": 54,
-   "source": "GPU Sold",
-   "url": "https://gpusold.com/gpu/rtx-4070",
-   "date": "2026-12-23"
-  },
-  "rtx-4060-ti-16": {
-   "usd": 679,
+  "rtx-4070-ti-super": {
+   "usd": 1007,
    "kind": "sold",
    "sales": 26,
    "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4070-ti-super",
+   "date": "2026-12-29"
+  },
+  "rtx-4070": {
+   "usd": 658,
+   "kind": "sold",
+   "sales": 63,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4070",
+   "date": "2026-12-29"
+  },
+  "rtx-4060-ti-16": {
+   "usd": 682,
+   "kind": "sold",
+   "sales": 19,
+   "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-4060-ti-16",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-4060": {
-   "usd": 371,
+   "usd": 380,
    "kind": "sold",
-   "sales": 82,
+   "sales": 88,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-4060",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-3090-ti": {
    "usd": 1841,
    "kind": "sold",
-   "sales": 30,
+   "sales": 28,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-3090-ti",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-3090": {
-   "usd": 1700,
+   "usd": 1706,
    "kind": "sold",
-   "sales": 196,
+   "sales": 168,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-3090-24",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-3080": {
-   "usd": 475,
+   "usd": 480,
    "kind": "sold",
-   "sales": 139,
+   "sales": 136,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-3080-10",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-3060": {
-   "usd": 357,
+   "usd": 360,
    "kind": "sold",
-   "sales": 217,
+   "sales": 231,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-3060-12",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "titan-rtx": {
-   "usd": 876,
+   "usd": 917,
    "kind": "sold",
-   "sales": 15,
+   "sales": 16,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/titan-rtx",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-pro-6000": {
-   "usd": 14712,
+   "usd": 14705,
    "kind": "sold",
-   "sales": 13,
+   "sales": 10,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-pro-6000",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-pro-5000": {
    "usd": 7550,
@@ -156,26 +156,26 @@
   "rtx-6000-ada": {
    "usd": 6999,
    "kind": "sold",
-   "sales": 11,
+   "sales": 12,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-6000-ada",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rtx-a6000": {
-   "usd": 4412,
+   "usd": 4349,
    "kind": "sold",
    "sales": 14,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rtx-a6000",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-9070-xt": {
-   "usd": 925,
+   "usd": 932,
    "kind": "sold",
-   "sales": 57,
+   "sales": 73,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-9070-xt",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-9060-xt-16": {
    "usd": 650,
@@ -183,71 +183,71 @@
    "sales": 41,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-9060-xt",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-7900-xtx": {
-   "usd": 1200,
+   "usd": 1299,
    "kind": "sold",
    "sales": 41,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-7900-xtx",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-7900-xt": {
-   "usd": 850,
+   "usd": 876,
    "kind": "sold",
-   "sales": 20,
+   "sales": 25,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-7900-xt",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-7800-xt": {
-   "usd": 622,
+   "usd": 659,
    "kind": "sold",
-   "sales": 28,
+   "sales": 22,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-7800-xt",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-6800-xt": {
-   "usd": 536,
+   "usd": 560,
    "kind": "sold",
-   "sales": 31,
+   "sales": 32,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-6800-xt",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-6800": {
-   "usd": 495,
+   "usd": 482,
    "kind": "sold",
-   "sales": 33,
+   "sales": 29,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-6800",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "rx-6700-xt": {
-   "usd": 369,
+   "usd": 357,
    "kind": "sold",
-   "sales": 89,
+   "sales": 69,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/rx-6700-xt",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "r9700": {
-   "usd": 1900,
+   "usd": 1825,
    "kind": "sold",
-   "sales": 16,
+   "sales": 13,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/radeon-ai-pro-r9700",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "arc-b580": {
-   "usd": 404,
+   "usd": 392,
    "kind": "sold",
-   "sales": 31,
+   "sales": 19,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/arc-b580",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "arc-pro-b65": {
    "usd": 1450,
@@ -257,24 +257,101 @@
    "date": "2026-12-22"
   },
   "arc-pro-b70": {
-   "usd": 1600,
+   "usd": 1621,
    "kind": "sold",
-   "sales": 8,
+   "sales": 12,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/arc-pro-b70",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
-  "rtx-5060-ti-8": null,
-  "rtx-4080": null,
-  "rtx-4070-ti": null,
-  "rtx-4070-super": null,
-  "rtx-4060-ti-8": null,
-  "rtx-3080-ti": null,
-  "rtx-3080-12": null,
-  "rtx-3070-ti": null,
-  "rtx-3070": null,
-  "rtx-3060-ti": null,
-  "rtx-3050": null,
+  "rtx-5060-ti-8": {
+   "usd": 512,
+   "kind": "sold",
+   "sales": 32,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-5060-ti-8",
+   "date": "2026-12-29"
+  },
+  "rtx-4080": {
+   "usd": 1250,
+   "kind": "sold",
+   "sales": 27,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4080",
+   "date": "2026-12-29"
+  },
+  "rtx-4070-ti": {
+   "usd": 776,
+   "kind": "sold",
+   "sales": 35,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4070-ti",
+   "date": "2026-12-29"
+  },
+  "rtx-4070-super": {
+   "usd": 710,
+   "kind": "sold",
+   "sales": 39,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4070-super",
+   "date": "2026-12-29"
+  },
+  "rtx-4060-ti-8": {
+   "usd": 414,
+   "kind": "sold",
+   "sales": 45,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4060-ti-8",
+   "date": "2026-12-29"
+  },
+  "rtx-3080-ti": {
+   "usd": 645,
+   "kind": "sold",
+   "sales": 79,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-3080-ti",
+   "date": "2026-12-29"
+  },
+  "rtx-3080-12": {
+   "usd": 595,
+   "kind": "sold",
+   "sales": 17,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-3080-12",
+   "date": "2026-12-29"
+  },
+  "rtx-3070-ti": {
+   "usd": 384,
+   "kind": "sold",
+   "sales": 68,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-3070-ti",
+   "date": "2026-12-29"
+  },
+  "rtx-3070": {
+   "usd": 337,
+   "kind": "sold",
+   "sales": 210,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-3070",
+   "date": "2026-12-29"
+  },
+  "rtx-3060-ti": {
+   "usd": 308,
+   "kind": "sold",
+   "sales": 174,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-3060-ti",
+   "date": "2026-12-29"
+  },
+  "rtx-3050": {
+   "usd": 220,
+   "kind": "sold",
+   "sales": 55,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-3050-8",
+   "date": "2026-12-29"
+  },
   "rtx-5090-laptop": null,
   "rtx-5080-laptop": null,
   "rtx-5070-ti-laptop": null,
@@ -282,26 +359,152 @@
   "rtx-4080-laptop": null,
   "rtx-4070-laptop": null,
   "rtx-4060-laptop": null,
-  "rtx-2080-ti": null,
-  "rtx-2080": null,
+  "rtx-2080-ti": {
+   "usd": 348,
+   "kind": "sold",
+   "sales": 72,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-2080-ti",
+   "date": "2026-12-29"
+  },
+  "rtx-2080": {
+   "usd": 239,
+   "kind": "sold",
+   "sales": 48,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-2080",
+   "date": "2026-12-29"
+  },
   "rtx-2060-12": null,
-  "gtx-1080-ti": null,
-  "rtx-pro-4500": null,
-  "rtx-pro-4000": null,
+  "gtx-1080-ti": {
+   "usd": 195,
+   "kind": "sold",
+   "sales": 97,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/gtx-1080-ti",
+   "date": "2026-12-29"
+  },
+  "rtx-pro-4500": {
+   "usd": 3929,
+   "kind": "sold",
+   "sales": 8,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-pro-4500",
+   "date": "2026-12-29"
+  },
+  "rtx-pro-4000": {
+   "usd": 2582,
+   "kind": "sold",
+   "sales": 8,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-pro-4000",
+   "date": "2026-12-29"
+  },
   "rtx-5000-ada": null,
-  "rtx-4000-ada": null,
-  "tesla-v100": null,
-  "tesla-p40": null,
-  "rx-9070": null,
-  "rx-9060-xt-8": null,
-  "rx-7900-gre": null,
-  "rx-7700-xt": null,
-  "rx-7600-xt": null,
-  "rx-7600": null,
-  "rx-6950-xt": null,
-  "rx-6900-xt": null,
-  "arc-pro-b60": null,
-  "arc-a770": null
+  "rtx-4000-ada": {
+   "usd": 1235,
+   "kind": "sold",
+   "sales": 13,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rtx-4000-ada",
+   "date": "2026-12-29"
+  },
+  "tesla-v100": {
+   "usd": 986,
+   "kind": "sold",
+   "sales": 14,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/tesla-v100-32",
+   "date": "2026-12-29"
+  },
+  "tesla-p40": {
+   "usd": 347,
+   "kind": "sold",
+   "sales": 24,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/tesla-p40",
+   "date": "2026-12-29"
+  },
+  "rx-9070": {
+   "usd": 833,
+   "kind": "sold",
+   "sales": 11,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-9070",
+   "date": "2026-12-29"
+  },
+  "rx-9060-xt-8": {
+   "usd": 457,
+   "kind": "sold",
+   "sales": 13,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-9060-xt-8",
+   "date": "2026-12-29"
+  },
+  "rx-7900-gre": {
+   "usd": 700,
+   "kind": "sold",
+   "sales": 13,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-7900-gre",
+   "date": "2026-12-29"
+  },
+  "rx-7700-xt": {
+   "usd": 552,
+   "kind": "sold",
+   "sales": 17,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-7700-xt",
+   "date": "2026-12-29"
+  },
+  "rx-7600-xt": {
+   "usd": 448,
+   "kind": "sold",
+   "sales": 14,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-7600-xt",
+   "date": "2026-12-29"
+  },
+  "rx-7600": {
+   "usd": 316,
+   "kind": "sold",
+   "sales": 37,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-7600",
+   "date": "2026-12-29"
+  },
+  "rx-6950-xt": {
+   "usd": 649,
+   "kind": "sold",
+   "sales": 16,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-6950-xt",
+   "date": "2026-12-29"
+  },
+  "rx-6900-xt": {
+   "usd": 607,
+   "kind": "sold",
+   "sales": 22,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/rx-6900-xt",
+   "date": "2026-12-29"
+  },
+  "arc-pro-b60": {
+   "usd": 816,
+   "kind": "sold",
+   "sales": 12,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/arc-pro-b60",
+   "date": "2026-12-29"
+  },
+  "arc-a770": {
+   "usd": 424,
+   "kind": "sold",
+   "sales": 10,
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/gpu/arc-a770-16",
+   "date": "2026-12-29"
+  }
  },
  "unified": {
   "m5-ultra:96": {
@@ -311,12 +514,14 @@
    "url": "https://www.macrumors.com/guide/2025-vs-2026-mac-studio/",
    "date": "2026-12-22"
   },
+  "m5-ultra:256": null,
+  "m5-ultra:512": null,
   "m5-max:36": {
    "usd": 2093,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m5-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m5-max:48": null,
   "m5-max:64": null,
@@ -325,32 +530,32 @@
   "m5-pro:48": null,
   "m5-pro:64": null,
   "m6:16": {
-   "usd": 712,
+   "usd": 736,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m6",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m6:24": {
-   "usd": 1107,
+   "usd": 1090,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m6",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m6:32": {
    "usd": 1592,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m6",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4-max:36": {
-   "usd": 1811,
+   "usd": 1819,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m4-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4-max:48": {
    "usd": 2500,
@@ -360,144 +565,151 @@
    "date": "2026-12-23"
   },
   "m4-max:64": {
-   "usd": 3232,
+   "usd": 3064,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m4-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4-max:128": {
-   "usd": 4631,
+   "usd": 4663,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m4-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4-pro:24": {
-   "usd": 1122,
+   "usd": 1152,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m4-pro",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4-pro:48": {
-   "usd": 1989,
+   "usd": 2012,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m4-pro",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4-pro:64": {
-   "usd": 2488,
+   "usd": 2475,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m4-pro",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4:16": {
-   "usd": 604,
+   "usd": 600,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m4",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4:24": {
-   "usd": 968,
+   "usd": 975,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m4",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m4:32": {
-   "usd": 1250,
+   "usd": 1285,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m4",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m3-ultra:96": {
-   "usd": 4328,
+   "usd": 4350,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m3-ultra",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m3-ultra:256": {
-   "usd": 8099,
+   "usd": 7929,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m3-ultra",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
+  },
+  "m3-ultra:512": {
+   "usd": 16425,
+   "kind": "sold",
+   "source": "GPU Sold",
+   "url": "https://gpusold.com/mac/mac-studio-m3-ultra",
+   "date": "2026-12-29"
   },
   "m2-ultra:64": {
-   "usd": 3099,
+   "usd": 3082,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m2-ultra",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m2-ultra:128": {
-   "usd": 4705,
+   "usd": 4850,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m2-ultra",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m2-ultra:192": {
-   "usd": 5919,
+   "usd": 6339,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m2-ultra",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m2-max:32": {
-   "usd": 1429,
+   "usd": 1425,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m2-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m2-max:64": {
-   "usd": 2342,
+   "usd": 2291,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m2-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m2-pro:16": {
-   "usd": 662,
+   "usd": 640,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m2-pro",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m2-pro:32": {
-   "usd": 1054,
+   "usd": 1136,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-mini-m2-pro",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m1-ultra:128": {
-   "usd": 4084,
+   "usd": 3982,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m1-ultra",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m1-max:32": {
    "usd": 1200,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m1-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "m1-max:64": {
-   "usd": 1900,
+   "usd": 1973,
    "kind": "sold",
    "source": "GPU Sold",
    "url": "https://gpusold.com/mac/mac-studio-m1-max",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   },
   "strix-halo:64": {
    "usd": 2200,
@@ -515,12 +727,12 @@
    "date": "2026-10-22"
   },
   "dgx-spark:128": {
-   "usd": 6450,
+   "usd": 6469,
    "kind": "sold",
-   "sales": 12,
+   "sales": 13,
    "source": "GPU Sold",
    "url": "https://gpusold.com/gpu/dgx-spark",
-   "date": "2026-12-23"
+   "date": "2026-12-29"
   }
  }
 }
