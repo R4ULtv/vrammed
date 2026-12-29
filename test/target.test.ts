@@ -296,7 +296,7 @@ test('llama.cpp comes first wherever it does the job, then the other common engi
       }
   assert.ok(main > other * 3 && other > 0 && named > 100, `${main} ${other} ${named}`);
 });
-test('Qwen4 35B on an RTX 5090: llama.cpp is shown, SGLang and Basalt are clearly faster', () => {
+test('Qwen4 35B on an RTX 5090: llama.cpp is shown, a server engine and Basalt are clearly faster', () => {
   const x = M('qwen4-35b'),
     m = own('rtx-5090'),
     by = Object.fromEntries(R.perEngine(x, m, T()).map((o) => [o.e + (o.draft ? '+' : ''), o])),
@@ -304,11 +304,13 @@ test('Qwen4 35B on an RTX 5090: llama.cpp is shown, SGLang and Basalt are clearl
     a = best(x, m, T());
   assert.deepEqual([a.e, a.draft, a.basis], ['llama.cpp', true, 'measured']);
   assert.ok(a.tps > 200 && a.tps < 400 && (a.people ?? 0) >= 3);
+  // vLLM and SGLang are close, so new runs can swap them
+  const server = best(x, m, T({ eng: 'common' })).e;
+  assert.include(['vllm', 'sglang'], server);
   assert.deepEqual(
     R.quicker(x, m, T(), a).map((q) => q.e),
-    ['sglang', 'basalt'],
+    [server, 'basalt'],
   );
-  assert.strictEqual(best(x, m, T({ eng: 'common' })).e, 'sglang');
   assert.ok(by['llama.cpp'].tps > 170 && by['llama.cpp'].tps < 230, `plain ${by['llama.cpp'].tps}`);
   assert.strictEqual(o.e, 'basalt');
   assert.strictEqual(o.basis, 'measured');
@@ -326,8 +328,9 @@ test('Basalt: same chip, same speed; smaller cards are slower, and 16 GB cards g
   const x = M('qwen4-35b'),
     on = (id: string) => R.options(x, own(id), 32768).list.filter((o) => o.e === 'basalt'),
     top = (id: string) => on(id)[0].tps,
-    a = top('rtx-5090'),
-    b = top('rtx-pro-6000');
+    pack = (id: string) => need(on(id).find((o) => o.v.q === 'NVFP4')).tps,
+    a = pack('rtx-5090'),
+    b = pack('rtx-pro-6000');
   assert.ok(Math.abs(b / a - 1) < 0.1, `PRO 6000 ${b}, 5090 ${a}`);
   for (const id of ['rtx-5080', 'rtx-5070-ti', 'rtx-5060-ti-16']) {
     assert.ok(top(id) < a * 0.85, `${id} ${top(id)}`);

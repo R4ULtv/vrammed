@@ -34,7 +34,7 @@ Speeds and VRAM are always shown as a range, because nobody gets exactly what so
 | **Calculated** | Worked out from the size and layout of the model's own files |
 | **Estimate** | Nobody has measured this, so it is our best guess |
 
-The speeds rest on 4,037 real runs from about 1,150 people (28 December 2026). Real runs come first, and estimates fill the gaps. [How the numbers are made](docs/method.md) has every rule, the typical error of the estimates, and the known gaps.
+The speeds rest on 4,206 real runs from about 1,200 people (29 December 2026). Real runs come first, and estimates fill the gaps. [How the numbers are made](docs/method.md) has every rule, the typical error of the estimates, and the known gaps.
 
 ## What it covers
 
