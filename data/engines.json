@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-29",
   "engines": {
     "llama.cpp": { "name": "llama.cpp", "common": true, "url": "https://github.com/ggml-org/llama.cpp", "vendors": ["nvidia", "amd", "intel", "apple", "amd-apu", "nvidia-uma"], "about": "Runs on everything and has the widest choice of versions. Ollama and LM Studio are built on it." },
     "vllm": { "name": "vLLM", "common": true, "url": "https://github.com/vllm-project/vllm", "vendors": ["nvidia", "amd", "intel", "nvidia-uma"], "about": "Linux server engine. Best when several people or agents share the card." },
@@ -50,6 +50,7 @@
     { "engine": "basalt", "model": "inkling-2-mini", "gpu": "rtx-5060-ti-16", "spill": true, "chat": 59, "structured": 118, "prose": 53, "url": "https://github.com/jesdga95/basalt/blob/main/docs/models/inkling2.md" },
     { "engine": "basalt", "model": "qwen3.8-flash-next", "gpu": "rtx-5090", "spill": true, "chat": 188, "structured": 354, "prose": 180, "url": "https://senn-tech.com/en/blog/basalt-inference-engine-rtx-5090-numbers" },
     { "engine": "hyperflare", "model": "deepseek-v4.1-flash", "gpu": "rtx-pro-6000", "tier": "Q3", "q": "TrellisMX 2.35 bpw", "spill": true, "ram": 185, "chat": 110, "low": 82, "high": 129, "needs": "Linux and at least 192 GB of RAM. The speed is with 384 GB, which also holds the lookup table. With the table on the SSD the same makers got 82 to 87.", "by": "Local Inference Lab", "url": "https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1017-TrellisMX-2.35bpw-Offload-FLARE" },
+    { "engine": "basalt", "model": "hy4.1-flash", "gpu": "rtx-5090", "q": "NVFP4", "gb": 158.8, "draft": true, "spill": true, "ram": 128, "chat": 54, "structured": 95, "prose": 63, "needs": "Plan for 128 GB of system RAM and a Basalt main build from 25 December 2026 or later. This run used DFly2.1 drafting and a 128K context window.", "by": "jesdga", "url": "https://huggingface.co/jesdga/Hy4.1-flash-Basalt" },
     { "engine": "basalt", "model": "hy4-flash", "gpu": "dgx-spark", "chat": 22, "low": 20, "high": 25, "by": "andreasknopke", "url": "https://github.com/andreasknopke/hy4-flash-on-spark" },
     { "engine": "llama.cpp", "model": "hy4-flash", "gpu": "dgx-spark", "draft": true, "tier": "Q4", "q": "SPARK 4-bit", "chat": 37, "low": 34, "high": 40, "needs": "Tencent's own 4-bit file for the Spark, its patch for llama.cpp, drafting on, and about 180 GB of free SSD.", "by": "sxuff", "url": "https://github.com/sxuff/Hy4-Flash-Spark-recipe" },
       { "engine": "strata", "model": "mistral-5-nano", "gpu": "rtx-3090", "tier": "Q4", "q": "Q4_K_M", "spill": true, "n": 1, "chat": 80, "low": 65, "high": 96, "needs": "Measured with the card limited to 280 W, and with about 54 GB of RAM in use.", "url": "https://github.com/Niko1221/Strata/blob/main/docs/NEMOCHONK.md" },

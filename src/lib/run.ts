@@ -579,15 +579,15 @@ export function runner({
           cards: b.n ?? 1,
           e: b.engine,
           name: E.engines[b.engine].name,
-          draft: true,
+          draft: b.draft ?? true,
           tps: b.chat,
-          lo: b.low ?? b.prose ?? b.chat,
-          hi: b.high ?? b.structured ?? b.chat,
+          lo: b.low ?? Math.min(b.prose ?? b.chat, b.chat),
+          hi: b.high ?? Math.max(b.structured ?? b.chat, b.chat),
           basis: 'bench',
           test: b,
           said: b.ram,
           ...(b.q
-            ? { q: { q: b.tier ?? b.q }, ...like(bitsOf(b.q)) }
+            ? { q: { q: b.tier ?? b.q }, ...like(bitsOf(b.q)), ...(b.gb ? { gb: b.gb } : {}) }
             : {
                 q: { q: E.packs[x.id]?.[0].q ?? 'NVFP4' },
                 ...like(4.8),

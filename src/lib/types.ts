@@ -217,6 +217,8 @@ export interface Bench extends Published {
   plain?: number;
   low?: number;
   high?: number;
+  /** Published file size in GB, if different from our nearest listed version. */
+  gb?: number;
   /** Part of the model was in system RAM. */
   spill?: boolean;
   /** GB of system RAM it says it needs, where that is more than the size of the file suggests. */
