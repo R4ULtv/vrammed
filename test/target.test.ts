@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 
-import { assert, test } from 'vitest';
+import { assert, expect, test } from 'vitest';
 
 import { at, read } from '../scripts/files.ts';
+import { publicReports } from '../scripts/llamaperf.ts';
 import { machineIn } from '../scripts/machines.ts';
+import { omlxReport } from '../scripts/omlx.ts';
 import { OPEN, csv, promptIn } from '../scripts/open-data.ts';
 import { loadRuns } from '../scripts/sources.ts';
-import type { BasaltRun, CurationFile, OmlxRun, RawRun } from '../scripts/types.ts';
+import type { BasaltRun, CurationFile, OmlxRun, RawRun, Report } from '../scripts/types.ts';
 import { BRANDS, ofEngine, ofMachine, ofModel } from '../src/lib/brands.ts';
 import { loss, scoreAt } from '../src/lib/engine.ts';
 import {
@@ -1102,10 +1104,35 @@ test("changed builds, mixed cards and other people's forks never reach the figur
       tps: 120,
       how: 'Lightning MTP',
       at: '2026-12-20',
+    },
+    post: Report = {
+      url: 'p1',
+      engine_slug: 'llama-cpp',
+      model: 'Qwen4 35B-A3B',
+      model_family_slug: 'qwen4',
+      parameters_b: 35,
+      hardware_slug: 'rtx-5090',
+      gpu_count: 1,
+      quant: 'UD-Q4_K_XL',
+      run_kind: 'speculative',
+      off: false,
+      notes: 'All of it on the card.',
+      generation_tokens_per_second: 100,
+      reported_on: '2026-12-20',
     };
   const files: Record<string, unknown> = {
     'data/engines.json': engines,
     'data/by-hand.json': { rows: [], skip: [] },
+    '.cache/llamaperf-public.json': [
+      post,
+      { ...post, url: 'p2', notes: 'The engram table stays in system RAM.', off: true },
+      { ...post, url: 'p3', notes: 'The table and 12 experts per layer run from RAM.', off: true },
+      { ...post, url: 'p4', notes: 'Part of it did not fit.', off: true },
+      { ...post, url: 'p5', prompt: 40000 },
+    ].map((r, i) => ({ ...r, generation_tokens_per_second: 100 + i * 10 })),
+    '.cache/open.json': [],
+    '.cache/ggml.json': [],
+    '.cache/llmspeed.json': [],
     '.cache/basalt.json': [
       club,
       { ...club, path: 'b', gpus: [club.gpus[0], { name: 'RTX 5060 Ti', vram_gib: 16 }] },
@@ -1126,6 +1153,9 @@ test("changed builds, mixed cards and other people's forks never reach the figur
       { ...up, id: 6, engine: 'sglang', cls: 'UNIFIED', chip: 'GB10 Grace Blackwell', uma: 256 },
       { ...up, id: 7, engine: 'lmstudio', q: 'MLX-4bit' },
       { ...up, id: 8, engine: 'vllm', ver: '0.28.0' },
+      { ...up, id: 9, engine: 'sglang', ver: 'FreeToken (sglang-compatible)' },
+      { ...up, id: 10, engine: 'llama.cpp', prompt: 16384, ctx: 262144 },
+      { ...up, id: 11, engine: 'llama.cpp', prompt: 16385 },
     ],
   };
   const { runs } = loadRuns(
@@ -1144,6 +1174,7 @@ test("changed builds, mixed cards and other people's forks never reach the figur
       [6, 'sglang', 2],
       [7, 'mlx', 1],
       [8, 'vllm', 1],
+      [10, 'llama.cpp', 1],
     ],
   );
   assert.deepEqual(
@@ -1157,6 +1188,80 @@ test("changed builds, mixed cards and other people's forks never reach the figur
     from('omlx').map((r) => [r.id, r.engine, r.q, r.spec, r.uma]),
     [['a', 'mlx', 'oQ4e', true, 128]],
   );
+  assert.deepEqual(
+    from('posts').map((r) => [r.url, r.off]),
+    [
+      ['p1', false],
+      ['p2', false],
+      ['p3', true],
+      ['p4', true],
+    ],
+    'only the lookup table in RAM is not a model that spills',
+  );
+});
+test('an oMLX report page reads like its row in the list', () => {
+  const page = (prompt: string) => `<h1>Hy4.1-flash-Q8-MLX</h1>
+    <div class="detail-meta">M5 Ultra (64c) &middot; 256 GB &middot; 8bit &middot; <span class="tip" data-tip="2026-12-25 16:59:29 (GMT)">2026-12-25</span></div>
+    <div class="perf-number">${prompt}</div><div class="perf-number">1,894.6</div><div class="perf-number">64.1</div>
+    <span class="flag-pill">Context: Code (Python)</span><span class="flag-pill">Lightning MTP</span>`;
+  assert.deepEqual(omlxReport(page('1k'), 'x', 'hy4.1-flash', 'm5-ultra'), {
+    id: 'x',
+    mid: 'hy4.1-flash',
+    hw: 'm5-ultra',
+    chip: 'M5 Ultra (64c)',
+    mem: 256,
+    model: 'Hy4.1-flash-Q8-MLX',
+    q: '8bit',
+    tps: 64.1,
+    how: 'Context: Code (Python), Lightning MTP',
+    at: '2026-12-25',
+  });
+  assert.strictEqual(omlxReport(page('8k'), 'x', 'hy4.1-flash', 'm5-ultra'), null);
+  assert.throws(() => omlxReport('<h1>Sign in</h1>', 'x', 'hy4.1-flash', 'm5-ultra'));
+});
+test('llamaperf pages: every report is read, and a session total is not a prompt', async () => {
+  const row = (n: number, features: object) => ({
+      public_id: `${n}0000000-0000-0000-0000-000000000000`,
+      gpu_slug: 'rtx-5090',
+      gpu_count: 1,
+      family_slug: 'qwen4',
+      family_name: 'Qwen4',
+      variant_name: '35B-A3B',
+      variant_name_raw: null,
+      parameter_count_b: '35.00',
+      quant_code: 'Q4_K_M',
+      engine_slug: 'llama-cpp',
+      generation_tps: '100.00',
+      notes: 'A run.',
+      created_at: '$D2026-12-20T00:00:00.000Z',
+      features: { speculative_decoding: false, cpu_offload: false, ...features },
+    }),
+    html = (x: string) => `<script>self.__next_f.push(${JSON.stringify([1, x])})</script>`,
+    list = (records: object[], page: number, total: number) =>
+      html(
+        `{"records":${JSON.stringify(records)},"inserts":[],"total":${total},"page":${page},"pageSize":2}`,
+      ),
+    rows = [
+      row(1, { prompt_tokens: 900 }),
+      row(2, { input_tokens: 22533061 }),
+      row(3, { concurrent_requests: 2 }),
+    ],
+    site = (total: number) => async (url: string) =>
+      url.includes('page=2')
+        ? list(rows.slice(2), 2, total)
+        : url.includes('page=1')
+          ? list(rows.slice(0, 2), 1, total)
+          : html('{"families":[{"id":7,"slug":"qwen4"}]}');
+  const got = await publicReports(new Set(['qwen4']), site(3));
+  assert.deepEqual(
+    got.map((r) => [r.url.at(-36), r.prompt, r.run_kind]),
+    [
+      ['1', 900, 'plain'],
+      ['2', undefined, 'plain'],
+    ],
+  );
+  await expect(publicReports(new Set(['qwen4']), site(4))).rejects.toThrow('Incomplete');
+  await expect(publicReports(new Set(['qwen5']), site(3))).rejects.toThrow('Missing');
 });
 test('up to four machines: real figures come first, and a changed build never passes for the ordinary engine', () => {
   const flash = M('mistral-5-flash'),

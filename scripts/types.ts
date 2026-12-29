@@ -136,7 +136,10 @@ export interface Report {
   hardware_slug: string;
   gpu_count: number;
   quant: string | null;
-  run_kind: string;
+  run_kind: 'plain' | 'offloaded' | 'speculative' | 'unknown';
+  off: boolean;
+  prompt?: number;
+  notes: string;
   generation_tokens_per_second: number;
   reported_on: string;
 }

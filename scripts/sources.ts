@@ -55,6 +55,7 @@ const ODD: [RegExp, string][] = [
 ];
 /** The most cards or computers the site covers. */
 export const MOST = 4;
+const MAX_PROMPT = 16384;
 /** The text speaks of another number of cards than the report states. */
 const otherCount = (text: string, n: number) =>
   [...text.matchAll(/\b([2-9]) ?x (?:NVIDIA |AMD )?(?:RTX|RX|DGX|GB10|Radeon)/gi)].some(
@@ -82,9 +83,19 @@ const atPeak = (t: string, tps: number) =>
     `(up to|peak(ed|s|ing)?|as high as)[^.;]{0,30}?\\b${String(tps).replace('.', '\\.')}\\b|\\b${String(tps).replace('.', '\\.')} ?(tok/s|t/s|tokens per second)?,? (at )?peak`,
     'i',
   ).test(t);
-/** The site files a drafted run as "speculative" even when part of the model sat in ordinary RAM. Only the text says so. */
+/** The words for a model that partly sat in ordinary RAM. */
 const IN_RAM =
   /\b(layers|experts?)\b[^.]{0,30}\b(offload(?:ed)? to|on|in) (the )?(CPU|system RAM|RAM)\b|-cpu-moe|-n?cmoe\b|partial CPU offload|\bCPU[- ](resident )?MoE\b/i;
+/** The site also marks a run as offloaded when only the lookup table or part of the context was outside VRAM. That is how these models are meant to run, so it does not count unless layers or experts were out too. */
+const TABLE_ONLY =
+  /\b(engram|n-?gram|PLE|embedding|table)s?\b|\bper[-_ ]layer|\bKV offload|\bCPU offload tier/i;
+const WEIGHTS =
+  /\bexperts\b|cpu-?moe|\bn?cmoe\b|\bMoE (layers?|cache)\b|\blayers? (on|to|in) (the )?(CPU|RAM)|spills?\b/i;
+const ALL_IN =
+  /whole model (fits|sat|sits)|\bonly the (n-?gram|engram|lookup) table|\bno (experts on (the )?CPU|CPU offload)\b/i;
+const weightsInRam = (off: boolean, text: string) =>
+  !ALL_IN.test(text) &&
+  (IN_RAM.test(text) || (off && (WEIGHTS.test(text) || !TABLE_ONLY.test(text))));
 /** Builds with changes of their own. People have the ordinary engine installed, so these would promise too much. Unsloth's copy of llama.cpp follows it closely; the others are the makers' own repositories, plus the public recipes TensorFold is run with. */
 const CHANGED =
   /moe-cache@|\bfork\b|\bpatched\b|\d+ patches|local commits|rdna-boosts|rocmfpx|modchip|llamampere|\+ ?(open )?PRs?\b|turbo-|\baeon\b|ringside|overlay|paiton|radiance|redshift|tt-plugin|(?<!\bno (?:local )?)\bpatch(?:es|set)?\b|unpublished|unmerged|\bPR tree\b|local branch|custom build|-boosts\b|-dirty\b/i;
@@ -228,12 +239,12 @@ export function loadRuns(
       all.filter((m) => m.since).map((m) => [m.id, m.since]),
     ),
     RX = all.map((m) => ({ m, x: new RegExp(m.match) })),
+    // Both calibration and measurement need all the sources. A missing or
+    // malformed cache must not silently erase that source on the next build.
     read = <T>(f: string): T[] => {
-      try {
-        return rd<T[]>(f);
-      } catch {
-        return [];
-      }
+      const rows = rd<T[]>(f);
+      if (!Array.isArray(rows)) throw new Error('Missing runs in ' + f);
+      return rows;
     },
     left: Record<string, number> = {},
     no = (k: string) => {
@@ -273,6 +284,7 @@ export function loadRuns(
   const mid = (r: RawRun) =>
     r.mid ?? RX.find(({ x }) => x.test(`${r.model} ${r.name ?? ''}`.toLowerCase()))?.m.id ?? '';
   const uploads = read<RawRun>('.cache/runs.json')
+    .filter((r) => !/\bfreetoken\b/i.test(r.ver ?? '') || no('uploads: another engine'))
     .map((r) => counted({ ...r, engine: engineOf(r) }))
     .filter(
       (r) => !OWN[r.engine] || !changed(r, mid(r)) || no(`uploads: a changed build of ${r.engine}`),
@@ -428,25 +440,22 @@ export function loadRuns(
       );
     })
     .filter(isRun);
-  const texts = read<never>('.cache/llamaperf-text.json') as unknown as Record<string, string>,
-    words = (url: string) => (texts[url] ?? '').split('Compare this run')[0];
   // Reports of public posts. They name no author, so reports about one card on one day count as one person.
   const SLUG: Record<string, EngineId> = {
-      vllm: 'vllm',
-      sglang: 'sglang',
-      mlx: 'mlx',
-      omlx: 'mlx',
-      basalt: 'basalt',
-      strata: 'strata',
-    },
-    seenUrl = new Set<string>();
-  const posts = [
-    ...read<Report>('.cache/llamaperf.json'),
-    ...read<Report>('.cache/llamaperf-engines.json'),
-  ]
-    .filter((r) => !seenUrl.has(r.url) && seenUrl.add(r.url))
+    'llama-cpp': 'llama.cpp',
+    ollama: 'llama.cpp',
+    'lm-studio': 'llama.cpp',
+    vllm: 'vllm',
+    sglang: 'sglang',
+    mlx: 'mlx',
+    omlx: 'mlx',
+    basalt: 'basalt',
+    strata: 'strata',
+  };
+  const posts = read<Report>('.cache/llamaperf-public.json')
     .map((r) => {
-      const engine = SLUG[r.engine_slug] ?? 'llama.cpp';
+      const engine = SLUG[r.engine_slug];
+      if (!engine) return no('posts: another engine');
       const f = r.model_family_slug,
         b = r.parameters_b,
         name = r.model,
@@ -462,7 +471,7 @@ export function loadRuns(
               ? b === 35 || /35B/.test(name)
                 ? 'qwen4-35b'
                 : null
-              : f === 'muse'
+              : f === 'muse' || f === 'muse-glimmer-1-5'
                 ? /glimmer/i.test(name)
                   ? 'muse-glimmer-1.5'
                   : null
@@ -483,7 +492,7 @@ export function loadRuns(
       if (engine === 'llama.cpp' && r.engine_slug !== 'llama-cpp' && !gguf(r.quant))
         return no('posts: LM Studio or Ollama without a GGUF file, so perhaps on MLX');
       if (skip.has(r.url)) return no('posts: read and left out');
-      const text = words(r.url),
+      const text = r.notes,
         odd = [...ODD, ...(engine === 'llama.cpp' ? [] : ODD2)].find(([x]) => x.test(text));
       if (odd) return no(`posts: ${odd[1]}`);
       if (otherCount(text, r.gpu_count)) return no('posts: number of cards unclear');
@@ -503,7 +512,8 @@ export function loadRuns(
         q: r.quant,
         tps: r.generation_tokens_per_second,
         spec: r.run_kind === 'speculative' || (engine === 'basalt' && r.run_kind !== 'plain'), // Basalt drafts unless told not to
-        off: r.run_kind === 'offloaded' || IN_RAM.test(text),
+        off: weightsInRam(r.off, text),
+        prompt: r.prompt || 512,
         src: 'posts',
         url: r.url,
         at: r.reported_on,
@@ -541,7 +551,6 @@ export function loadRuns(
       if (otherCount(said, h.n)) return no('open tables: number of cards unclear');
       if (!bitsOf(r.q)) return no('open tables: version not stated');
       if (foreign(engine, r.q)) return no('open tables: a changed build of the engine');
-      if (r.prompt && r.prompt > 16384) return no('open tables: a very long prompt');
       if (engine === 'basalt' && !ids.includes(h.id))
         return no('open tables: Basalt on a card it does not support, so a changed build');
       // One tester lists the speed on code and gives prose in the note. Drafting helps code most, so take the middle.
@@ -574,7 +583,8 @@ export function loadRuns(
     seen = new Map(hand.map((r) => [r.id, r])),
     same = (a: RawRun, b: RawRun) => key(a) === key(b) && Math.abs(a.tps / b.tps - 1) < 0.005;
   for (const r of posts)
-    if ([...seen.values()].some((s) => same(s, r))) no('posts: seen twice');
+    if (r.prompt > MAX_PROMPT) no('posts: a very long prompt');
+    else if ([...seen.values()].some((s) => same(s, r))) no('posts: seen twice');
     else seen.set(r.id, r);
   const runs = [
     ...uploads,
@@ -585,6 +595,7 @@ export function loadRuns(
     ...macs,
     ...tables,
   ].filter((r) => {
+    if (r.prompt > MAX_PROMPT) return no((r.src ?? 'uploads') + ': a very long prompt');
     const s = r.engine === 'llama.cpp' && r.src !== 'hand' && since[mid(r)];
     return !s || r.at >= s || no('older than the llama.cpp build that fixed its speed');
   });

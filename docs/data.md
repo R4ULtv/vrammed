@@ -6,7 +6,7 @@ Everything the site shows comes from the JSON files in `data/`. Some are written
 
 | Command | What it does |
 |---|---|
-| `pnpm run runs` | Downloads speed runs from seven kinds of public source into `.cache/`, about ten minutes, because oMLX has to be read slowly. Add `llamaperf` (or `localmaxxing`, `ggml`, `llmspeed`, `basalt`, `omlx`, `open`) for one source only. `open` reads the tables listed in `scripts/open-data.ts`, each under an open licence. A source that does not answer keeps its saved copy |
+| `pnpm run runs` | Downloads speed runs from seven kinds of public source into `.cache/`, about ten minutes, because oMLX has to be read slowly. Add `llamaperf` (or `localmaxxing`, `ggml`, `llmspeed`, `basalt`, `omlx`, `open`) for one source only. `open` reads the tables listed in `scripts/open-data.ts`, each under an open licence. A source that does not answer keeps its saved copy. llamaperf is read from its public list, since its query server closed on 27 December 2026. oMLX's list shows only the newest ten runs for each model and Mac, so older ones stay in `.cache/`, and the ones `data/measured.json` links to are read from their own pages. On a fresh clone that takes about 15 minutes more |
 | `pnpm run calibrate` | Refits the speed constants, then groups the runs by model, card and engine into `data/measured.json` |
 | `pnpm run scores` | Downloads the Artificial Analysis Intelligence Index into `data/scores.json`. Needs a free API key in `AA_API_KEY` (in PowerShell: `$env:AA_API_KEY = "..."`), from [their site](https://artificialanalysis.ai/api-key-management-redirect). The key is never saved |
 | `pnpm run data` | Reads model sizes from Hugging Face and adds the scores, into `data/models.json` |

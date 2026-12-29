@@ -1,11 +1,12 @@
-// Downloads every public run we can use into .cache/ (kept out of git: some sources state no reuse licence). About two minutes, all sources side by side; the first time about ten, to read each llamaperf report.
-// A source that does not answer keeps the copy already saved. Usage: node scripts/fetch-runs.ts [localmaxxing] [llamaperf] [ggml] [llmspeed] [basalt] [omlx] [open] [summaries] [engines]
+// Downloads every public run we can use into .cache/ (kept out of git: some sources state no reuse licence).
+// A source that does not answer keeps the copy already saved. Usage: node scripts/fetch-runs.ts [localmaxxing] [llamaperf] [ggml] [llmspeed] [basalt] [omlx] [open]
 import fs from 'node:fs';
 
-import type { HardwareFile, ModelsFile } from '../src/lib/types.ts';
+import type { HardwareFile, MeasuredFile, ModelsFile } from '../src/lib/types.ts';
 import { at, message, read, readOr } from './files.ts';
+import { publicReports } from './llamaperf.ts';
+import { omlxReport } from './omlx.ts';
 import { OPEN, open as readTable } from './open-data.ts';
-import { MOST } from './sources.ts';
 import type {
   BasaltRun,
   CurationFile,
@@ -14,7 +15,6 @@ import type {
   OpenRow,
   RawRun,
   Reference,
-  Report,
   TeamRun,
 } from './types.ts';
 
@@ -67,18 +67,6 @@ interface Upload {
   batchSize: number | null;
   verifiedRun: boolean;
 }
-/** What llamaperf's query server answers. */
-interface Answer {
-  isError?: boolean;
-  structuredContent?: Found;
-  content: { text: string }[];
-}
-interface Found {
-  total_matching: number;
-  reports: Report[];
-}
-type Question = { model?: string; engine: string; limit: number; page: number };
-type Ask = (q: Question) => Promise<Found>;
 /** A line of a llama-bench file. */
 interface BenchLine {
   n_gen: number;
@@ -103,7 +91,8 @@ fs.mkdirSync(at('.cache/'), { recursive: true });
 const save = (name: string, rows: unknown[]) => {
   const f = `.cache/${name}.json`,
     old = readOr<unknown[]>(f, []).length;
-  if (rows.length < old * 0.8) throw new Error(`only ${rows.length} rows, ${old} before`);
+  if (!rows.length || rows.length < old * 0.8)
+    throw new Error(`only ${rows.length} rows, ${old} before`);
   fs.writeFileSync(at(f), JSON.stringify(rows));
   return `${old} -> ${rows.length}`;
 };
@@ -190,123 +179,21 @@ async function localmaxxing() {
   return save('runs', [...byId.values()]);
 }
 
-/** llamaperf: speeds people posted in public, mostly on Reddit, as structured reports. Uses the query server it offers to tools, slowly: it answers 429 above roughly one request a second. */
-async function lpAsk(): Promise<Ask> {
-  let id = 0,
-    sid: string | null = null;
-  const rpc = async (method: string, params: object): Promise<Answer> => {
-    const r = await get('https://llamaperf.com/api/mcp/public', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        accept: 'application/json, text/event-stream',
-        ...(sid ? { 'mcp-session-id': sid } : {}),
-      },
-      body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
-    });
-    sid ??= r.headers.get('mcp-session-id');
-    const t = await r.text();
-    return JSON.parse(
-      t.startsWith('{')
-        ? t
-        : t
-            .split('\n')
-            .filter((l) => l.startsWith('data:'))
-            .map((l) => l.slice(5))
-            .join(''),
-    ).result;
-  };
-  const ask: Ask = async (a) => {
-    for (let i = 0; ; i++) {
-      await sleep(2000);
-      try {
-        const r = await rpc('tools/call', { name: 'search_reports', arguments: a });
-        if (r.isError) throw new Error('refused');
-        return r.structuredContent ?? (JSON.parse(r.content[0].text) as Found);
-      } catch (e) {
-        if (i === 3) throw e;
-        await sleep(20000);
-      }
-    }
-  };
-  await rpc('initialize', {
-    protocolVersion: '2025-06-18',
-    capabilities: {},
-    clientInfo: { name: 'benchmark-reader', version: '1.0' },
-  });
-  return ask;
-}
 async function llamaperf() {
-  const ask = await lpAsk(),
-    out = new Map<string, Report>();
-  for (const engine of ['llama-cpp', 'ollama', 'lm-studio'])
-    for (const model of new Set(cur.models.flatMap((m) => m.llamaperf ?? [])))
-      for (let page = 1, total = 1; (page - 1) * 25 < total; page++) {
-        const r = await ask({ model, engine, limit: 25, page });
-        total = r.total_matching;
-        for (const x of r.reports) out.set(x.url, x);
-        if (!r.reports.length) break;
+  const wanted = new Set(cur.models.flatMap((m) => m.llamaperf ?? []));
+  // Muse has separate listings under both the family and the release name.
+  if (wanted.has('muse')) wanted.add('muse-glimmer-1-5');
+  const reports = await publicReports(wanted, async (url) => {
+    for (let attempt = 0; ; attempt++) {
+      await sleep(attempt ? 10000 * attempt : 1000);
+      try {
+        return await (await get(url)).text();
+      } catch (error) {
+        if (attempt === 3) throw error;
       }
-  const said = save('llamaperf', [...out.values()]);
-  return `${said}, ${await summaries([...out.values()])} new summaries; other engines ${await engines(ask)}`;
-}
-/** The same site's reports on the other engines. Few enough to list engine by engine and keep the models we have. */
-async function engines(given?: Ask) {
-  const ask = given ?? (await lpAsk()),
-    out = new Map<string, Report>(),
-    ours = new Set(cur.models.map((m) => m.llamaperf).filter(Boolean));
-  for (const engine of ['vllm', 'sglang', 'mlx', 'omlx', 'basalt', 'strata'])
-    for (let page = 1, total = 1; (page - 1) * 25 < total; page++) {
-      const r = await ask({ engine, limit: 25, page });
-      total = r.total_matching;
-      for (const x of r.reports) if (ours.has(x.model_family_slug)) out.set(x.url, x);
-      if (!r.reports.length) break;
     }
-  const said = save('llamaperf-engines', [...out.values()]);
-  console.log('engines', said);
-  return `${said}, ${await summaries([...out.values()])} new summaries`;
-}
-/** What each report says in words. Only there does it admit to a changed build or to two different cards. Read once per report, then kept. */
-async function summaries(reports: Report[]) {
-  const f = '.cache/llamaperf-text.json',
-    have = readOr<Record<string, string>>(f, {}),
-    todo = reports
-      .filter(
-        (r) =>
-          !have[r.url] &&
-          r.generation_tokens_per_second > 0 &&
-          r.quant &&
-          r.gpu_count <= MOST &&
-          r.run_kind !== 'unknown',
-      )
-      .map((r) => r.url),
-    n = todo.length;
-  let bad = 0;
-  await Promise.all(
-    [0, 1].map(async () => {
-      while (todo.length && bad < 6) {
-        const u = todo.shift()!;
-        try {
-          const t = (await (await get(u)).text())
-            .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/&[a-z#0-9]+;/g, ' ')
-            .replace(/\s+/g, ' ');
-          have[u] = (
-            / Summary (.*?)(?= View source| Download this model| Run it yourself|$)/.exec(t)?.[1] ??
-            t.slice(0, 3000)
-          ).slice(0, 3000);
-          fs.writeFileSync(at(f), JSON.stringify(have));
-        } catch {
-          bad++;
-          todo.push(u);
-          await sleep(15000);
-        }
-        await sleep(1500);
-      }
-    }),
-  );
-  return n - todo.length;
+  });
+  return save('llamaperf-public', reports);
 }
 
 /** The llama.cpp team's own weekly llama-bench runs on two AMD chips: newest build only, 10 repeats each. */
@@ -475,6 +362,28 @@ async function omlx() {
     await sleep(5000);
   }
   if (jobs.length) throw new Error(`${jobs.length} pages missing, last answer: ${last}`);
+  if (!out.size) throw new Error('Empty oMLX list');
+  // The list is a moving window, not a full history. Keep what we read before, and read the runs the site links to from their own pages.
+  for (const row of readOr<OmlxRun[]>('.cache/omlx.json', []))
+    if (!out.has(row.id)) out.set(row.id, row);
+  const linked = read<MeasuredFile>('data/measured.json').rows.flatMap((r) => {
+    const id = /omlx\.ai\/benchmarks\/performance\/(\w+)$/.exec(r.url ?? '')?.[1];
+    return id && !out.has(id) ? [{ id, mid: r.model, hw: r.gpu }] : [];
+  });
+  for (const { id, mid, hw } of linked)
+    for (let attempt = 0; ; attempt++) {
+      await sleep(6000);
+      try {
+        const page = await (await get(`https://omlx.ai/benchmarks/performance/${id}`)).text(),
+          row = omlxReport(page, id, mid, hw);
+        if (row) out.set(id, row);
+        break;
+      } catch (e) {
+        if (message(e) === 'HTTP 404') break; // taken down by whoever sent it
+        if (attempt === 3) throw e;
+        await sleep(65000);
+      }
+    }
   return save('omlx', [...out.values()]);
 }
 
@@ -509,12 +418,6 @@ const all: Record<string, () => Promise<string | number>> = {
     basalt,
     omlx,
     open,
-    ...(only.includes('engines') ? { engines: () => engines() } : {}),
-    ...(only.includes('summaries')
-      ? {
-          summaries: () => summaries(read<Report[]>('.cache/llamaperf.json')),
-        }
-      : {}),
   },
   res = await Promise.allSettled(
     Object.entries(all)

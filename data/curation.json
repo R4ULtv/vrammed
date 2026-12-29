@@ -357,6 +357,7 @@
   },
   {
    "id": "hy4.1-flash",
+   "llamaperf": "hy4-1-flash",
    "name": "Hy4.1-flash",
    "maker": "Tencent",
    "released": "2026-12-24",
@@ -423,6 +424,7 @@
   },
   {
    "id": "mistral-5-flash",
+   "llamaperf": "mistral-5-flash",
    "name": "Mistral 5 Flash (preview)",
    "maker": "Mistral AI",
    "released": "2026-12-17",
