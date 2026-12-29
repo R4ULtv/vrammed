@@ -10,7 +10,7 @@ Everything the site shows comes from the JSON files in `data/`. Some are written
 | `pnpm run calibrate` | Refits the speed constants, then groups the runs by model, card and engine into `data/measured.json` |
 | `pnpm run scores` | Downloads the Artificial Analysis Intelligence Index into `data/scores.json`. Needs a free API key in `AA_API_KEY` (in PowerShell: `$env:AA_API_KEY = "..."`), from [their site](https://artificialanalysis.ai/api-key-management-redirect). The key is never saved |
 | `pnpm run data` | Reads model sizes from Hugging Face and adds the scores, into `data/models.json` |
-| `pnpm run quality` | Reads the tests of compressed files on the [Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) and works out what each compression level costs, into `data/quality-tests.json`. A few seconds. Run it after `pnpm run data`. A new model needs its name there added to `NAMES` in `scripts/quality.ts` |
+| `pnpm run quality` | Reads the tests of compressed files on the [Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) and works out what each compression level costs, into `data/quality-tests.json`. A few seconds. It stops without writing when a level has nothing to compare with. Run it after `pnpm run data`. A new model needs its name there added to `NAMES` in `scripts/quality-results.ts` |
 | `pnpm run prices` | Reads current prices into `data/prices.json`. A price that moved more than 35% is kept as it was and reported; add `--accept` to take it |
 | `pnpm run assets` | Redraws the pictures a link to the site shows, which hold some of these figures. Run it last. `pnpm test` says when they are out of date |
 

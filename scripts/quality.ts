@@ -2,7 +2,6 @@
 // Writes data/quality-tests.json. What we expected before these tests is in data/quality-loss.json, by hand, and still counts.
 import fs from 'node:fs';
 
-import { tier } from '../src/lib/engine.ts';
 import type {
   LossFile,
   LossRow,
@@ -13,45 +12,13 @@ import type {
   Tiers,
 } from '../src/lib/types.ts';
 import { at, read, today } from './files.ts';
+import { comparisons, type Entry } from './quality-results.ts';
 
 const PAGE = 'https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard',
   EPOCH = 'https://epoch.ai/data/edi_scores.csv';
-/** The models listed here, by the name the leaderboard gives them. */
-const NAMES: [RegExp, string][] = [
-  [/^Qwen4-35B-A3B$/, 'qwen4-35b'],
-  [/^DeepSeek-V4\.1-Flash$/, 'deepseek-v4.1-flash'],
-  [/^Muse.Glimmer.1\.5/, 'muse-glimmer-1.5'],
-  [/^Inkling 2 Mini$/, 'inkling-2-mini'],
-  [/^Qwen3\.8-Flash-Next$/, 'qwen3.8-flash-next'],
-  [/^NemoChonk-Nano-95B-A7B$/, 'mistral-5-nano'],
-];
-/** Who made the file: the lab itself, or someone who only compressed it. Fine-tunes, versions changed to refuse less, and files trained again for low bits are other models. */
-const PLAIN =
-  /^(Qwen|deepseek-ai|thinkingmachines|unsloth|nvidia|Mia-AiLab|ISTA-DASLab|Jundot|RadixArk)$/;
 const LEVELS = ['Q4', 'Q3', 'Q2', 'Q1'] as const;
 type Level = (typeof LEVELS)[number];
 
-interface Entry {
-  model: string;
-  org: string;
-  family: string;
-  quant: string;
-  harness: string;
-  reasoning_effort: string;
-  passed?: number;
-  total?: number;
-  tb21_score?: number | null;
-  tb41_score?: number | null;
-}
-/** One file on one benchmark: the log-odds of its pass rate, and how uncertain that is. */
-interface Result {
-  id: string;
-  test: string;
-  file: string;
-  level: Tier;
-  x: number;
-  v: number;
-}
 interface Estimate {
   x: number;
   v: number;
@@ -74,38 +41,10 @@ const [swe, tb21, tb41, edi] = await Promise.all([
 const slope = Number(/^Terminal Bench,.*,([\d.]+)\s*$/m.exec(edi)?.[1]);
 if (!(slope > 0.05 && slope < 0.5)) throw new Error(`Epoch's slope reads ${slope}`);
 
-/** The version of a file. EXL3 ones go by their bits a weight, which some lists give only in the full name. */
-const version = (e: Entry) => /EXL3 [\d.]+ bpw/.exec(e.model)?.[0] ?? e.quant;
-const level = (q: string): Tier => {
-  const bits = /([\d.]+) bpw/.exec(q)?.[1];
-  return bits ? (`Q${Math.round(+bits)}` as Tier) : tier(q);
-};
-const result = (e: Entry, test: string, passed: number, total: number): Result[] => {
-  const id = NAMES.find(([r]) => r.test(e.family))?.[1];
-  if (!id || !PLAIN.test(e.org) || e.reasoning_effort !== 'default' || /1M ctx/.test(e.model))
-    return [];
-  const p = (passed + 0.5) / (total + 1);
-  // What the lab itself serves is the full model, whatever its format
-  const own = /\(API/.test(e.model);
-  return [
-    {
-      id,
-      test,
-      file: version(e),
-      level: own ? 'full' : level(version(e)),
-      x: Math.log(p / (1 - p)),
-      v: 1 / (total * p * (1 - p)),
-    },
-  ];
-};
 const all = [
-  ...swe.flatMap((e) => result(e, `DeepSWE, ${e.harness}`, e.passed!, e.total!)),
-  ...tb21.flatMap((e) =>
-    e.tb21_score == null ? [] : result(e, 'Terminal-Bench 2.1', e.tb21_score * 0.88, 88),
-  ),
-  ...tb41.flatMap((e) =>
-    e.tb41_score == null ? [] : result(e, 'Terminal-Bench 4.1', e.tb41_score / 2, 50),
-  ),
+  ...comparisons('results', swe),
+  ...comparisons('tb21', tb21),
+  ...comparisons('tb41', tb41),
 ];
 /** Two estimates of one thing, the surer one counting more. */
 const blend = (a: Estimate, b: Estimate): Estimate => {
@@ -118,6 +57,8 @@ const mean = (l: Estimate[]): Estimate => ({
 });
 /** Several estimates of one thing, the surer ones counting more. Where they disagree more than chance allows, the answer is less sure. */
 const pool = (l: Estimate[]): Estimate => {
+  if (!l.length)
+    throw new Error('No matching mixture-of-experts comparisons for a compression level');
   const w = l.reduce((s, r) => s + 1 / r.v, 0),
     x = l.reduce((s, r) => s + r.x / r.v, 0) / w,
     chi = l.reduce((s, r) => s + (r.x - x) ** 2 / r.v, 0);
@@ -237,6 +178,23 @@ const file: QualityFile = {
     ]),
   ),
 };
+// JSON.stringify silently turns NaN and Infinity into null. Check the entire
+// snapshot before touching the previous one.
+for (const tiers of [file.moe, ...Object.values(file.models).map((m) => m!.tiers)]) {
+  let prev = 0;
+  for (const q of ['Q8', 'Q6', 'Q5', ...LEVELS] as const) {
+    const [low, mid, high] = tiers[q]!;
+    if (
+      ![low, mid, high].every(Number.isFinite) ||
+      low < 0 ||
+      low > mid ||
+      mid > high ||
+      mid < prev
+    )
+      throw new Error('Invalid quality estimate for ' + q);
+    prev = mid;
+  }
+}
 fs.writeFileSync(at('data/quality-tests.json'), JSON.stringify(file, null, 1));
 console.log(`Read ${all.length} results of ${ids.length} models on ${tests.join('; ')}`);
 const show = (t: Tiers) =>
