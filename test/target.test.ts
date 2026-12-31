@@ -10,7 +10,7 @@ import { OPEN, csv, promptIn } from '../scripts/open-data.ts';
 import { loadRuns } from '../scripts/sources.ts';
 import type { BasaltRun, CurationFile, OmlxRun, RawRun, Report } from '../scripts/types.ts';
 import { BRANDS, ofEngine, ofMachine, ofModel } from '../src/lib/brands.ts';
-import { loss, scoreAt } from '../src/lib/engine.ts';
+import { loss, scoreAt, tier } from '../src/lib/engine.ts';
 import {
   PROOF,
   SCALE,
@@ -710,6 +710,16 @@ test('version labels are read correctly', () => {
     assert.strictEqual(tierOf(q), tier, q);
   }
   assert.strictEqual(bitsOf('custom'), null);
+  // What a Mac file loses is read from its name too.
+  for (const [q, t] of [
+    ['8-bit', 'Q8'],
+    ['4-bit', 'Q4'],
+    ['3-bit', 'Q3'],
+    ['2.5-bit', 'Q2'],
+    ['3.07bpw', 'Q3'],
+    ['oQ2.5e', 'Q2'],
+  ] as const)
+    assert.strictEqual(tier(q), t, q);
 });
 test('estimates stay close to runs of people they never saw', () => {
   const typical = (k: string) => need(measured.error[k], k).typical;

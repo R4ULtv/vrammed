@@ -17,7 +17,7 @@ export const tier = (q: string): Tier =>
       ? 'Q8'
       : /NVFP4|INT4|MXFP4/.test(q)
         ? 'Q4'
-        : `Q${/Q(\d)/.exec(q)?.[1] ?? '4'}`;
+        : `Q${(/^(\d)(?:\.\d+)?-?(?:bit|bpw)/.exec(q) ?? /Q(\d)/.exec(q))?.[1] ?? '4'}`;
 
 /** Which part of a model sits where: the shares of the experts and of the rest that left the GPU, and the share of those experts on the SSD. */
 export interface Split {
