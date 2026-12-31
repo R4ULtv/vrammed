@@ -1,6 +1,6 @@
 {
  "page": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "slope": 0.162,
  "moe": {
   "Q8": [
@@ -34,9 +34,9 @@
    "measured"
   ],
   "Q2": [
-   0.2,
-   1.7,
-   3.2,
+   0.3,
+   1.8,
+   3.3,
    "measured"
   ],
   "Q1": [
@@ -47,74 +47,10 @@
   ]
  },
  "models": {
-  "qwen4-35b": {
-   "files": [
-    "Q8_0",
-    "UD-Q4_K_XL",
-    "UD-Q2_K_XL",
-    "UD-IQ1_S",
-    "IQ3_S",
-    "IQ3_XXS",
-    "Q2_K_XL",
-    "IQ2_S",
-    "Q4_K_S",
-    "Q3_K_XL",
-    "Q3_K",
-    "Q3_K_XXS",
-    "EXL3 4.04 bpw",
-    "NVFP4",
-    "EXL3 2.61 bpw",
-    "IQ2_XS"
-   ],
-   "tiers": {
-    "Q8": [
-     0,
-     0,
-     0.5,
-     "measured"
-    ],
-    "Q6": [
-     0,
-     0.2,
-     1,
-     "measured"
-    ],
-    "Q5": [
-     0,
-     0.2,
-     1.2,
-     "measured"
-    ],
-    "Q4": [
-     0,
-     0.2,
-     1.2,
-     "tested"
-    ],
-    "Q3": [
-     0,
-     1.1,
-     2.2,
-     "tested"
-    ],
-    "Q2": [
-     0.4,
-     1.5,
-     2.6,
-     "tested"
-    ],
-    "Q1": [
-     3.3,
-     5.5,
-     7.8,
-     "tested"
-    ]
-   }
-  },
   "inkling-2-mini": {
    "files": [
-    "UD-Q8_K_XL",
     "UD-Q4_K_XL",
+    "UD-Q8_K_XL",
     "UD-Q2_K_XL",
     "UD-IQ1_S"
    ],
@@ -201,8 +137,8 @@
      "measured"
     ],
     "Q2": [
-     0.3,
-     1.6,
+     0.4,
+     1.7,
      2.9,
      "tested"
     ],
@@ -214,15 +150,79 @@
     ]
    }
   },
+  "qwen4-35b": {
+   "files": [
+    "NVFP4",
+    "Q8_0",
+    "UD-Q4_K_XL",
+    "UD-Q2_K_XL",
+    "UD-IQ1_S",
+    "IQ3_S",
+    "IQ3_XXS",
+    "Q2_K_XL",
+    "IQ2_S",
+    "Q4_K_S",
+    "Q3_K_XL",
+    "Q3_K",
+    "Q3_K_XXS",
+    "EXL3 4.04 bpw",
+    "EXL3 2.61 bpw",
+    "IQ2_XS"
+   ],
+   "tiers": {
+    "Q8": [
+     0,
+     0,
+     0.5,
+     "measured"
+    ],
+    "Q6": [
+     0,
+     0.2,
+     1,
+     "measured"
+    ],
+    "Q5": [
+     0,
+     0.2,
+     1.2,
+     "measured"
+    ],
+    "Q4": [
+     0,
+     0.2,
+     1.2,
+     "tested"
+    ],
+    "Q3": [
+     0,
+     1.1,
+     2.2,
+     "tested"
+    ],
+    "Q2": [
+     0.4,
+     1.5,
+     2.7,
+     "tested"
+    ],
+    "Q1": [
+     3.3,
+     5.5,
+     7.8,
+     "tested"
+    ]
+   }
+  },
   "muse-glimmer-1.5": {
    "files": [
-    "Q8_0",
     "UD-Q5_K_M",
+    "IQ2_XS",
+    "Q8_0",
     "IQ3_XXS",
     "IQ2_S",
-    "IQ2_XS",
-    "UD-Q5_K_XL",
     "IQ3_S",
+    "UD-Q5_K_XL",
     "NVFP4",
     "UD-Q4_K_XL"
    ],
@@ -258,9 +258,9 @@
      "tested"
     ],
     "Q2": [
-     1.4,
-     3,
-     4.6,
+     1.3,
+     2.9,
+     4.5,
      "tested"
     ],
     "Q1": [
@@ -275,10 +275,11 @@
    "files": [
     "UD-Q4_K_XL",
     "UD-Q8_K_XL",
-    "GSQ-RCO IQ3_S",
     "GSQ-RCO IQ2_XXS",
+    "GSQ-RCO IQ3_S",
     "GSQ-RCO IQ3_XXS",
-    "GSQ-RCO IQ2_S"
+    "GSQ-RCO IQ2_S",
+    "GSQ-RCO IQ2_XS"
    ],
    "tiers": {
     "Q8": [
@@ -312,9 +313,9 @@
      "tested"
     ],
     "Q2": [
-     0.4,
-     1.8,
-     3.1,
+     0.6,
+     1.9,
+     3.2,
      "tested"
     ],
     "Q1": [

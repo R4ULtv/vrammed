@@ -29,8 +29,14 @@ const get = async (url: string) => {
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return r;
 };
-const rows = async (file: string) =>
-  ((await (await get(`${PAGE}/resolve/main/${file}.json`)).json()) as { rows: Entry[] }).rows;
+/** The charts leave out files that tie with a smaller one, or ran at less effort. Those are still good tests, and often the full version the others are compared with. What the board took back ("removed") stays out. */
+const rows = async (file: string) => {
+  const d = (await (await get(`${PAGE}/resolve/main/${file}.json`)).json()) as {
+    rows: Entry[];
+    hidden_rows?: (Entry & { hidden_level: string })[];
+  };
+  return [...d.rows, ...(d.hidden_rows ?? []).filter((r) => r.hidden_level === 'filter')];
+};
 const [swe, tb21, tb41, edi] = await Promise.all([
   rows('results'),
   rows('tb21'),

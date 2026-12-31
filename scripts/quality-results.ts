@@ -10,10 +10,11 @@ const NAMES: [RegExp, string][] = [
   [/^Inkling 2 Mini$/, 'inkling-2-mini'],
   [/^Qwen3\.8-Flash-Next$/, 'qwen3.8-flash-next'],
   [/^NemoChonk-Nano-95B-A7B$/, 'mistral-5-nano'],
+  [/^Nanbeige4\.3-3B$/, 'nanbeige4.3-3b'],
 ];
 /** Who made the file: the lab itself, or someone who only compressed it. Fine-tunes, versions changed to refuse less, and files trained again for low bits are other models. */
 const PLAIN =
-  /^(Qwen|deepseek-ai|thinkingmachines|unsloth|nvidia|Mia-AiLab|ISTA-DASLab|Jundot|RadixArk)$/;
+  /^(Qwen|deepseek-ai|thinkingmachines|unsloth|nvidia|Mia-AiLab|ISTA-DASLab|Jundot|RadixArk|Nanbeige)$/;
 export interface Entry {
   model: string;
   org: string;
