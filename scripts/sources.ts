@@ -528,6 +528,7 @@ export function loadRuns(
       if (!m) return null;
       if (OTHER.test(`${r.model} ${r.q}`))
         return no('open tables: another size or a changed network');
+      if (skip.has(r.url)) return no('open tables: read and left out');
       const engine = NAMED.find(([x]) => x.test(r.engine))?.[1],
         said = plainly(`${r.engine} ${r.note}`, m.id),
         odd = [
@@ -564,7 +565,7 @@ export function loadRuns(
         q: r.q,
         tps: prose ? (r.tps + +prose) / 2 : r.tps,
         prompt: r.prompt || 512,
-        spec: r.spec ?? ALWAYS.includes(engine),
+        spec: r.spec ?? (ALWAYS.includes(engine) || /\+ ?(DSpark|DFlash|MTP)\b/i.test(r.engine)),
         maker: MAKERS[r.user],
         off:
           !!r.off ||
