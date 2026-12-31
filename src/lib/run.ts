@@ -557,7 +557,11 @@ export function runner({
     for (const r of [...M.rows, ...E.bench])
       if (mine(r)) most.set(same(r), Math.max(r.n ?? 1, most.get(same(r)) ?? 0));
     for (const r of M.rows)
-      if (mine(r) && r.n === most.get(same(r)))
+      if (mine(r) && r.n === most.get(same(r))) {
+        const pack =
+          r.engine === 'basalt'
+            ? E.packs[x.id]?.find((p) => tierOf(p.tier ?? p.q, p.bits) === r.tier)
+            : undefined;
         out.push({
           cards: r.n,
           e: r.engine,
@@ -569,15 +573,25 @@ export function runner({
           url: r.url,
           basis: 'measured',
           q: {
-            q:
-              (r.engine === 'basalt' &&
-                E.packs[x.id]?.find((p) => tierOf(p.tier ?? p.q, p.bits) === r.tier)?.q) ||
-              r.tier,
+            q: pack?.q ?? r.tier,
           },
           ...like(bitsOf(r.tier)),
+          ...(pack?.gb ? { gb: pack.gb } : {}),
         });
+      }
+    // A maker's own figure gives way where someone else ran the same setup on as many cards
+    const beaten = (b: Bench) =>
+      M.rows.some(
+        (r) =>
+          mine(r) &&
+          r.people > 0 &&
+          r.engine === b.engine &&
+          r.draft === (b.draft ?? true) &&
+          r.tier === (b.tier ?? 'Q4') &&
+          r.n === (b.n ?? 1),
+      );
     for (const b of E.bench)
-      if (mine(b) && (b.n ?? 1) === most.get(same(b)))
+      if (mine(b) && (b.n ?? 1) === most.get(same(b)) && !beaten(b))
         out.push({
           cards: b.n ?? 1,
           e: b.engine,

@@ -550,6 +550,17 @@ test('models with a part in RAM come only from real runs on that same card', () 
     assert.ok(need(R.spilled(deep, own(id, { ram: 256 }), T())).ram > 90, id);
   }
 });
+test("with a part in RAM, people's runs replace the maker's own figure, at the size of the maker's file", () => {
+  const x = M('mistral-5-nano'),
+    row = measured.rows.find(
+      (r) => r.spill && r.model === x.id && r.gpu === 'rtx-5090' && r.engine === 'basalt',
+    )!,
+    o = need(R.spilled(x, own('rtx-5090', { ram: 64 }), { ...ANY, eng: 'basalt' }));
+  assert.ok(row.people > 0);
+  assert.strictEqual(o.basis, 'measured');
+  assert.strictEqual(o.tps, row.tps);
+  assert.strictEqual(o.v.gb, engines.packs[x.id]![0].gb);
+});
 test('a harder target never finds more, and a second card never finds less', () => {
   for (const m of COMMON)
     for (const [k, v] of [
