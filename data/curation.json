@@ -466,7 +466,7 @@
    "updated": "2026-12-14",
    "gguf": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
    "aa": "DeepSeek V4.1 Flash 1214 (Max)",
-   "epoch": "DeepSeek V4.1 Flash 1017",
+   "epoch": "DeepSeek V4.1 Flash 1214",
    "best": "Top score here",
    "why": "The smartest model here, and it runs on one or two DGX Sparks. A quarter of it is a lookup table that stays on the SSD.",
    "quants": [
@@ -482,7 +482,7 @@
     "UD-Q4_K_XL"
    ],
    "vllm": {
-    "Release": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    "Release": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
    },
    "match": "deepseek-v4\\.1-flash",
    "mlx": {
@@ -500,14 +500,13 @@
    "supersededBy": "deepseek-v4.1-flash",
    "gguf": "Xylolabs/GLM-5.4-GGUF",
    "aa": "GLM-5.4 (Max)",
-   "epoch": null,
+   "epoch": "GLM-5.4",
    "best": "The largest here",
    "why": "Runs 28 of its 78 layers twice per token. Even heavily compressed it takes two RTX PRO 6000 cards, a Mac with 256 GB, or one fast card and about 256 GB of RAM. Text only in llama.cpp.",
    "quants": [
     "Q4_K_M",
     "IQ3_S",
     "IQ2_M",
-    "IQ2_S",
     "IQ1_M"
    ],
    "nativeQuant": [

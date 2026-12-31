@@ -394,7 +394,7 @@
     "url": "https://artificialanalysis.ai/models/inkling-2-mini",
     "other": []
    },
-   "epoch": 150.95,
+   "epoch": 150.88,
    "quants": [
     {
      "q": "UD-Q8_K_XL",
@@ -529,7 +529,7 @@
     "version": "5.0",
     "older": true
    },
-   "epoch": 150.76,
+   "epoch": 150.66,
    "quants": [
     {
      "q": "Q8_0",
@@ -699,7 +699,7 @@
     "url": "https://artificialanalysis.ai/models/muse-glimmer-1-5",
     "other": []
    },
-   "epoch": 156.82,
+   "epoch": 156.39,
    "quants": [
     {
      "q": "Q8_0",
@@ -955,7 +955,7 @@
      }
     ]
    },
-   "epoch": 150.87,
+   "epoch": 150.69,
    "quants": [
     {
      "q": "Q8_0",
@@ -1116,7 +1116,7 @@
     "url": "https://artificialanalysis.ai/models/mistral-5-0-nano",
     "other": []
    },
-   "epoch": 157.41,
+   "epoch": 156.97,
    "quants": [
     {
      "q": "UD-Q8_K_XL",
@@ -1476,6 +1476,7 @@
   },
   {
    "id": "hy4.1-flash",
+   "llamaperf": "hy4-1-flash",
    "name": "Hy4.1-flash",
    "maker": "Tencent",
    "released": "2026-12-24",
@@ -1635,7 +1636,7 @@
     "url": "https://artificialanalysis.ai/models/glm-5-3-flash",
     "other": []
    },
-   "epoch": 153.44,
+   "epoch": 153.43,
    "quants": [
     {
      "q": "UD-Q4_K_XL",
@@ -1757,6 +1758,7 @@
   },
   {
    "id": "mistral-5-flash",
+   "llamaperf": "mistral-5-flash",
    "name": "Mistral 5 Flash (preview)",
    "maker": "Mistral AI",
    "released": "2026-12-17",
@@ -1780,7 +1782,7 @@
     "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
     "other": []
    },
-   "epoch": 160.12,
+   "epoch": 160.05,
    "quants": [
     {
      "q": "MXFP4_MOE",
@@ -1892,7 +1894,7 @@
      }
     ]
    },
-   "epoch": 158.75,
+   "epoch": 160.33,
    "quants": [
     {
      "q": "UD-Q4_K_XL",
@@ -1961,7 +1963,7 @@
    "vllm": [
     {
      "q": "Release",
-     "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
      "gb": 510.297,
      "exps": 298.078,
      "cpuOnly": 202.758,
@@ -2033,7 +2035,7 @@
      }
     ]
    },
-   "epoch": null,
+   "epoch": 157.48,
    "quants": [
     {
      "q": "Q4_K_M",
@@ -2061,15 +2063,6 @@
      "cpuOnly": 0.535,
      "readOther": 20.218,
      "readExps": 10.978
-    },
-    {
-     "q": "IQ2_S",
-     "gb": 232.866,
-     "bits": 2.506,
-     "exps": 217.055,
-     "cpuOnly": 0.535,
-     "readOther": 20.218,
-     "readExps": 9.391
     },
     {
      "q": "IQ1_M",
