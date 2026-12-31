@@ -776,6 +776,14 @@
    "needs": "The weights. With 2.74 trillion parameters, it is far too big for a graphics card."
   },
   {
+   "id": "xing4.1-flash",
+   "name": "Xing4.1-Flash",
+   "maker": "China Telecom",
+   "aa": "Xing4.1-flash",
+   "url": "https://huggingface.co/XingChen-AGI/Xing4.1-Flash",
+   "needs": "An engine that opens it as released, and a first run there: support for Basalt, oMLX and SGLang is written but not merged, and vLLM needs an add-on. It has 285B parameters, 17B of them read for each token."
+  },
+  {
    "id": "dory-2.0-4b",
    "name": "Nemotron-Labs Dory 2.0 4B",
    "maker": "NVIDIA",

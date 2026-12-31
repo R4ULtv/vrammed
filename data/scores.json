@@ -132,6 +132,13 @@
     }
    ]
   },
+  "xing4.1-flash": {
+   "name": "Xing4.1-flash",
+   "slug": "xing4-1-flash",
+   "released": "2026-12-30",
+   "index": 33,
+   "other": []
+  },
   "ernie-5.5-flash": {
    "name": "ERNIE 5.5 Flash Preview",
    "slug": "ernie-5-5-flash",

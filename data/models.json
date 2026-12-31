@@ -53,6 +53,20 @@
    }
   },
   {
+   "id": "xing4.1-flash",
+   "name": "Xing4.1-Flash",
+   "maker": "China Telecom",
+   "url": "https://huggingface.co/XingChen-AGI/Xing4.1-Flash",
+   "needs": "An engine that opens it as released, and a first run there: support for Basalt, oMLX and SGLang is written but not merged, and vLLM needs an add-on. It has 285B parameters, 17B of them read for each token.",
+   "score": {
+    "value": 33,
+    "version": "5.1.1",
+    "name": "Xing4.1-flash",
+    "url": "https://artificialanalysis.ai/models/xing4-1-flash",
+    "other": []
+   }
+  },
+  {
    "id": "dory-2.0-4b",
    "name": "Nemotron-Labs Dory 2.0 4B",
    "maker": "NVIDIA",

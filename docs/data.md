@@ -51,4 +51,4 @@ These credits have to stay on "How it works", which the README links to. The MIT
 
 Speeds on gpubattle.com, computingforgeeks.com and aliteq.com are left out on purpose, because their rules bar AI tools from reading them.
 
-**Logos** are trademarks of their owners and are here only to name the products. The files come from svgl, LobeHub Icons (MIT), Simple Icons (CC0), thinkingmachines.ai, the Hugging Face page of Nanbeige, the GitHub page of OpenBMB and each engine's own repository.
+**Logos** are trademarks of their owners and are here only to name the products. The files come from svgl, LobeHub Icons (MIT), Simple Icons (CC0), thinkingmachines.ai, the Hugging Face pages of Nanbeige and XingChen-AGI, the GitHub page of OpenBMB and each engine's own repository.

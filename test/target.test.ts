@@ -882,6 +882,7 @@ test('models that are not ready yet stay out of the list, and say what they wait
     [
       ['kimi-k3.2-flash', true],
       ['minimax-m4', true],
+      ['xing4.1-flash', true],
       ['dory-2.0-4b', false],
     ],
   );
