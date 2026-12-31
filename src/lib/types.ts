@@ -74,6 +74,8 @@ export interface Model extends Network {
   best: string;
   why: string;
   gguf: string;
+  /** Where to find the changed llama.cpp its GGUF files need, as the official one does not open them yet. */
+  fork?: string;
   omlx?: string;
   llamaperf?: string;
   ggml?: string;

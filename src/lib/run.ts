@@ -286,7 +286,9 @@ export function runner({
           ? x.vllm
           : e === 'mlx'
             ? x.mlx
-            : x.quants;
+            : x.fork
+              ? [] // the ordinary llama.cpp and Strata do not open its files yet
+              : x.quants;
   const nearest = (x: Model, b: number): Quant =>
     x.quants.reduce((a, v) => (Math.abs(v.bits - b) < Math.abs(a.bits - b) ? v : a));
   /** Every engine's test machines are on our list. */

@@ -10,7 +10,7 @@
   import Segmented from './Segmented.svelte';
 
   interface Props {
-    x: Pick<Model, 'id' | 'name' | 'ctx' | 'kvTok' | 'kvFixed'> & { quants: Version[] };
+    x: Pick<Model, 'id' | 'name' | 'ctx' | 'kvTok' | 'kvFixed' | 'fork'> & { quants: Version[] };
     /** The version shown first. */
     start: string;
     /** The VRAM sizes sold, for each kind of file. */
@@ -58,7 +58,7 @@
   const FILES: Group<string>[] = $derived(
     [
       [
-        'Files for llama.cpp and Strata',
+        x.fork ? 'Files for a changed llama.cpp' : 'Files for llama.cpp and Strata',
         x.quants.map((q) => [`file ${q.q}`, `${q.q}, ${q.gb.toFixed(q.gb < 10 ? 1 : 0)} GB`]),
       ],
       [
@@ -106,7 +106,7 @@
   <Lengths {rows} label={`VRAM for ${x.name} at each context length`} />
   <p class="soft">
     <Proof kind="calculated" />&ensp;{HINT[bits]}{' '}{#if flag}
-      Start {basalt ? 'Basalt' : 'llama.cpp'} with
+      Start {basalt ? 'Basalt' : x.fork ? 'the changed llama.cpp' : 'llama.cpp'} with
       <code class="rounded-sm bg-muted px-1 py-0.5 text-xs whitespace-nowrap text-foreground">
         {flag}
       </code>.

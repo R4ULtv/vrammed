@@ -260,6 +260,11 @@ export async function layout(repo: string, paths: string[]): Promise<Layout> {
     kvTok = 3377;
     kvFixed = 0.005;
   }
+  // ERNIE 5.5 keeps most layers' context at 1/128 of its length, which the header does not say plainly. Basalt documents 8.7 KB per token in 16-bit.
+  if (arch === 'ernie5_5') {
+    kvTok = 8909;
+    kvFixed = 0.007;
+  }
   // GLM-5.4 keeps one compressed context per pass, and works the values out from it. The second pass of its repeated layers has its own,
   // next to a small window, but reuses the index of the first. Only the layers marked in the header keep index keys.
   if (arch === 'glm-loop') {

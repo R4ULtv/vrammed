@@ -141,4 +141,4 @@ export function loss(
 export const kept = (points: number, slope: number) => 2 / (1 + Math.exp(slope * points));
 /** The index (0 to 100) after losing those points: every task gets harder by the same amount, so a low score loses a larger share. */
 export const scoreAt = (score: number, points: number, slope: number) =>
-  100 / (1 + (Math.exp(slope * points) * (100 - score)) / score);
+  points ? 100 / (1 + (Math.exp(slope * points) * (100 - score)) / score) : score;

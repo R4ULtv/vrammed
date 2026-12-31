@@ -1,21 +1,7 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-31",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Models that a better one has replaced are listed at the end. Re-uploads, merges and uncensored variants are left out.",
  "waiting": [
-  {
-   "id": "ling-3.3-flash",
-   "name": "Ling 3.3 Flash",
-   "maker": "InclusionAI",
-   "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash",
-   "needs": "Support in the official llama.cpp: for now it takes a changed build. At 4-bit it takes ~340 GB.",
-   "score": {
-    "value": 41,
-    "version": "5.1.1",
-    "name": "Ling 3.3 Flash",
-    "url": "https://artificialanalysis.ai/models/ling-3-3-flash",
-    "other": []
-   }
-  },
   {
    "id": "kimi-k3.2-flash",
    "name": "Kimi K3.2 Flash",
@@ -1610,6 +1596,125 @@
    ]
   },
   {
+   "id": "ernie-5.5-flash",
+   "name": "ERNIE 5.5 Flash (preview)",
+   "maker": "Baidu",
+   "released": "2026-11-23",
+   "supersededBy": "mistral-5-nano",
+   "fork": "https://github.com/ggml-org/llama.cpp/pull/33875",
+   "best": "Big, with very cheap long context",
+   "why": "Compresses its context so much that a million tokens take about 5 GB. People run it on a single RTX 50 card with most of it in RAM, on Macs and on two DGX Sparks. The official llama.cpp cannot open it yet.",
+   "nativeQuant": [
+    "MXFP4"
+   ],
+   "omlx": "ERNIE-5.5-Flash",
+   "gguf": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+   "params": 279591615959,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 43,
+   "kvTok": 8909,
+   "kvFixed": 0.007,
+   "score": {
+    "value": 29,
+    "version": "5.1.1",
+    "name": "ERNIE 5.5 Flash Preview",
+    "url": "https://artificialanalysis.ai/models/ernie-5-5-flash",
+    "other": []
+   },
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q3_K_M",
+     "gb": 138.506,
+     "bits": 3.963,
+     "exps": 128.245,
+     "cpuOnly": 0.876,
+     "readOther": 9.377,
+     "readExps": 2.505
+    },
+    {
+     "q": "IQ3_XXS",
+     "gb": 127.232,
+     "bits": 3.64,
+     "exps": 116.971,
+     "cpuOnly": 0.876,
+     "readOther": 9.377,
+     "readExps": 2.285
+    },
+    {
+     "q": "Q2_K",
+     "gb": 108.207,
+     "bits": 3.096,
+     "exps": 97.945,
+     "cpuOnly": 0.876,
+     "readOther": 9.377,
+     "readExps": 1.913
+    },
+    {
+     "q": "IQ2_XXS",
+     "gb": 82.84,
+     "bits": 2.37,
+     "exps": 72.578,
+     "cpuOnly": 0.876,
+     "readOther": 9.377,
+     "readExps": 1.418
+    },
+    {
+     "q": "IQ1_M",
+     "gb": 72.975,
+     "bits": 2.088,
+     "exps": 62.713,
+     "cpuOnly": 0.876,
+     "readOther": 9.377,
+     "readExps": 1.225
+    }
+   ],
+   "vllm": [
+    {
+     "q": "MXFP4",
+     "repo": "baidu/ERNIE-5.5-Flash-Preview",
+     "gb": 165.901,
+     "exps": 153.62,
+     "cpuOnly": 0,
+     "readOther": 11.232,
+     "readExps": 3
+    }
+   ],
+   "mlx": [
+    {
+     "q": "oQ6e",
+     "repo": "mrtoots/ERNIE-5.5-Flash-Preview-mlx-6Bit-oQ6e",
+     "gb": 231.255,
+     "bits": 6.617,
+     "exps": 214.136,
+     "cpuOnly": 0,
+     "readOther": 15.657,
+     "readExps": 4.182
+    },
+    {
+     "q": "4-bit",
+     "repo": "teejer/ERNIE-5.5-Flash-Preview-MLX-mixed-4-8",
+     "gb": 175.87,
+     "bits": 5.032,
+     "exps": 162.851,
+     "cpuOnly": 0,
+     "readOther": 11.907,
+     "readExps": 3.181
+    },
+    {
+     "q": "oQ2h",
+     "repo": "Jundot/ERNIE-5.5-Flash-Preview-oQ2h-mtp",
+     "gb": 107.007,
+     "bits": 3.062,
+     "exps": 99.086,
+     "cpuOnly": 0,
+     "readOther": 7.245,
+     "readExps": 1.935
+    }
+   ]
+  },
+  {
    "id": "glm-5.3-flash",
    "llamaperf": "glm-5-3",
    "name": "GLM-5.3-Flash",
@@ -1757,6 +1862,149 @@
    ]
   },
   {
+   "id": "inkling-2-small",
+   "name": "Inkling 2 Small",
+   "maker": "Thinking Machines",
+   "released": "2026-11-05",
+   "supersededBy": "mistral-5-nano",
+   "best": "For a big Mac or two Sparks",
+   "why": "Small only next to its larger siblings: it has 594B parameters and reads 17B of them for each token. It takes two DGX Sparks or a Mac with at least 256 GB, and smaller models now score higher.",
+   "omlx": "Inkling-2-Small",
+   "gguf": "unsloth/Inkling-2-Small-GGUF",
+   "params": 593722979328,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 48,
+   "kvTok": 32768,
+   "kvFixed": 0.168,
+   "score": {
+    "value": 28,
+    "version": "5.1.1",
+    "name": "Inkling 2 Small",
+    "url": "https://artificialanalysis.ai/models/inkling-2-small",
+    "other": []
+   },
+   "epoch": 158.35,
+   "quants": [
+    {
+     "q": "UD-Q4_K_XL",
+     "gb": 354.15,
+     "bits": 4.772,
+     "exps": 346.788,
+     "cpuOnly": 0.984,
+     "readOther": 6.365,
+     "readExps": 7.225
+    },
+    {
+     "q": "UD-Q3_K_XL",
+     "gb": 285.129,
+     "bits": 3.842,
+     "exps": 277.991,
+     "cpuOnly": 0.984,
+     "readOther": 6.141,
+     "readExps": 5.791
+    },
+    {
+     "q": "UD-IQ3_XXS",
+     "gb": 225.986,
+     "bits": 3.045,
+     "exps": 219.896,
+     "cpuOnly": 0.76,
+     "readOther": 5.318,
+     "readExps": 4.581
+    },
+    {
+     "q": "UD-Q2_K_XL",
+     "gb": 204.969,
+     "bits": 2.762,
+     "exps": 199.002,
+     "cpuOnly": 0.637,
+     "readOther": 5.318,
+     "readExps": 4.146
+    },
+    {
+     "q": "UD-IQ2_XXS",
+     "gb": 190.584,
+     "bits": 2.568,
+     "exps": 184.733,
+     "cpuOnly": 0.521,
+     "readOther": 5.318,
+     "readExps": 3.849
+    },
+    {
+     "q": "UD-IQ1_M",
+     "gb": 178.545,
+     "bits": 2.406,
+     "exps": 172.693,
+     "cpuOnly": 0.521,
+     "readOther": 5.318,
+     "readExps": 3.598
+    },
+    {
+     "q": "UD-IQ1_S",
+     "gb": 171.729,
+     "bits": 2.314,
+     "exps": 165.877,
+     "cpuOnly": 0.521,
+     "readOther": 5.318,
+     "readExps": 3.456
+    }
+   ],
+   "vllm": [
+    {
+     "q": "NVFP4",
+     "repo": "thinkingmachines/Inkling-2-Small",
+     "gb": 393.48,
+     "exps": 385.314,
+     "cpuOnly": 0,
+     "readOther": 7.073,
+     "readExps": 8.027
+    }
+   ],
+   "mlx": [
+    {
+     "q": "oQ6",
+     "repo": "mlx-community/Inkling-2-Small-oQ6",
+     "gb": 365.944,
+     "bits": 4.931,
+     "exps": 358.349,
+     "cpuOnly": 0,
+     "readOther": 6.578,
+     "readExps": 7.466
+    },
+    {
+     "q": "oQ4e",
+     "repo": "mlx-community/Inkling-2-Small-oQ4e",
+     "gb": 341.483,
+     "bits": 4.601,
+     "exps": 334.396,
+     "cpuOnly": 0,
+     "readOther": 6.138,
+     "readExps": 6.967
+    },
+    {
+     "q": "3.07bpw",
+     "repo": "Hygaard/Inkling-2-Small-oQe-3.07bpw-MLX",
+     "gb": 228.859,
+     "bits": 3.084,
+     "exps": 224.11,
+     "cpuOnly": 0,
+     "readOther": 4.114,
+     "readExps": 4.669
+    },
+    {
+     "q": "oQ2e",
+     "repo": "Hygaard/Inkling-2-Small-oQ2e",
+     "gb": 194.716,
+     "bits": 2.624,
+     "exps": 190.675,
+     "cpuOnly": 0,
+     "readOther": 3.5,
+     "readExps": 3.972
+    }
+   ]
+  },
+  {
    "id": "mistral-5-flash",
    "llamaperf": "mistral-5-flash",
    "name": "Mistral 5 Flash (preview)",
@@ -1861,8 +2109,8 @@
    "maker": "DeepSeek",
    "released": "2026-09-10",
    "updated": "2026-12-14",
-   "best": "Top score here",
-   "why": "The smartest model here, and it runs on one or two DGX Sparks. A quarter of it is a lookup table that stays on the SSD.",
+   "best": "Near the top, and fast",
+   "why": "One point behind Ling 3.3 Flash, and faster on the same machines. It runs on one or two DGX Sparks. A quarter of it is a lookup table that stays on the SSD.",
    "nativeQuant": [
     "UD-Q4_K_XL"
    ],
@@ -2001,6 +2249,151 @@
      "cpuOnly": 122.884,
      "readOther": 5.408,
      "readExps": 2.883
+    }
+   ]
+  },
+  {
+   "id": "ling-3.3-flash",
+   "name": "Ling 3.3 Flash",
+   "maker": "InclusionAI",
+   "released": "2026-12-25",
+   "fork": "https://github.com/XylolabsInc/llama.cpp/tree/ling-3.3",
+   "best": "Top score here",
+   "why": "The highest score here. It has 564B parameters and reads 25B of them for each token, so it takes two DGX Sparks or a Mac with at least 256 GB. The official llama.cpp cannot open it yet.",
+   "nativeQuant": [
+    "FP8"
+   ],
+   "omlx": "Ling-3.3",
+   "gguf": "Xylolabs/Ling-3.3-flash-GGUF",
+   "params": 564013730368,
+   "ctx": 1048576,
+   "moe": true,
+   "layers": 72,
+   "kvTok": 14976,
+   "kvFixed": 0,
+   "score": {
+    "value": 41,
+    "version": "5.1.1",
+    "name": "Ling 3.3 Flash",
+    "url": "https://artificialanalysis.ai/models/ling-3-3-flash",
+    "other": []
+   },
+   "epoch": null,
+   "quants": [
+    {
+     "q": "Q5_K_M",
+     "gb": 406.02,
+     "bits": 5.759,
+     "exps": 387.889,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 6.061
+    },
+    {
+     "q": "Q4_K_M",
+     "gb": 336.898,
+     "bits": 4.778,
+     "exps": 318.767,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 4.981
+    },
+    {
+     "q": "Q3_K_M",
+     "gb": 277.674,
+     "bits": 3.938,
+     "exps": 259.544,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 4.055
+    },
+    {
+     "q": "IQ3_M",
+     "gb": 255.214,
+     "bits": 3.62,
+     "exps": 237.083,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 3.704
+    },
+    {
+     "q": "IQ2_M",
+     "gb": 194.417,
+     "bits": 2.758,
+     "exps": 176.287,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 2.754
+    },
+    {
+     "q": "IQ2_S",
+     "gb": 170.971,
+     "bits": 2.425,
+     "exps": 152.84,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 2.388
+    },
+    {
+     "q": "IQ1_M",
+     "gb": 139.074,
+     "bits": 1.973,
+     "exps": 120.943,
+     "cpuOnly": 0.684,
+     "readOther": 17.44,
+     "readExps": 1.89
+    }
+   ],
+   "vllm": [
+    {
+     "q": "FP8",
+     "repo": "inclusionAI/Ling-3.3-flash",
+     "gb": 566.682,
+     "exps": 536.195,
+     "cpuOnly": 0,
+     "readOther": 29.336,
+     "readExps": 8.378
+    },
+    {
+     "q": "NVFP4",
+     "repo": "Xylolabs/Ling-3.3-flash-NVFP4",
+     "gb": 341.795,
+     "exps": 323.407,
+     "cpuOnly": 0,
+     "readOther": 17.694,
+     "readExps": 5.053
+    }
+   ],
+   "mlx": [
+    {
+     "q": "4-bit",
+     "repo": "Xylolabs/Ling-3.3-flash-MLX-4bit",
+     "gb": 325.666,
+     "bits": 4.619,
+     "exps": 308.145,
+     "cpuOnly": 0,
+     "readOther": 16.859,
+     "readExps": 4.815
+    },
+    {
+     "q": "3-bit",
+     "repo": "Xylolabs/Ling-3.3-flash-MLX-3bit",
+     "gb": 257.215,
+     "bits": 3.648,
+     "exps": 243.377,
+     "cpuOnly": 0,
+     "readOther": 13.315,
+     "readExps": 3.803
+    },
+    {
+     "q": "oQ2e",
+     "repo": "junmo-k/Ling-3.3-flash-oQ2e",
+     "gb": 189.312,
+     "bits": 2.685,
+     "exps": 179.127,
+     "cpuOnly": 0,
+     "readOther": 9.8,
+     "readExps": 2.799
     }
    ]
   },

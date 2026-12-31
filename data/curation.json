@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-31",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Models that a better one has replaced are listed at the end. Re-uploads, merges and uncensored variants are left out.",
  "anchors": [
   "Command A+",
@@ -392,6 +392,39 @@
    "omlx": "Hy4.1-flash"
   },
   {
+   "id": "ernie-5.5-flash",
+   "name": "ERNIE 5.5 Flash (preview)",
+   "maker": "Baidu",
+   "released": "2026-11-23",
+   "supersededBy": "mistral-5-nano",
+   "gguf": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+   "fork": "https://github.com/ggml-org/llama.cpp/pull/33875",
+   "aa": "ERNIE 5.5 Flash Preview",
+   "epoch": null,
+   "best": "Big, with very cheap long context",
+   "why": "Compresses its context so much that a million tokens take about 5 GB. People run it on a single RTX 50 card with most of it in RAM, on Macs and on two DGX Sparks. The official llama.cpp cannot open it yet.",
+   "quants": [
+    "Q3_K_M",
+    "IQ3_XXS",
+    "Q2_K",
+    "IQ2_XXS",
+    "IQ1_M"
+   ],
+   "nativeQuant": [
+    "MXFP4"
+   ],
+   "vllm": {
+    "MXFP4": "baidu/ERNIE-5.5-Flash-Preview"
+   },
+   "match": "ernie-5\\.5-flash(?!-base)",
+   "mlx": {
+    "oQ6e": "mrtoots/ERNIE-5.5-Flash-Preview-mlx-6Bit-oQ6e",
+    "4-bit": "teejer/ERNIE-5.5-Flash-Preview-MLX-mixed-4-8",
+    "oQ2h": "Jundot/ERNIE-5.5-Flash-Preview-oQ2h-mtp"
+   },
+   "omlx": "ERNIE-5.5-Flash"
+  },
+  {
    "id": "glm-5.3-flash",
    "llamaperf": "glm-5-3",
    "name": "GLM-5.3-Flash",
@@ -426,6 +459,38 @@
     "oQ2e": "Jundot/GLM-5.3-Flash-oQ2e-mtp"
    },
    "omlx": "GLM-5.3-Flash"
+  },
+  {
+   "id": "inkling-2-small",
+   "name": "Inkling 2 Small",
+   "maker": "Thinking Machines",
+   "released": "2026-11-05",
+   "supersededBy": "mistral-5-nano",
+   "gguf": "unsloth/Inkling-2-Small-GGUF",
+   "aa": "Inkling 2 Small",
+   "epoch": "Inkling 2 Small",
+   "best": "For a big Mac or two Sparks",
+   "why": "Small only next to its larger siblings: it has 594B parameters and reads 17B of them for each token. It takes two DGX Sparks or a Mac with at least 256 GB, and smaller models now score higher.",
+   "quants": [
+    "UD-Q4_K_XL",
+    "UD-Q3_K_XL",
+    "UD-IQ3_XXS",
+    "UD-Q2_K_XL",
+    "UD-IQ2_XXS",
+    "UD-IQ1_M",
+    "UD-IQ1_S"
+   ],
+   "vllm": {
+    "NVFP4": "thinkingmachines/Inkling-2-Small"
+   },
+   "match": "inkling-2-small",
+   "mlx": {
+    "oQ6": "mlx-community/Inkling-2-Small-oQ6",
+    "oQ4e": "mlx-community/Inkling-2-Small-oQ4e",
+    "3.07bpw": "Hygaard/Inkling-2-Small-oQe-3.07bpw-MLX",
+    "oQ2e": "Hygaard/Inkling-2-Small-oQ2e"
+   },
+   "omlx": "Inkling-2-Small"
   },
   {
    "id": "mistral-5-flash",
@@ -467,8 +532,8 @@
    "gguf": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
    "aa": "DeepSeek V4.1 Flash 1214 (Max)",
    "epoch": "DeepSeek V4.1 Flash 1214",
-   "best": "Top score here",
-   "why": "The smartest model here, and it runs on one or two DGX Sparks. A quarter of it is a lookup table that stays on the SSD.",
+   "best": "Near the top, and fast",
+   "why": "One point behind Ling 3.3 Flash, and faster on the same machines. It runs on one or two DGX Sparks. A quarter of it is a lookup table that stays on the SSD.",
    "quants": [
     "UD-Q4_K_XL",
     "UD-Q3_K_XL",
@@ -491,6 +556,41 @@
     "oQ2e": "mlx-community/DeepSeek-V4.1-Flash-1214-oQ2e-mtp"
    },
    "omlx": "DeepSeek-V4.1-Flash"
+  },
+  {
+   "id": "ling-3.3-flash",
+   "name": "Ling 3.3 Flash",
+   "maker": "InclusionAI",
+   "released": "2026-12-25",
+   "gguf": "Xylolabs/Ling-3.3-flash-GGUF",
+   "fork": "https://github.com/XylolabsInc/llama.cpp/tree/ling-3.3",
+   "aa": "Ling 3.3 Flash",
+   "epoch": null,
+   "best": "Top score here",
+   "why": "The highest score here. It has 564B parameters and reads 25B of them for each token, so it takes two DGX Sparks or a Mac with at least 256 GB. The official llama.cpp cannot open it yet.",
+   "quants": [
+    "Q5_K_M",
+    "Q4_K_M",
+    "Q3_K_M",
+    "IQ3_M",
+    "IQ2_M",
+    "IQ2_S",
+    "IQ1_M"
+   ],
+   "nativeQuant": [
+    "FP8"
+   ],
+   "vllm": {
+    "FP8": "inclusionAI/Ling-3.3-flash",
+    "NVFP4": "Xylolabs/Ling-3.3-flash-NVFP4"
+   },
+   "match": "ling-3\\.3-flash",
+   "mlx": {
+    "4-bit": "Xylolabs/Ling-3.3-flash-MLX-4bit",
+    "3-bit": "Xylolabs/Ling-3.3-flash-MLX-3bit",
+    "oQ2e": "junmo-k/Ling-3.3-flash-oQ2e"
+   },
+   "omlx": "Ling-3.3"
   },
   {
    "id": "glm-5.4",
@@ -659,14 +759,6 @@
   }
  ],
  "waiting": [
-  {
-   "id": "ling-3.3-flash",
-   "name": "Ling 3.3 Flash",
-   "maker": "InclusionAI",
-   "aa": "Ling 3.3 Flash",
-   "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash",
-   "needs": "Support in the official llama.cpp: for now it takes a changed build. At 4-bit it takes ~340 GB."
-  },
   {
    "id": "kimi-k3.2-flash",
    "name": "Kimi K3.2 Flash",

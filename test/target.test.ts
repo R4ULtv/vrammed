@@ -880,7 +880,6 @@ test('models that are not ready yet stay out of the list, and say what they wait
   assert.deepEqual(
     waiting.map((w) => [w.id, !!w.score]),
     [
-      ['ling-3.3-flash', true],
       ['kimi-k3.2-flash', true],
       ['minimax-m4', true],
       ['dory-2.0-4b', false],
@@ -897,11 +896,14 @@ test('the list is the chosen one, and dropped models are gone from everything th
   assert.deepEqual(models.map((m) => m.id).sort(), [
     'cascade-3-30b',
     'deepseek-v4.1-flash',
+    'ernie-5.5-flash',
     'glm-5.3-flash',
     'glm-5.4',
     'hy4-flash',
     'hy4.1-flash',
     'inkling-2-mini',
+    'inkling-2-small',
+    'ling-3.3-flash',
     'minicpm5-15b',
     'mistral-5-flash',
     'mistral-5-nano',
@@ -923,6 +925,20 @@ test('the list is the chosen one, and dropped models are gone from everything th
   ]);
   for (const b in BRANDS) assert.ok(used.has(b), `${b} logo is not used`);
 });
+test('a model whose files need a changed llama.cpp never gets a speed on the ordinary one', () => {
+  const forked = models.filter((x) => x.fork);
+  assert.deepEqual(forked.map((x) => x.id).sort(), ['ernie-5.5-flash', 'ling-3.3-flash']);
+  for (const x of forked) {
+    assert.match(x.fork!, /^https:\/\/github\.com\//);
+    for (const m of ALL)
+      for (const o of [...R.options(x, m, 8192).list, ...R.perEngineRam(x, m, ANY)])
+        assert.ok(o.e !== 'llama.cpp' && o.e !== 'strata', `${x.id} on ${m.id}: ${o.e}`);
+    assert.ok(
+      ALL.some((m) => R.best(x, m, ANY)),
+      x.id,
+    );
+  }
+});
 test('the home page offers only models worth picking, and what replaced the others is better', () => {
   assert.deepEqual(
     models
@@ -932,6 +948,7 @@ test('the home page offers only models worth picking, and what replaced the othe
     [
       'deepseek-v4.1-flash',
       'inkling-2-mini',
+      'ling-3.3-flash',
       'mistral-5-flash',
       'mistral-5-nano',
       'muse-glimmer-1.5',
@@ -940,7 +957,7 @@ test('the home page offers only models worth picking, and what replaced the othe
     ],
   );
   const old = models.filter((x) => x.supersededBy);
-  assert.strictEqual(old.length, 6);
+  assert.strictEqual(old.length, 8);
   for (const x of old) {
     const by = M(x.supersededBy!);
     assert.ok(current(by), `${by.id} is itself not on the home page`);

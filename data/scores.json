@@ -1,7 +1,7 @@
 {
  "source": "https://artificialanalysis.ai",
  "version": "5.1.1",
- "read": "2026-12-29",
+ "read": "2026-12-31",
  "models": {
   "inkling-2-mini": {
    "name": "Inkling 2 Mini",
@@ -131,6 +131,20 @@
      "index": 38
     }
    ]
+  },
+  "ernie-5.5-flash": {
+   "name": "ERNIE 5.5 Flash Preview",
+   "slug": "ernie-5-5-flash",
+   "released": "2026-11-23",
+   "index": 29,
+   "other": []
+  },
+  "inkling-2-small": {
+   "name": "Inkling 2 Small",
+   "slug": "inkling-2-small",
+   "released": "2026-11-05",
+   "index": 28,
+   "other": []
   }
  },
  "anchors": [

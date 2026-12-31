@@ -172,7 +172,8 @@ const picked: (Listed | (Reference & { ref: true } & Partial<Omit<Listed, keyof 
 const full = await Promise.all(
   picked.map(async (m): Promise<FullModel> => {
     const files = (await tree(m.gguf)).filter(
-      (f) => f.path.endsWith('.gguf') && !/mmproj|(^|\/)mtp|dflash|draft|imatrix/i.test(f.path),
+      (f) =>
+        f.path.endsWith('.gguf') && !/mmproj|(^|\/)mtp|dflash|dspark|draft|imatrix/i.test(f.path),
     );
     const by: Record<string, Stored[]> = {};
     for (const f of files) {
@@ -183,8 +184,8 @@ const full = await Promise.all(
       if (!by[q]) throw new Error(`${m.id}: no file for ${q}`);
       return by[q].reduce((a, f) => a + f.size, 0) / 1e9;
     };
-    const ref = m.quants.find((q) => /Q4_K_M|Q4_K_XL|MXFP4|F16/.test(q));
-    if (!ref || !by[ref]) throw new Error(`${m.id}: no file to read its make-up from`);
+    const ref = m.quants.find((q) => /Q4_K_M|Q4_K_XL|MXFP4|F16/.test(q)) ?? m.quants[0];
+    if (!by[ref]) throw new Error(`${m.id}: no file to read its make-up from`);
     const L = await readGguf(m.gguf, by[ref]),
       s: ScoresFile['models'][string] | undefined = aa.models[m.id];
     if (m.aa && s?.name !== m.aa) throw new Error(`${m.id}: run "pnpm run scores" first`);

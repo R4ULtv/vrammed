@@ -175,6 +175,7 @@ const slim = {
     ctx: x.ctx,
     kvTok: x.kvTok,
     kvFixed: x.kvFixed,
+    fork: x.fork,
     quants: versions.map(({ v }) => ({ q: v.q, gb: v.gb, cpuOnly: v.cpuOnly })),
   },
   filled = R.fit('llama.cpp', x, start, { vram: 24, vendor: 'nvidia' }, x.ctx, false).kv,
@@ -294,7 +295,9 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
     The model fully in VRAM, 32K of context, one user
     {main.length
       ? ', on llama.cpp'
-      : '. llama.cpp cannot hold it on any of these, so this is another engine'}
+      : x.fork
+        ? '. The official llama.cpp cannot open it yet, so this is another engine'
+        : '. llama.cpp cannot hold it on any of these, so this is another engine'}
     . Versions of at least 4-bit that keep 90% of the full model's hard tasks come first.
     {cheap && ` The cheapest that reaches 20 tok/s is ${cheap.m.label}, ${usd(cheap.m.usd)}.`}
   </p>
@@ -421,7 +424,15 @@ const elsewhereFiles: [name: string, logo: string, files: ModelFile[]][] = [
   )}
   <h2 id="versions">Versions to download</h2>
   <p class="soft">
-    GGUF files, which llama.cpp and Strata read. VRAM is counted with 32K of context.{' '}
+    {x.fork ? (
+      <>
+        GGUF files. The official llama.cpp does not open them yet: they need{' '}
+        <a href={x.fork}>a changed build</a>, so we show no speed on llama.cpp.
+      </>
+    ) : (
+      'GGUF files, which llama.cpp and Strata read.'
+    )}{' '}
+    VRAM is counted with 32K of context.{' '}
     {tested ? (
       <>
         What each one loses comes from <a href={table.tests.page}>tests on coding tasks</a> of{' '}

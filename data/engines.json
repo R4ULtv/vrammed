@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-31",
   "engines": {
     "llama.cpp": { "name": "llama.cpp", "common": true, "url": "https://github.com/ggml-org/llama.cpp", "vendors": ["nvidia", "amd", "intel", "apple", "amd-apu", "nvidia-uma"], "about": "Runs on everything and has the widest choice of versions. Ollama and LM Studio are built on it." },
     "vllm": { "name": "vLLM", "common": true, "url": "https://github.com/vllm-project/vllm", "vendors": ["nvidia", "amd", "intel", "nvidia-uma"], "about": "Linux server engine. Best when several people or agents share the card." },
@@ -17,10 +17,11 @@
     "muse-glimmer-1.5": [ { "q": "NVFP4", "bits": 4.5, "gb": 19.3, "vram": 16.4 }, { "q": "STQ 3.5-bit", "tier": "Q3", "bits": 3.6, "gb": 16.4, "vram": 13.7 }, { "q": "STQ 3.0-bit", "tier": "Q3", "bits": 3.1, "gb": 14.9, "vram": 12.25 }, { "q": "STQ 2.5-bit", "tier": "Q2", "bits": 2.6, "gb": 13.3, "vram": 10.8 }, { "q": "STQ 2.0-bit", "tier": "Q2", "bits": 2.1, "gb": 11.7, "vram": 9.3 } ],
     "mistral-5-nano": [ { "q": "Release", "bits": 4.5, "gb": 59.2, "vram": 52.1 } ],
     "hy4-flash": [ { "q": "NVFP4", "bits": 4.5, "gb": 158.7, "vram": 85.4 } ],
-    "qwen3.8-flash-next": [ { "q": "NVFP4", "bits": 4.5, "gb": 131.7, "vram": 74.9, "work": 2 }, { "q": "UD-IQ3_XXS", "bits": 3.3, "gb": 87.6, "vram": 54, "work": 2 } ]
+    "qwen3.8-flash-next": [ { "q": "NVFP4", "bits": 4.5, "gb": 131.7, "vram": 74.9, "work": 2 }, { "q": "UD-IQ3_XXS", "bits": 3.3, "gb": 87.6, "vram": 54, "work": 2 } ],
+    "ernie-5.5-flash": [ { "q": "MXFP4", "bits": 4.5, "gb": 166.7, "vram": 152 } ]
   },
-  "context": { "qwen4-35b": 13000, "qwen3.8-27b": 33792, "inkling-2-mini": 20541, "muse-glimmer-1.5": 7066, "mistral-5-nano": 6554, "hy4-flash": 8600 },
-  "formats": { "mistral-5-nano": [8], "hy4-flash": [16, 8] },
+  "context": { "qwen4-35b": 13000, "qwen3.8-27b": 33792, "inkling-2-mini": 20541, "muse-glimmer-1.5": 7066, "mistral-5-nano": 6554, "hy4-flash": 8600, "ernie-5.5-flash": 4628 },
+  "formats": { "mistral-5-nano": [8], "hy4-flash": [16, 8], "ernie-5.5-flash": [16, 8] },
   "long": {
     "qwen4-35b": [
       {"engine":"llama.cpp","how":"llama.cpp on an RTX 5090, UD-IQ4_XS, context in 8-bit, drafting off","note":"With the context in 16-bit it keeps ~160 tok/s at 128K, but takes almost twice the memory.","rows":[["Short chat",186],["32K",163],["128K",119],["240K",90]],"url":"https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/62"},
@@ -96,6 +97,18 @@
       { "engine": "hyperflare", "gpu": "dgx-spark", "n": 2, "q": "TrellisMX 2.65 bpw", "tier": "Q3", "est": true, "bits": 2.65, "gb": 414.6, "vram": 193.6, "work": 26, "kv": 1855, "prose": 44.5, "code": 73.7, "structured": 100.3, "needs": "Two Sparks joined by a 200 Gb/s cable. The lookup table stays on the SSD.", "url": "https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.65bpw-FLARE", "by": "Local Inference Lab" },
       { "engine": "hyperflare", "gpu": "dgx-spark", "n": 3, "q": "Release", "bits": 4.5, "gb": 516.7, "vram": 289.8, "work": 15, "kv": 8000, "chat": 56.3, "needs": "Three Sparks joined by 200 Gb/s cables. The lookup table stays on the SSD.", "url": "https://huggingface.co/kyonjova/DeepSeek-V4.1-Flash-1214-FLARE", "by": "kyonjova" },
       { "engine": "hyperflare", "gpu": "dgx-spark", "n": 4, "q": "Release", "bits": 4.5, "gb": 516.7, "vram": 295.9, "work": 20, "kv": 8000, "chat": 73.3, "needs": "Four Sparks joined in a ring of 200 Gb/s cables. Part of the lookup table was kept in memory for this speed.", "url": "https://huggingface.co/kyonjova/DeepSeek-V4.1-Flash-1214-FLARE", "by": "kyonjova" }
+    ],
+    "ling-3.3-flash": [
+      { "engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "FITQ 2.5 bpw", "tier": "Q3", "est": true, "bits": 2.5, "gb": 191, "vram": 182, "ctx": 262144, "chat": 35.8, "low": 28, "code": 37.7, "structured": 42.3, "needs": "Two Sparks joined by a 200 Gb/s cable, doing nothing else, and the author's own copy of TensorFold.", "url": "https://github.com/cantkow/ling-33-flash-fitq2-2p5bpw-2x-dgx-sparks", "by": "cantkow" },
+      { "engine": "tensorfold", "gpu": "dgx-spark", "n": 4, "q": "FITQ 2.5 bpw", "tier": "Q3", "est": true, "bits": 2.5, "gb": 191, "vram": 182, "ctx": 262144, "chat": 50.4, "low": 39.2, "code": 54.8, "structured": 59.2, "needs": "Four Sparks joined by 200 Gb/s cables, and the author's own copy of TensorFold.", "url": "https://github.com/cantkow/ling-33-flash-fitq2-2p5bpw-2x-dgx-sparks", "by": "cantkow" },
+      { "engine": "tensorfold", "gpu": "m5-ultra", "n": 1, "q": "EXL3 2.5 bpw", "tier": "Q3", "est": true, "bits": 2.5, "gb": 191.2, "vram": 182, "chat": 47, "low": 41.6, "code": 53.4, "structured": 55.6, "needs": "The author's own copy of TensorFold. Measured on the 512 GB Mac Studio.", "url": "https://github.com/cantkow/ling-33-flash-exl3-2p5bpw-m5-ultra", "by": "cantkow" }
+    ],
+    "inkling-2-small": [
+      { "engine": "tensorfold", "gpu": "dgx-spark", "n": 2, "q": "EXL3 2.55 bpw", "tier": "Q3", "est": true, "bits": 2.55, "gb": 205.2, "vram": 191, "prose": 40.7, "needs": "Two Sparks joined by a 200 Gb/s cable, with the model on the first one's SSD.", "url": "https://github.com/MiaAI-Lab/Inkling-2-Small-DGX-Sparks", "by": "Mia's AI Lab" },
+      { "engine": "hyperflare", "gpu": "dgx-spark", "n": 4, "q": "NVFP4", "bits": 4.5, "gb": 327.4, "vram": 304.8, "kv": 5336, "chat": 54.9, "code": 88.7, "needs": "Four Sparks joined by 200 Gb/s cables, with 320 GB of free SSD on the first and 80 GB on each of the others.", "url": "https://huggingface.co/local-inference-lab/Inkling-2-Small-FLARE/blob/gb10/README.md", "by": "Local Inference Lab" }
+    ],
+    "ernie-5.5-flash": [
+      { "engine": "hyperflare", "gpu": "dgx-spark", "n": 2, "q": "MXFP4", "bits": 4.5, "gb": 166, "vram": 160, "ctx": 131072, "prose": 44.7, "low": 41.2, "needs": "Two Sparks joined by a 200 Gb/s cable, with about 180 GB of free SSD.", "url": "https://github.com/hiroshi-ya/ERNIE-5.5-Flash-Preview-HYPERFLARE-GB10-TP2", "by": "hiroshi-ya" }
     ],
     "qwen3.8-flash-next": [
       {"engine": "tensorfold", "gpu": "dgx-spark", "n": 1, "q": "NVFP4", "bits": 4.5, "gb": 103, "vram": 81, "prose": 55.6, "code": 110.5, "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold", "by": "Mia's AI Lab"},

@@ -9,6 +9,8 @@ export interface Reference {
   name: string;
   maker: string;
   gguf: string;
+  /** The changed llama.cpp its files need, until the official one opens them. */
+  fork?: string;
   quants: string[];
   /** Version to repository. */
   vllm: Record<string, string>;
