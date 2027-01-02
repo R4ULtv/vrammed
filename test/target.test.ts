@@ -426,16 +426,14 @@ test('GLM-5.3-Flash, Mistral 5 Flash and Hy4-flash on DGX Spark follow the publi
   for (const id of ['glm-5.3-flash', 'mistral-5-flash'])
     assert.strictEqual(R.best(M(id), own('rtx-pro-6000'), T({ tps: 0 })), null, id);
 });
-test('Hy4.1 on Basalt needs system RAM and is a published result', () => {
+test('Hy4.1 on Basalt needs system RAM, and what people got replaces the published result', () => {
   const run = (ram: number) =>
     R.perEngineRam(M('hy4.1-flash'), own('rtx-5090', { ram }), T()).find((o) => o.e === 'basalt');
-  assert.strictEqual(run(96), undefined);
+  assert.strictEqual(run(64), undefined);
   const o = need(run(128));
-  assert.deepEqual(
-    [o.basis, o.draft, o.v.q, o.v.gb, o.tps, o.test?.prose, o.test?.structured],
-    ['bench', true, 'NVFP4', 158.8, 54, 63, 95],
-  );
-  assert.match(need(o.test?.needs), /25 December/);
+  assert.deepEqual([o.basis, o.draft, o.v.q, o.v.gb], ['measured', true, 'NVFP4', 158.8]);
+  assert.ok(need(o.people) >= 2 && o.tps > 54, 'faster than the first published 54');
+  assert.ok(o.ram > 80, 'the experts alone take 84 GB');
 });
 test('Hyperflare: its own setups only, up to the context they were built for, and RAM where its makers say so', () => {
   const list = (id: string, m: Counted, ctx = 32768) =>

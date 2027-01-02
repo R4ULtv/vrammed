@@ -51,22 +51,22 @@ The finder is in `src/lib/run.ts` and the memory and speed maths in `src/lib/eng
 
 ## Known gaps
 
-As of 31 December 2026.
+As of 2 January 2027.
 
-- Most setups rest on one person's runs. On the same setup, 8 in 10 people land between 67% and 142% of what the others get.
+- Most setups rest on one person's runs. On the same setup, 8 in 10 people land between 67% and 143% of what the others get.
 - llama.cpp runs fully in VRAM cover 79 machines (58 different ones, alone or with up to four cards), but unevenly: Qwen3.8 27B 66, Qwen4 35B 27, Muse Glimmer 1.5 22, Inkling 2 Mini 20, Qwen3.8 Flash Next 10. Cascade 3 30B has six, MiniCPM5 15B, GLM-5.3-Flash and Hy4-flash four each, Mistral 5 Nano three and Nanbeige4.3 3B two, and nobody has shared one for Mistral 5 Flash, DeepSeek V4.1 Flash, GLM-5.4, Hy4.1-flash or Inkling 2 Small. The official llama.cpp cannot open Ling 3.3 Flash or ERNIE 5.5 Flash yet, so the site gives them no llama.cpp speed.
-- Typical error of an estimate: llama.cpp 11%, or 21% with drafting; vLLM 20%, or 30% with drafting; SGLang with drafting 24%; MLX 19%, or 29% with drafting; Basalt 15%; Strata with drafting 25%, from only 21 people. With three or four cards 27%, or 29% with drafting, on any engine.
-- Three and four cards have 63 setups with a real figure, 235 runs, most from one person each.
+- Typical error of an estimate: llama.cpp 11%, or 21% with drafting; vLLM 20%, or 30% with drafting; SGLang with drafting 24%; MLX 19%, or 28% with drafting; Basalt 14%; Strata with drafting 25%, from only 21 people. With three or four cards 27%, or 29% with drafting, on any engine.
+- Three and four cards have 64 setups with a real figure, 236 runs, most from one person each.
 - Speeds are for one user and short prompts. How much long prompts slow things down is shown only on the pages of four models where someone measured it.
 - No quality measurement on our scale exists for Basalt's packs under 4 bits. They count like other files of the same size.
 - Quality below 4-bit rests on four mixtures of experts, on coding tasks, one attempt each. Nothing was tested for Hy4-flash, Cascade 3 30B, GLM-5.3-Flash, Ling 3.3 Flash, ERNIE 5.5 Flash and Inkling 2 Small, and only one version we count of each of Hy4.1-flash, GLM-5.4 and Mistral 5 Flash, so there is nothing to compare it with: all nine get the average. Qwen3.8 27B was tested only as a fine-tune, and the tests of Nanbeige4.3 3B are incomplete, so both keep the figures for ordinary models. DeepSeek V4.1 Flash gets the average too: its tests used different effort settings, so they cannot be compared with each other. Muse Glimmer 1.5 was tested down to 2-bit.
 - Most TensorFold figures come from one lab, Mia's AI Lab. Another person's one-Spark run was slower.
 - Hyperflare's figures are almost all from the people who built each setup, usually one test. It has none for Qwen3.8 27B.
-- Mistral 5 Flash has 58 runs: Macs, nearly all Ultras, and two or four linked DGX Sparks. The Spark ones, by 13 people, all run on changed builds: vLLM runs this model only in the version Mistral made of it so far. One Spark and two to four RTX PRO 6000 cards have published Hyperflare setups. The rest are estimates.
-- Hy4.1-flash has 34 runs: 31 on Macs with an M3 Ultra, M4 Max, M5 Max or M5 Ultra, two on an RTX 3090 with most of the model in RAM, and one on an RTX PRO 6000 with Basalt. Its speed on an RTX 5090 is one its author published. Cascade 3 30B has 70 runs, 61 of them on Macs. Its figures for the DGX Spark come from Latency Labs, which makes the drafter it tested.
-- Ling 3.3 Flash came out on 25 December and has two runs, both on an M5 Ultra. Its speeds on two and four linked DGX Sparks are ones their authors published, and the rest are estimates. ERNIE 5.5 Flash has 17 runs, 14 on Macs and three with Basalt. Inkling 2 Small has 19, all but one on an M3 Ultra or M5 Ultra.
-- GLM-5.4 has four runs: three on an M5 Ultra, and llama.cpp on an RTX 5090 with most of the model in RAM. Every other speed for it is an estimate.
+- Mistral 5 Flash has 74 runs: Macs, nearly all Ultras, and two or four linked DGX Sparks. The Spark ones, by 13 people, all run on changed builds: vLLM runs this model only in the version Mistral made of it so far. One Spark and two to four RTX PRO 6000 cards have published Hyperflare setups. The rest are estimates.
+- Hy4.1-flash has 55 runs: 47 on Macs with an M2 Max, M3 Ultra, M4 Max, M5 Max or M5 Ultra, two on an RTX 3090 with most of the model in RAM, and six with Basalt: on an RTX PRO 6000, an RTX 5080, and one or two RTX 5090. Cascade 3 30B has 77 runs, 68 of them on Macs. Its figures for the DGX Spark come from Latency Labs, which makes the drafter it tested.
+- Ling 3.3 Flash came out on 25 December and has five runs, all on an M5 Ultra. Its speeds on two and four linked DGX Sparks are ones their authors published, and the rest are estimates. ERNIE 5.5 Flash has 19 runs, 14 on Macs and five with Basalt. Inkling 2 Small has 21, all but one on an M3 Ultra or M5 Ultra.
+- GLM-5.4 has 11 runs: ten on an M5 Ultra, and llama.cpp on an RTX 5090 with most of the model in RAM. Every other speed for it is an estimate.
 - Only two models fit a card with 8 GB and 32K of context: Nanbeige4.3 3B at 6-bit, and MiniCPM5 15B at 3-bit, which by our estimate costs it about a quarter of the hard tasks. MiniCPM5 15B is superseded, so the home page offers only the first. For a card too small for everything, typed in by hand, the site names the smallest model.
-- Left out of the shared runs: 1,266 on other engines, mostly one-person projects, and 1,277 on changed copies (546 of vLLM, 377 of Strata, 327 of llama.cpp).
+- Left out of the shared runs: 1,270 on other engines, mostly one-person projects, and 1,278 on changed copies (547 of vLLM, 377 of Strata, 327 of llama.cpp).
 - Nine of the 71 cards have no price, seven of them laptop ones. Cards marked `old` in `data/hardware.json` are suggested to buyers only where someone measured or published the speed. They work everywhere else on the site.
 - Artificial Analysis has 12 of the 18 models on the current index (5.1.1), and has not scored Cascade 3 30B or Hy4.1-flash. Qwen3.8 27B, Qwen3.8 Flash Next, Nanbeige4.3 3B and MiniCPM5 15B show their 5.0 score, taken from search results quoting its pages.

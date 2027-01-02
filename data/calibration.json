@@ -29,17 +29,17 @@
    "moe": 0.005,
    "setups": 58
   },
-  "llama.cpp:amd-apu": {
-   "eff": 0.84,
-   "dense": 0.0025,
-   "moe": 0.004,
-   "setups": 84
-  },
   "vllm:nvidia": {
    "eff": 0.96,
    "dense": 0.002,
    "moe": 0.002,
    "setups": 24
+  },
+  "llama.cpp:amd-apu": {
+   "eff": 0.84,
+   "dense": 0.0025,
+   "moe": 0.004,
+   "setups": 85
   },
   "llama.cpp:intel": {
    "eff": 0.74,
@@ -110,14 +110,14 @@
    ]
   },
   "unified": {
-   "setups": 172,
+   "setups": 173,
    "people": 65,
    "bias": 1,
    "typical": 0.1,
-   "within25": 0.74,
+   "within25": 0.75,
    "range": [
-    0.57,
-    1.2
+    0.58,
+    1.19
    ]
   },
   "vllm:dense": {
@@ -155,14 +155,14 @@
   }
  },
  "source": {
-  "runsRead": 9401,
-  "runsUsed": 1011,
-  "setups": 682,
+  "runsRead": 10064,
+  "runsUsed": 1012,
+  "setups": 683,
   "people": 233,
   "droppedTooFast": 18,
-  "fit": 1232,
-  "fitOf": 1279,
-  "date": "2026-12-31",
+  "fit": 1236,
+  "fitOf": 1283,
+  "date": "2027-01-02",
   "method": "8-fold, held out by person, 6 splits"
  },
  "memory": {
