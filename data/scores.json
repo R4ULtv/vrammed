@@ -1,7 +1,7 @@
 {
  "source": "https://artificialanalysis.ai",
  "version": "5.1.1",
- "read": "2026-12-31",
+ "read": "2027-01-02",
  "models": {
   "inkling-2-mini": {
    "name": "Inkling 2 Mini",
@@ -133,7 +133,7 @@
    ]
   },
   "xing4.1-flash": {
-   "name": "Xing4.1-flash",
+   "name": "Xing4.1-Flash",
    "slug": "xing4-1-flash",
    "released": "2026-12-30",
    "index": 33,

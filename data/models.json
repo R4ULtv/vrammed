@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-02",
  "rule": "Hand-picked and current: all of them came out in August 2026 or later and run on hardware up to two RTX PRO 6000 cards or two DGX Sparks. Models that a better one has replaced are listed at the end. Re-uploads, merges and uncensored variants are left out.",
  "waiting": [
   {
@@ -57,11 +57,11 @@
    "name": "Xing4.1-Flash",
    "maker": "China Telecom",
    "url": "https://huggingface.co/XingChen-AGI/Xing4.1-Flash",
-   "needs": "An engine that opens it as released, and a first run there: support for Basalt, oMLX and SGLang is written but not merged, and vLLM needs an add-on. It has 285B parameters, 17B of them read for each token.",
+   "needs": "An engine that opens it as released, and a first run there: support for oMLX and SGLang is written but not merged, Basalt decided against adding it, and vLLM needs an add-on. It has 285B parameters, 17B of them read for each token.",
    "score": {
     "value": 33,
     "version": "5.1.1",
-    "name": "Xing4.1-flash",
+    "name": "Xing4.1-Flash",
     "url": "https://artificialanalysis.ai/models/xing4-1-flash",
     "other": []
    }
