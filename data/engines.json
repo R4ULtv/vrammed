@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-02",
   "engines": {
     "llama.cpp": { "name": "llama.cpp", "common": true, "url": "https://github.com/ggml-org/llama.cpp", "vendors": ["nvidia", "amd", "intel", "apple", "amd-apu", "nvidia-uma"], "about": "Runs on everything and has the widest choice of versions. Ollama and LM Studio are built on it." },
     "vllm": { "name": "vLLM", "common": true, "url": "https://github.com/vllm-project/vllm", "vendors": ["nvidia", "amd", "intel", "nvidia-uma"], "about": "Linux server engine. Best when several people or agents share the card." },
@@ -17,11 +17,12 @@
     "muse-glimmer-1.5": [ { "q": "NVFP4", "bits": 4.5, "gb": 19.3, "vram": 16.4 }, { "q": "STQ 3.5-bit", "tier": "Q3", "bits": 3.6, "gb": 16.4, "vram": 13.7 }, { "q": "STQ 3.0-bit", "tier": "Q3", "bits": 3.1, "gb": 14.9, "vram": 12.25 }, { "q": "STQ 2.5-bit", "tier": "Q2", "bits": 2.6, "gb": 13.3, "vram": 10.8 }, { "q": "STQ 2.0-bit", "tier": "Q2", "bits": 2.1, "gb": 11.7, "vram": 9.3 } ],
     "mistral-5-nano": [ { "q": "Release", "bits": 4.5, "gb": 59.2, "vram": 52.1 } ],
     "hy4-flash": [ { "q": "NVFP4", "bits": 4.5, "gb": 158.7, "vram": 85.4 } ],
+    "hy4.1-flash": [ { "q": "NVFP4", "bits": 4.5, "gb": 158.8, "vram": 85.4 } ],
     "qwen3.8-flash-next": [ { "q": "NVFP4", "bits": 4.5, "gb": 131.7, "vram": 74.9, "work": 2 }, { "q": "UD-IQ3_XXS", "bits": 3.3, "gb": 87.6, "vram": 54, "work": 2 } ],
     "ernie-5.5-flash": [ { "q": "MXFP4", "bits": 4.5, "gb": 166.7, "vram": 152 } ]
   },
-  "context": { "qwen4-35b": 13000, "qwen3.8-27b": 33792, "inkling-2-mini": 20541, "muse-glimmer-1.5": 7066, "mistral-5-nano": 6554, "hy4-flash": 8600, "ernie-5.5-flash": 4628 },
-  "formats": { "mistral-5-nano": [8], "hy4-flash": [16, 8], "ernie-5.5-flash": [16, 8] },
+  "context": { "qwen4-35b": 13000, "qwen3.8-27b": 33792, "inkling-2-mini": 20541, "muse-glimmer-1.5": 7066, "mistral-5-nano": 6554, "hy4-flash": 8600, "hy4.1-flash": 8600, "ernie-5.5-flash": 4628 },
+  "formats": { "mistral-5-nano": [8], "hy4-flash": [16, 8], "hy4.1-flash": [16, 8], "ernie-5.5-flash": [16, 8] },
   "long": {
     "qwen4-35b": [
       {"engine":"llama.cpp","how":"llama.cpp on an RTX 5090, UD-IQ4_XS, context in 8-bit, drafting off","note":"With the context in 16-bit it keeps ~160 tok/s at 128K, but takes almost twice the memory.","rows":[["Short chat",186],["32K",163],["128K",119],["240K",90]],"url":"https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/62"},
